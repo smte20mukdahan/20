@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ระบบจัดการเงินห้องเรียน - Class Fund V.1.2.2</title>
+  <title>ระบบจัดการเงินห้องเรียน - Class Fund V.1.2.1</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Charm:wght@400;700&family=Itim&family=Kanit:wght@300;400;500;600;700&family=Mali:wght@400;600;700&family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -29,12 +29,38 @@
       --bg-overlay: 0.84;
       --glass-blur: 10px;
       --hero-bg-image: none;
+      --bg-opacity: 1;
+      --bg-blur: 0px;
+      --bg-brightness: 100%;
+      --bg-contrast: 100%;
+      --bg-saturate: 100%;
+      --hero-opacity: 1;
+      --hero-blur: 0px;
+      --hero-brightness: 100%;
+      --hero-contrast: 100%;
+      --hero-overlay-alpha: 0.45;
+      --logo-brightness: 100%;
+      --logo-contrast: 100%;
+      --logo-radius: 12px;
+      --maint-bg-opacity: 1;
+      --maint-bg-blur: 6px;
+      --maint-bg-brightness: 100%;
       --marquee-speed: 18s;
       --toast-bg: #0f172a;
       --toast-color: #ffffff;
       --toast-border: #10b981;
       --aura-color-1: #10b981;
       --aura-color-2: #0284c7;
+      --aurora-c1: #10b981;
+      --aurora-c2: #06b6d4;
+      --aurora-c3: #8b5cf6;
+      --aurora-opacity: 0.45;
+      --aurora-speed: 12s;
+      --table-bg: #ffffff;
+      --table-head-bg: #f8fafc;
+      --table-text: #0f172a;
+      --input-bg: #ffffff;
+      --input-text: #0f172a;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -47,18 +73,21 @@
       min-height: 100vh;
       position: relative;
       overflow-x: hidden;
-      transition: background-color 0.3s ease;
+      transition: background-color 0.3s ease, color 0.3s ease;
     }
 
     body::before {
       content: "";
       position: fixed;
-      inset: 0;
+      inset: -12px;
       background-image: var(--bg-image);
       background-size: cover;
       background-position: center;
       background-attachment: fixed;
-      z-index: -2;
+      opacity: var(--bg-opacity);
+      filter: blur(var(--bg-blur)) brightness(var(--bg-brightness)) contrast(var(--bg-contrast)) saturate(var(--bg-saturate));
+      z-index: -3;
+      transition: filter 0.3s ease, opacity 0.3s ease;
     }
 
     body::after {
@@ -67,7 +96,29 @@
       inset: 0;
       background-color: var(--bg-color);
       opacity: var(--bg-overlay);
+      z-index: -2;
+    }
+
+    /* Global Aurora Borealis (แสงเหนือ) Layer */
+    #global-aurora-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
       z-index: -1;
+      display: none;
+      opacity: var(--aurora-opacity);
+      background:
+        radial-gradient(ellipse 80% 50% at 20% 15%, var(--aurora-c1), transparent 65%),
+        radial-gradient(ellipse 70% 55% at 80% 25%, var(--aurora-c2), transparent 65%),
+        radial-gradient(ellipse 90% 50% at 50% 85%, var(--aurora-c3), transparent 70%);
+      filter: blur(36px);
+      animation: auroraFloat var(--aurora-speed) ease-in-out infinite alternate;
+    }
+    #global-aurora-layer.active { display: block; }
+    @keyframes auroraFloat {
+      0% { transform: translateY(-4%) scale(1) rotate(-2deg); }
+      50% { transform: translateY(3%) scale(1.06) rotate(2deg); }
+      100% { transform: translateY(-2%) scale(1.02) rotate(-1deg); }
     }
 
     body.anim-gradient-bg::after {
@@ -270,30 +321,90 @@
 
     .hero-banner {
       background: linear-gradient(135deg, var(--primary), var(--accent));
-      background-image: var(--hero-bg-image), linear-gradient(135deg, var(--primary), var(--accent));
-      background-size: cover;
-      background-position: center;
       color: white;
       border-radius: var(--radius);
-      padding: 26px;
+      padding: 28px;
       margin-bottom: 20px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      box-shadow: var(--shadow);
+      box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.16);
       position: relative;
       overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.22);
     }
+    .hero-bg-layer {
+      position: absolute;
+      inset: -8px;
+      background-image: var(--hero-bg-image);
+      background-size: cover;
+      background-position: center;
+      opacity: var(--hero-opacity);
+      filter: blur(var(--hero-blur)) brightness(var(--hero-brightness)) contrast(var(--hero-contrast));
+      z-index: 0;
+      pointer-events: none;
+      display: none;
+    }
+    .hero-banner.has-cover .hero-bg-layer { display: block; }
     .hero-banner.has-cover::before {
       content: "";
       position: absolute;
       inset: 0;
-      background: rgba(15, 23, 42, 0.52);
-      z-index: 0;
+      background: rgba(15, 23, 42, var(--hero-overlay-alpha));
+      z-index: 1;
+      pointer-events: none;
     }
-    .hero-banner > * { position: relative; z-index: 1; }
+    #hero-fx-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    /* Hero Banner Effects (Synced across all devices) */
+    .hero-banner.fx-aurora #hero-fx-layer {
+      background:
+        radial-gradient(ellipse 65% 80% at 15% 20%, rgba(16, 185, 129, 0.72), transparent 65%),
+        radial-gradient(ellipse 60% 75% at 85% 30%, rgba(6, 182, 212, 0.72), transparent 65%),
+        radial-gradient(ellipse 75% 70% at 50% 90%, rgba(139, 92, 246, 0.68), transparent 65%);
+      filter: blur(22px);
+      animation: heroAuroraWave 8s ease-in-out infinite alternate;
+    }
+    @keyframes heroAuroraWave {
+      0% { transform: scale(1) translate(-4%, -3%); opacity: 0.75; }
+      50% { transform: scale(1.12) translate(4%, 3%); opacity: 1; }
+      100% { transform: scale(1.04) translate(-2%, 2%); opacity: 0.85; }
+    }
+    .hero-banner.fx-shimmer #hero-fx-layer::after {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -60%;
+      width: 50%;
+      height: 200%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.34), transparent);
+      transform: rotate(24deg);
+      animation: heroShimmerSweep 4.5s infinite ease-in-out;
+    }
+    @keyframes heroShimmerSweep {
+      0% { left: -60%; }
+      55%, 100% { left: 140%; }
+    }
+    .hero-banner.fx-pulse-glow {
+      animation: heroPulseGlow 4s ease-in-out infinite;
+    }
+    @keyframes heroPulseGlow {
+      0%, 100% { box-shadow: 0 12px 30px -6px rgba(0,0,0,0.16), inset 0 0 0 rgba(255,255,255,0); }
+      50% { box-shadow: 0 18px 44px -4px var(--primary), inset 0 0 28px rgba(255,255,255,0.28); }
+    }
+    .hero-banner.fx-gradient-flow {
+      background: linear-gradient(-45deg, var(--primary), var(--accent), #8b5cf6, #06b6d4);
+      background-size: 300% 300%;
+      animation: gradientShift 9s ease infinite;
+    }
+    .hero-banner > *:not(.hero-bg-layer):not(#hero-fx-layer) { position: relative; z-index: 2; }
 
     .active-part-bar {
       background: var(--card-bg);
@@ -394,11 +505,53 @@
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
 
-    /* Tables */
-    .table-responsive { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border-color); background: white; }
-    table { width: 100%; border-collapse: collapse; background: white; color: #0f172a; font-size: 0.86rem; }
-    th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid #e2e8f0; }
-    th { background: #f8fafc; font-weight: 600; color: #334155; white-space: nowrap; }
+    .brand-logo {
+      border-radius: var(--logo-radius);
+    }
+    .brand-logo img {
+      filter: brightness(var(--logo-brightness)) contrast(var(--logo-contrast));
+    }
+
+    /* Tables & Theme-Aware Surfaces */
+    .table-responsive { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border-color); background: var(--table-bg); }
+    table { width: 100%; border-collapse: collapse; background: var(--table-bg); color: var(--table-text); font-size: 0.86rem; }
+    th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid var(--border-color); }
+    th { background: var(--table-head-bg); font-weight: 600; color: var(--text-main); white-space: nowrap; }
+    body.theme-dark input, body.theme-dark select, body.theme-dark textarea {
+      background: #1e293b;
+      color: #f8fafc;
+      border-color: #475569;
+    }
+    body.theme-dark .filter-pill {
+      background: #1e293b;
+      color: #e2e8f0;
+      border-color: #475569;
+    }
+    body.theme-dark .filter-pill.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+    body.theme-dark .modal-box {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #475569;
+    }
+    body.theme-dark .session-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-color: #475569;
+    }
+    body.theme-dark .session-box.paid {
+      background: var(--primary);
+      color: #ffffff;
+    }
+    body.theme-dark .export-snapshot-mode,
+    body.theme-dark .export-snapshot-mode table,
+    body.theme-dark .export-snapshot-mode th,
+    body.theme-dark .export-snapshot-mode td {
+      background: #ffffff !important;
+      color: #0f172a !important;
+    }
 
     /* ==================== CORPORATE / COMPANY FORMAL DOCUMENT LAYOUT ==================== */
     .corp-doc-header {
@@ -854,6 +1007,7 @@
   </style>
 </head>
 <body class="anim-card-hover">
+  <div id="global-aurora-layer"></div>
   <div id="screen-aura-frame"></div>
   <canvas id="festival-canvas"></canvas>
 
@@ -910,15 +1064,17 @@
 
   <!-- Marquee Banner -->
   <div class="marquee-wrap" id="ui-marquee-wrap">
-    <div class="marquee-text" id="ui-marquee-text">📢 ยินดีต้อนรับสู่ระบบจัดการเงินห้องเรียน V.1.2.2 ตรวจสอบสถานะการชำระเงินและยอดคงเหลือได้แบบเรียลไทม์!</div>
+    <div class="marquee-text" id="ui-marquee-text">📢 ยินดีต้อนรับสู่ระบบจัดการเงินห้องเรียน V.1.2.1 ตรวจสอบสถานะการชำระเงินและยอดคงเหลือได้แบบเรียลไทม์!</div>
   </div>
 
   <main class="container">
     <!-- ==================== PAGE 1: HOME ==================== -->
     <section id="page-home" class="page-section active">
       <div class="hero-banner" id="ui-hero-banner">
+        <div class="hero-bg-layer" id="ui-hero-bg-layer"></div>
+        <div id="hero-fx-layer"></div>
         <div>
-          <span id="ui-hero-badge" style="background: rgba(255,255,255,0.22); padding: 4px 12px; border-radius: 99px; font-size: 0.78rem; font-weight: 600;">CLASS FUND V.1.2.2</span>
+          <span id="ui-hero-badge" style="background: rgba(255,255,255,0.22); padding: 4px 12px; border-radius: 99px; font-size: 0.78rem; font-weight: 600;">CLASS FUND V.1.2.1</span>
           <h2 id="ui-hero-title" style="font-size: 1.55rem; margin: 8px 0 4px;">สรุปภาพรวมการเก็บเงินห้อง</h2>
           <p id="ui-hero-desc" style="opacity: 0.92; font-size: 0.9rem;">สแกนจ่าย QR Code พร้อมส่งสลิปตรวจสอบอัตโนมัติ ซิงค์ข้อมูลครบทุกหน้า</p>
         </div>
@@ -993,8 +1149,12 @@
           </div>
           <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
             <select id="part-selector" onchange="onCollectionPartChange(this.value)" style="width: auto; min-width: 240px; font-weight: 600;"></select>
-            <button type="button" class="btn btn-outline btn-sm no-print admin-only" onclick="exportOfficialSectionPng('collect-export-area', 'รายงานทะเบียนคุมการจัดเก็บเงิน')">🖼️ บันทึกเอกสารทางการ (PNG)</button>
-            <button type="button" class="btn btn-outline btn-sm no-print admin-only" onclick="exportOfficialPdf()">📄 พิมพ์เอกสารทางการ (PDF)</button>
+            <select id="collect-export-scope" class="no-print admin-only" style="width:auto; font-size:0.8rem; font-weight:700; border:1.5px solid var(--primary); padding:5px 8px;" title="เลือกรูปแบบเอกสารที่จะส่งออก">
+              <option value="all">📑 ส่งออกทั้งหมดของพาร์ทนี้</option>
+              <option value="latest_week">📅 ส่งออกเฉพาะสัปดาห์ล่าสุด (จ่าย/ไม่จ่าย)</option>
+            </select>
+            <button type="button" class="btn btn-outline btn-sm no-print admin-only" onclick="exportCollectionDocument('png')">🖼️ บันทึกเอกสารทางการ (PNG)</button>
+            <button type="button" class="btn btn-outline btn-sm no-print admin-only" onclick="exportCollectionDocument('pdf')">📄 พิมพ์เอกสารทางการ (PDF)</button>
             <button type="button" class="btn btn-sm admin-only" onclick="openPartEditorModal()">⚙️ ปรับแต่งพาร์ทนี้</button>
             <button type="button" class="btn btn-outline btn-sm admin-only" onclick="duplicateCurrentPart()">📑 คัดลอก</button>
             <button type="button" class="btn btn-outline btn-sm admin-only" onclick="addNewPart()">➕ เพิ่มกิจกรรมใหม่</button>
@@ -1079,6 +1239,73 @@
               <div class="corp-sign-box">
                 <div style="margin-bottom:34px;">ลงชื่อ .......................................................</div>
                 <div id="doc-collect-sign3">( ....................................................... )</div>
+                <div style="font-weight:700; margin-top:2px;">ผู้อนุมัติ / ครูที่ปรึกษาประจำชั้น</div>
+                <div style="font-size:0.76rem; color:#475569;">วันที่ ........../........../..........</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DEDICATED FORMAL REPORT FOR LATEST WEEK ONLY (5.2) -->
+        <div id="collect-latest-week-export-area" style="display:none; background:white; padding:12px;">
+          <div class="corp-doc-header" style="display:block;">
+            <div class="corp-doc-top">
+              <div>
+                <div class="corp-doc-badge">WEEKLY COLLECTION STATUS REPORT</div>
+                <h2 id="doc-wk-org" style="font-size:1.4rem; font-weight:700; margin:2px 0;">ฝ่ายการเงินและบัญชี กองทุนห้องเรียน</h2>
+                <div id="doc-wk-site" style="font-size:0.95rem; font-weight:600; color:#334155;"></div>
+                <div id="doc-wk-address" style="font-size:0.8rem; color:#475569; margin-top:2px;"></div>
+              </div>
+              <div style="text-align:right; font-size:0.83rem; line-height:1.6;">
+                <div><strong>เลขที่เอกสาร (Doc No.):</strong> <span id="doc-wk-code"></span></div>
+                <div><strong>วันที่ออกเอกสาร (Issue Date):</strong> <span id="doc-wk-date"></span></div>
+                <div><strong>รหัสอ้างอิงกองทุน (Fund ID):</strong> <span id="doc-wk-taxid"></span></div>
+                <div><strong>ประเภทเอกสาร:</strong> รายงานสรุปประจำสัปดาห์ล่าสุด</div>
+              </div>
+            </div>
+            <div class="corp-doc-title-box">
+              <strong id="doc-wk-title" style="font-size:1.08rem;">รายงานสรุปสถานะการชำระเงินประจำสัปดาห์ล่าสุด (แยกผู้ชำระครบ / ชำระไม่ครบ / ค้างชำระ)</strong>
+            </div>
+            <div id="doc-wk-summary-grid" style="display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; background:#f8fafc; border:1.5px solid #0f172a; padding:10px 14px; font-size:0.85rem;"></div>
+          </div>
+
+          <div class="table-responsive" style="border:2px solid #0f172a; border-radius:0;">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:65px; text-align:center;">เลขที่</th>
+                  <th style="width:120px; text-align:center;">รหัสนักเรียน</th>
+                  <th>ชื่อ - นามสกุล</th>
+                  <th style="width:120px; text-align:right;">เกณฑ์ที่ต้องชำระ</th>
+                  <th style="width:120px; text-align:right;">ยอดชำระแล้ว</th>
+                  <th style="width:120px; text-align:right;">ยอดคงค้าง</th>
+                  <th style="width:170px; text-align:center;">สถานะการชำระเงิน</th>
+                </tr>
+              </thead>
+              <tbody id="doc-wk-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="corp-doc-footer" style="display:block;">
+            <div style="font-size:0.82rem; color:#334155; margin-bottom:10px;">
+              <strong>คำรับรองความถูกต้องทางบัญชี:</strong> ข้าพเจ้าขอรับรองว่าข้อมูลการรับชำระเงินประจำสัปดาห์ข้างต้นถูกต้องครบถ้วนตามหลักฐานการโอนเงินจริง
+            </div>
+            <div class="corp-sign-grid">
+              <div class="corp-sign-box">
+                <div style="margin-bottom:34px;">ลงชื่อ .......................................................</div>
+                <div id="doc-wk-sign1">( ....................................................... )</div>
+                <div style="font-weight:700; margin-top:2px;">ผู้จัดทำรายงาน / เหรัญญิก</div>
+                <div style="font-size:0.76rem; color:#475569;">วันที่ ........../........../..........</div>
+              </div>
+              <div class="corp-sign-box">
+                <div style="margin-bottom:34px;">ลงชื่อ .......................................................</div>
+                <div id="doc-wk-sign2">( ....................................................... )</div>
+                <div style="font-weight:700; margin-top:2px;">ผู้ตรวจสอบบัญชี / หัวหน้าห้อง</div>
+                <div style="font-size:0.76rem; color:#475569;">วันที่ ........../........../..........</div>
+              </div>
+              <div class="corp-sign-box">
+                <div style="margin-bottom:34px;">ลงชื่อ .......................................................</div>
+                <div id="doc-wk-sign3">( ....................................................... )</div>
                 <div style="font-weight:700; margin-top:2px;">ผู้อนุมัติ / ครูที่ปรึกษาประจำชั้น</div>
                 <div style="font-size:0.76rem; color:#475569;">วันที่ ........../........../..........</div>
               </div>
@@ -1218,14 +1445,18 @@
             <table>
               <thead>
                 <tr>
-                  <th style="width:115px;">วันที่ทำรายการ</th>
-                  <th style="width:125px;">หมวดหมู่บัญชี</th>
-                  <th>รายละเอียดรายการรายรับ - รายจ่าย</th>
-                  <th style="width:155px; text-align:right;">จำนวนเงิน (บาท)</th>
-                  <th class="admin-only no-export" style="width:80px;">จัดการ</th>
+                  <th style="width:105px;">วันที่</th>
+                  <th style="width:115px;">เลขที่อ้างอิง</th>
+                  <th style="width:115px;">หมวดหมู่</th>
+                  <th>รายการบัญชี / คำอธิบายรายการ</th>
+                  <th style="width:130px; text-align:right;">รายรับ (เดบิต)</th>
+                  <th style="width:130px; text-align:right;">รายจ่าย (เครดิต)</th>
+                  <th style="width:140px; text-align:right;">ยอดคงเหลือสะสม</th>
+                  <th class="admin-only no-export" style="width:75px;">จัดการ</th>
                 </tr>
               </thead>
               <tbody id="ledger-table-body"></tbody>
+              <tfoot id="ledger-table-foot" style="background:#f1f5f9; font-weight:700;"></tfoot>
             </table>
           </div>
 
@@ -1444,18 +1675,24 @@
             <button type="button" class="btn" onclick="saveSettings()">💾 บันทึกข้อมูลหัวเอกสารทางการ</button>
           </div>
 
-          <!-- UI DESIGNER -->
+          <!-- UI DESIGNER & SYSTEM THEME -->
           <div class="card" style="margin-bottom:0;">
-            <h3 style="margin-bottom: 12px;">🎨 สตูดิโอตกแต่ง UI, รูปภาพ &amp; เลย์เอาต์</h3>
-            <div class="form-group">
-              <label>ชุดธีมสีสำเร็จรูป</label>
-              <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-                <button type="button" class="btn btn-sm" style="background:#059669" onclick="applyPreset('emerald')">มรกต</button>
-                <button type="button" class="btn btn-sm" style="background:#2563eb" onclick="applyPreset('blue')">น้ำเงิน</button>
-                <button type="button" class="btn btn-sm" style="background:#db2777" onclick="applyPreset('sakura')">ซากุระ</button>
-                <button type="button" class="btn btn-sm" style="background:#7c3aed" onclick="applyPreset('purple')">ม่วง</button>
-                <button type="button" class="btn btn-sm" style="background:#d97706" onclick="applyPreset('sunset')">ส้มทอง</button>
-                <button type="button" class="btn btn-sm" style="background:#1e293b" onclick="applyPreset('dark')">โหมดมืด</button>
+            <h3 style="margin-bottom: 12px;">🎨 สตูดิโอตกแต่ง UI, โหมดสว่าง/มืด &amp; ปรับแต่งภาพขั้นสูง</h3>
+
+            <div class="form-group" style="background:#f8fafc; padding:10px 12px; border-radius:12px; border:1px solid #cbd5e1;">
+              <label style="color:#0f172a;">🌓 โหมดธีมหลักของระบบ (ซิงค์แสดงผลทุกเครื่อง)</label>
+              <div class="grid-2" style="gap:8px; margin-top:4px;">
+                <select id="cfg-system-theme" onchange="onSystemThemeChange()" style="font-weight:700;">
+                  <option value="light">☀️ โหมดสว่าง (Light Theme)</option>
+                  <option value="dark">🌙 โหมดมืด (Dark Theme)</option>
+                </select>
+                <div style="display: flex; gap: 5px; flex-wrap: wrap; align-items:center;">
+                  <button type="button" class="btn btn-sm" style="background:#059669" onclick="applyPreset('emerald')">มรกต</button>
+                  <button type="button" class="btn btn-sm" style="background:#2563eb" onclick="applyPreset('blue')">น้ำเงิน</button>
+                  <button type="button" class="btn btn-sm" style="background:#db2777" onclick="applyPreset('sakura')">ซากุระ</button>
+                  <button type="button" class="btn btn-sm" style="background:#7c3aed" onclick="applyPreset('purple')">ม่วง</button>
+                  <button type="button" class="btn btn-sm" style="background:#d97706" onclick="applyPreset('sunset')">ส้มทอง</button>
+                </div>
               </div>
             </div>
 
@@ -1508,23 +1745,51 @@
             </div>
 
             <div class="form-group" style="background:#f8fafc; padding:10px; border-radius:10px; border:1px solid #e2e8f0;">
-              <label>🖼️ รูปภาพพื้นหลังทั้งเว็บ (ซิงค์ทุกเครื่อง)</label>
-              <input type="file" accept="image/*" onchange="handleCompressedImageUpload(event, 'bgImage', 640, 0.48)">
+              <label style="color:#0f172a;">🖼️ รูปภาพพื้นหลังทั้งเว็บ &amp; ปรับความคมชัด/ทึบแสง (ซิงค์ทุกเครื่อง)</label>
+              <input type="file" accept="image/*" onchange="handleCompressedImageUpload(event, 'bgImage', 760, 0.62)">
               <input type="url" id="cfg-bg-url" placeholder="หรือวางลิงก์รูปภาพ (https://...)" style="margin-top:6px; font-size:0.8rem;" onchange="applyDirectImageUrl('bgImage', this.value)">
+              <div class="grid-2" style="gap:8px; margin-top:8px; font-size:0.76rem; color:#334155;">
+                <div>ความทึบภาพพื้นหลัง (<span id="val-bg-opacity">100</span>%): <input type="range" id="cfg-bg-opacity" min="10" max="100" value="100" oninput="previewLiveImageFilters()"></div>
+                <div>ความเบลอพื้นหลัง (<span id="val-bg-blur">0</span>px): <input type="range" id="cfg-bg-blur" min="0" max="20" value="0" oninput="previewLiveImageFilters()"></div>
+                <div>ความสว่าง (<span id="val-bg-bright">100</span>%): <input type="range" id="cfg-bg-bright" min="40" max="160" value="100" oninput="previewLiveImageFilters()"></div>
+                <div>ความคมชัด/คอนทราสต์ (<span id="val-bg-contrast">100</span>%): <input type="range" id="cfg-bg-contrast" min="50" max="180" value="100" oninput="previewLiveImageFilters()"></div>
+              </div>
               <div id="preview-bgImage"></div>
             </div>
 
             <div class="form-group" style="background:#f8fafc; padding:10px; border-radius:10px; border:1px solid #e2e8f0;">
-              <label>🏞️ รูปแบนเนอร์หัวเว็บหน้าหลัก (ซิงค์ทุกเครื่อง)</label>
-              <input type="file" accept="image/*" onchange="handleCompressedImageUpload(event, 'heroBgImage', 640, 0.50)">
+              <label style="color:#0f172a;">🏞️ รูปแบนเนอร์หัวเว็บหน้าหลัก &amp; เอฟเฟกต์แบนเนอร์ (ซิงค์ทุกเครื่อง)</label>
+              <input type="file" accept="image/*" onchange="handleCompressedImageUpload(event, 'heroBgImage', 760, 0.65)">
               <input type="url" id="cfg-hero-url" placeholder="หรือวางลิงก์รูปแบนเนอร์ (https://...)" style="margin-top:6px; font-size:0.8rem;" onchange="applyDirectImageUrl('heroBgImage', this.value)">
+              <div style="margin-top:8px;">
+                <label style="font-size:0.78rem; color:#0284c7;">✨ เอฟเฟกต์พิเศษบนแบนเนอร์หน้าหลัก (ทุกเครื่องมองเห็น):</label>
+                <select id="cfg-hero-fx" onchange="previewLiveImageFilters()" style="font-size:0.82rem; font-weight:600; margin-top:2px;">
+                  <option value="none">ปกติ (ไม่มีเอฟเฟกต์เสริมบนแบนเนอร์)</option>
+                  <option value="aurora">🌌 แสงเหนือเรืองรองเคลื่อนไหว (Aurora Banner)</option>
+                  <option value="shimmer">✨ แสงประกายวิบวับพาดผ่าน (Shimmer Sweep)</option>
+                  <option value="pulse-glow">💫 แสงออร่าเต้นเป็นจังหวะ (Pulse Glow)</option>
+                  <option value="gradient-flow">🌈 คลื่นสีไล่เฉดเคลื่อนไหว (Gradient Wave)</option>
+                </select>
+              </div>
+              <div class="grid-2" style="gap:8px; margin-top:8px; font-size:0.76rem; color:#334155;">
+                <div>ความทึบรูปแบนเนอร์ (<span id="val-hero-opacity">100</span>%): <input type="range" id="cfg-hero-opacity" min="15" max="100" value="100" oninput="previewLiveImageFilters()"></div>
+                <div>ความเบลอแบนเนอร์ (<span id="val-hero-blur">0</span>px): <input type="range" id="cfg-hero-blur" min="0" max="16" value="0" oninput="previewLiveImageFilters()"></div>
+                <div>ความสว่าง (<span id="val-hero-bright">100</span>%): <input type="range" id="cfg-hero-bright" min="40" max="160" value="100" oninput="previewLiveImageFilters()"></div>
+                <div>ความคมชัด (<span id="val-hero-contrast">100</span>%): <input type="range" id="cfg-hero-contrast" min="50" max="180" value="100" oninput="previewLiveImageFilters()"></div>
+                <div style="grid-column:span 2;">ความมืดฟิล์มทับตัวอักษรแบนเนอร์ (<span id="val-hero-overlay">45</span>%): <input type="range" id="cfg-hero-overlay" min="0" max="85" value="45" oninput="previewLiveImageFilters()"></div>
+              </div>
               <div id="preview-heroBgImage"></div>
             </div>
 
             <div class="form-group" style="background:#f8fafc; padding:10px; border-radius:10px; border:1px solid #e2e8f0;">
-              <label>🏫 รูปโลโก้ห้องเรียน (มุมซ้ายบน)</label>
-              <input type="file" accept="image/*" onchange="handleCompressedImageUpload(event, 'logoImage', 140, 0.7)">
+              <label style="color:#0f172a;">🏫 รูปโลโก้ห้องเรียน &amp; ความคมชัด (มุมซ้ายบน)</label>
+              <input type="file" accept="image/*" onchange="handleCompressedImageUpload(event, 'logoImage', 200, 0.78)">
               <input type="url" id="cfg-logo-url" placeholder="หรือวางลิงก์รูปโลโก้ (https://...)" style="margin-top:6px; font-size:0.8rem;" onchange="applyDirectImageUrl('logoImage', this.value)">
+              <div class="grid-3" style="gap:6px; margin-top:8px; font-size:0.74rem; color:#334155;">
+                <div>สว่าง (<span id="val-logo-bright">100</span>%): <input type="range" id="cfg-logo-bright" min="50" max="160" value="100" oninput="previewLiveImageFilters()"></div>
+                <div>คมชัด (<span id="val-logo-contrast">100</span>%): <input type="range" id="cfg-logo-contrast" min="50" max="180" value="100" oninput="previewLiveImageFilters()"></div>
+                <div>ความมน (<span id="val-logo-radius">12</span>px): <input type="range" id="cfg-logo-radius" min="0" max="25" value="12" oninput="previewLiveImageFilters()"></div>
+              </div>
               <div id="preview-logoImage"></div>
             </div>
 
@@ -1568,17 +1833,61 @@
               <div id="preview-maintImage"></div>
             </div>
             <div class="form-group" style="background:#fffbeb; padding:10px; border-radius:10px; border:1px solid #fde68a;">
-              <label>🌌 รูปภาพพื้นหลังเต็มหน้าจอปิดปรับปรุง</label>
-              <input type="file" accept="image/*" onchange="handleCompressedImageUpload(event, 'maintBgImage', 640, 0.5)">
+              <label style="color:#0f172a;">🌌 รูปภาพพื้นหลังเต็มหน้าจอปิดปรับปรุง &amp; ความคมชัด</label>
+              <input type="file" accept="image/*" onchange="handleCompressedImageUpload(event, 'maintBgImage', 640, 0.55)">
               <input type="url" id="cfg-maint-bg-url" placeholder="หรือวางลิงก์ภาพพื้นหลังเต็มจอ (https://...)" style="margin-top:6px; font-size:0.8rem;" onchange="applyDirectImageUrl('maintBgImage', this.value)">
+              <div class="grid-2" style="gap:8px; margin-top:6px; font-size:0.74rem; color:#78350f;">
+                <div>ความทึบภาพ (<span id="val-maint-opacity">100</span>%): <input type="range" id="cfg-maint-opacity" min="20" max="100" value="100" oninput="document.getElementById('val-maint-opacity').textContent=this.value"></div>
+                <div>ความสว่าง (<span id="val-maint-bright">100</span>%): <input type="range" id="cfg-maint-bright" min="40" max="150" value="100" oninput="document.getElementById('val-maint-bright').textContent=this.value"></div>
+              </div>
               <div id="preview-maintBgImage"></div>
             </div>
             <button type="button" class="btn btn-warning" onclick="saveSettings()">💾 บันทึกการตั้งค่าปิดปรับปรุง</button>
           </div>
 
-          <!-- UI ANIMATIONS & AURA -->
-          <div class="card" style="margin-bottom:0;">
-            <h3 style="margin-bottom: 12px;">🌟 แอนิเมชันหน้าเว็บ &amp; ออร่ากรอบเว็บไซต์</h3>
+          <!-- AURORA BOREALIS & UI ANIMATIONS -->
+          <div class="card" style="margin-bottom:0; border: 2px solid #06b6d4;">
+            <h3 style="margin-bottom: 10px; color: #0284c7;">🌌 เอฟเฟกต์แสงเหนือ (Aurora Borealis) &amp; ออร่าหน้าเว็บ (ทุกเครื่องมองเห็น)</h3>
+            <div class="grid-2">
+              <div class="form-group">
+                <label>เปิด/ปิด เอฟเฟกต์แสงเหนือทั่วหน้าจอ</label>
+                <select id="cfg-aurora-enabled">
+                  <option value="false">ปิดเอฟเฟกต์แสงเหนือ</option>
+                  <option value="true">🌌 เปิดเอฟเฟกต์แสงเหนือเคลื่อนไหว (Aurora)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>ขอบเขตการแสดงแสงเหนือ</label>
+                <select id="cfg-aurora-scope">
+                  <option value="all">แสดงทุกหน้าของเว็บไซต์</option>
+                  <option value="home">แสดงเฉพาะหน้าหลัก (Home)</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid-3">
+              <div class="form-group">
+                <label>สีแสงเหนือ 1 (เขียว/มรกต)</label>
+                <input type="color" id="cfg-aurora-c1" value="#10b981">
+              </div>
+              <div class="form-group">
+                <label>สีแสงเหนือ 2 (ฟ้า/ไซอัน)</label>
+                <input type="color" id="cfg-aurora-c2" value="#06b6d4">
+              </div>
+              <div class="form-group">
+                <label>สีแสงเหนือ 3 (ม่วง/ชมพู)</label>
+                <input type="color" id="cfg-aurora-c3" value="#8b5cf6">
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="form-group">
+                <label>ความเข้มแสงเหนือ (<span id="val-aurora-opacity">45</span>%)</label>
+                <input type="range" id="cfg-aurora-opacity" min="15" max="90" value="45" oninput="document.getElementById('val-aurora-opacity').textContent=this.value">
+              </div>
+              <div class="form-group">
+                <label>ความเร็วคลื่นแสงเหนือ (วินาที)</label>
+                <input type="number" id="cfg-aurora-speed" value="12" min="4" max="30">
+              </div>
+            </div>
             <div class="grid-2">
               <div class="form-group">
                 <label>เอฟเฟกต์ออร่ากรอบเว็บไซต์</label>
@@ -1600,15 +1909,48 @@
             </div>
             <div class="grid-2">
               <div class="form-group">
-                <label>สีออร่าหลัก (Aura Color 1)</label>
+                <label>สีออร่ากรอบ 1</label>
                 <input type="color" id="cfg-aura-c1" value="#10b981">
               </div>
               <div class="form-group">
-                <label>สีออร่ารอง (Aura Color 2)</label>
+                <label>สีออร่ากรอบ 2</label>
                 <input type="color" id="cfg-aura-c2" value="#0284c7">
               </div>
             </div>
-            <button type="button" class="btn" onclick="saveSettings()">💾 บันทึกแอนิเมชัน &amp; ออร่า</button>
+            <button type="button" class="btn" onclick="saveSettings()">💾 บันทึกเอฟเฟกต์แสงเหนือ &amp; ออร่า</button>
+          </div>
+
+          <!-- EMAIL AUTO-NOTIFICATION SCRIPT SETTINGS -->
+          <div class="card" style="margin-bottom:0; border: 2px solid #2563eb;">
+            <h3 style="margin-bottom: 8px; color: #1d4ed8;">📧 ตั้งค่าสคริปต์ส่งอีเมลแจ้งเตือนวันจ่ายเงินอัตโนมัติ</h3>
+            <p style="font-size:0.78rem; color:var(--text-muted); margin-bottom:10px;">
+              ระบบจะส่งอีเมลอัตโนมัติผ่าน Google Apps Script ไปยังอีเมลของนักเรียนในห้อง พร้อม QR Code ชำระเงินและหมายเหตุห้ามตอบกลับ
+            </p>
+            <div class="grid-2">
+              <div class="form-group">
+                <label>ชื่อผู้ส่ง (From / ฝ่ายการเงิน)</label>
+                <input type="text" id="cfg-email-sender" placeholder="เช่น เหรัญญิกประจำห้องเรียน (ระบบอัตโนมัติ)">
+              </div>
+              <div class="form-group">
+                <label>เปิดใช้งานส่งอีเมลอัตโนมัติเมื่ออัปเดตวันจ่ายเงิน</label>
+                <select id="cfg-email-enabled">
+                  <option value="true">🟢 เปิดใช้งานส่งอีเมลอัตโนมัติ</option>
+                  <option value="false">🔴 ปิดการส่งอีเมลชั่วคราว</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>ข้อความรายละเอียดในอีเมล (รองรับตัวแปร {ชื่อ}, {พาร์ท}, {สัปดาห์}, {วันที่}, {ยอดเงิน})</label>
+              <textarea id="cfg-email-template" rows="3" placeholder="เรียน {ชื่อ} แจ้งกำหนดการชำระเงินห้อง {พาร์ท} ({สัปดาห์}) วันที่ {วันที่} ยอดชำระ {ยอดเงิน} บาท กรุณาสแกน QR Code ด้านล่างเพื่อชำระเงิน"></textarea>
+            </div>
+            <div class="form-group">
+              <label>ข้อความท้ายอีเมล (No-Reply Disclaimer)</label>
+              <input type="text" id="cfg-email-noreply" value="⚠️ อีเมลฉบับนี้เป็นการแจ้งเตือนอัตโนมัติจากระบบจัดการเงินห้องเรียน กรุณาอย่าตอบกลับอีเมลนี้ (Do Not Reply)">
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn" onclick="saveSettings()">💾 บันทึกสคริปต์อีเมล</button>
+              <button type="button" class="btn btn-outline" onclick="triggerPaymentEmailNotification(getCollectionViewPart(), true)">🚀 ทดสอบส่งอีเมลแจ้งเตือนทั้งห้องทันที</button>
+            </div>
           </div>
 
           <!-- CUSTOM FESTIVAL & EVENT GENERATOR -->
@@ -1927,6 +2269,20 @@
         </div>
       </div>
 
+      <div style="background:#eff6ff; border:1.5px solid #3b82f6; border-radius:12px; padding:10px 14px; margin-bottom:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div>
+            <strong style="font-size:0.88rem; color:#1d4ed8;">📧 แจ้งเตือนวันจ่ายเงินทางอีเมลอัตโนมัติ (ส่งถึงอีเมลนักเรียนในห้อง)</strong>
+            <p style="font-size:0.76rem; color:#1e40af; margin-top:2px;">เมื่อกดบันทึกและมีการอัปเดตวันจ่ายเงิน ระบบจะส่งอีเมลพร้อมรายละเอียดและคิวอาร์โค้ดจ่ายเงินไปยังนักเรียนทันที</p>
+          </div>
+          <select id="edit-part-notify-email" style="width:auto; font-weight:700; font-size:0.82rem; border:1.5px solid #2563eb;">
+            <option value="auto">📧 ส่งอีเมลแจ้งเตือนเมื่อวันจ่ายเงินเปลี่ยน (แนะนำ)</option>
+            <option value="force">🚀 ส่งอีเมลแจ้งเตือนทุกคนทันทีที่กดบันทึก</option>
+            <option value="off">🔕 ไม่ส่งอีเมลในครั้งนี้</option>
+          </select>
+        </div>
+      </div>
+
       <div class="grid-3">
         <div class="form-group">
           <label>ยอดเงินเริ่มต้น/ครั้ง (บาท)</label>
@@ -1977,7 +2333,7 @@
       <div class="grid-3">
         <div class="form-group">
           <label>เวอร์ชันแพทช์</label>
-          <input type="text" id="edit-patch-version" placeholder="V.1.2.2">
+          <input type="text" id="edit-patch-version" placeholder="V.1.2.1">
         </div>
         <div class="form-group">
           <label>ป้ายหมวดหมู่ (Tag)</label>
@@ -1991,7 +2347,7 @@
 
       <div class="form-group">
         <label>หัวข้อการอัปเดต</label>
-        <input type="text" id="edit-patch-heading" placeholder="เช่น อัปเดตระบบ V.1.2.2">
+        <input type="text" id="edit-patch-heading" placeholder="เช่น อัปเดตระบบ V.1.2.1">
       </div>
 
       <div class="grid-3">
@@ -2072,10 +2428,10 @@
     const DEFAULT_PATCHES = [
       {
         id: 1,
-        version: "V.1.2.2",
+        version: "V.1.2.1",
         tag: "CORPORATE & STABILITY",
         date: "2026-11-21",
-        heading: "อัปเดตระบบ V.1.2.2: ล็อกสิทธิ์หน้าหลักสำหรับ Admin, สแกนจ่ายรวมยอดค้างอดีต, เอกสารระดับบริษัท & ระบบความเสถียรสูง",
+        heading: "อัปเดตระบบ V.1.2.1: ล็อกสิทธิ์หน้าหลักสำหรับ Admin, สแกนจ่ายรวมยอดค้างอดีต, เอกสารระดับบริษัท & ระบบความเสถียรสูง",
         accentColor: "#059669",
         bgColor: "#ecfdf5",
         textColor: "#0f172a",
@@ -2106,14 +2462,15 @@
         signName3: "",
         siteTitle: "ระบบจัดการเงินห้องเรียน",
         siteSubtitle: "โปร่งใส ตรวจสอบได้ 24 ชั่วโมง",
-        heroBadge: "CLASS FUND V.1.2.2",
+        heroBadge: "CLASS FUND V.1.2.1",
         heroTitle: "สรุปภาพรวมการเก็บเงินห้อง",
         heroDesc: "สแกนจ่าย QR Code พร้อมส่งสลิปตรวจสอบอัตโนมัติ ซิงค์ข้อมูลครบทุกหน้า",
-        marqueeText: "📢 ยินดีต้อนรับสู่ระบบจัดการเงินห้องเรียน V.1.2.2 ตรวจสอบยอดและสแกนชำระเงินได้ตลอด 24 ชั่วโมง!",
+        marqueeText: "📢 ยินดีต้อนรับสู่ระบบจัดการเงินห้องเรียน V.1.2.1 ตรวจสอบยอดและสแกนชำระเงินได้ตลอด 24 ชั่วโมง!",
         marqueeBg: "#064e3b",
         marqueeColor: "#ffffff",
         marqueeSpeed: 18,
         showMarquee: true,
+        systemTheme: "light",
         primaryColor: "#059669",
         accentColor: "#0284c7",
         bgColor: "#f0fdf4",
@@ -2127,8 +2484,23 @@
         collectionViewPartId: 1,
         homeTargetSessionKey: "",
         bgImage: "",
+        bgOpacity: 100,
+        bgBlur: 0,
+        bgBrightness: 100,
+        bgContrast: 100,
         heroBgImage: "",
+        heroFx: "none",
+        heroOpacity: 100,
+        heroBlur: 0,
+        heroBrightness: 100,
+        heroContrast: 100,
+        heroOverlay: 45,
         logoImage: "",
+        logoBrightness: 100,
+        logoContrast: 100,
+        logoRadius: 12,
+        maintBgOpacity: 100,
+        maintBgBrightness: 100,
         arrearsCutoffDate: "",
         festival: "none",
         customEmojis: "✨ 🎉 🎊",
@@ -2136,10 +2508,21 @@
         effectCount: 35,
         effectSpeed: 1.5,
         effectSize: 20,
+        auroraEnabled: false,
+        auroraScope: "all",
+        auroraColor1: "#10b981",
+        auroraColor2: "#06b6d4",
+        auroraColor3: "#8b5cf6",
+        auroraOpacity: 45,
+        auroraSpeed: 12,
         auraMode: "none",
         auraColor1: "#10b981",
         auraColor2: "#0284c7",
         uiAnimMode: "card-hover",
+        emailAutoEnabled: true,
+        emailSenderName: "ฝ่ายการเงินและบัญชี กองทุนห้องเรียน (ระบบอัตโนมัติ)",
+        emailTemplate: "เรียน {ชื่อ} แจ้งกำหนดการชำระเงินห้อง {พาร์ท} ({สัปดาห์}) วันที่ {วันที่} ยอดที่ต้องชำระ {ยอดเงิน} บาท กรุณาสแกน QR Code ด้านล่างเพื่อชำระเงินและแนบสลิปในระบบ",
+        emailNoReplyText: "⚠️ อีเมลฉบับนี้เป็นการแจ้งเตือนอัตโนมัติจากระบบจัดการเงินห้องเรียน กรุณาอย่าตอบกลับอีเมลนี้ (Do Not Reply)",
         qrMode: "promptpay",
         qrAccount: "0812345678",
         qrName: "เหรัญญิกประจำห้องเรียน",
@@ -2610,6 +2993,126 @@
           <div><span style="color:#475569;">รายจ่ายรวมสุทธิ (Total Expense):</span><br><strong style="color:#dc2626; font-size:0.96rem;">${totals.expenseTotal.toLocaleString("th-TH", { minimumFractionDigits: 2 })} บาท</strong></div>
           <div><span style="color:#475569;">ยอดเงินคงเหลือสุทธิ (Net Balance):</span><br><strong style="color:#0284c7; font-size:1.06rem; text-decoration:underline;">${totals.balance.toLocaleString("th-TH", { minimumFractionDigits: 2 })} บาท</strong></div>
         `;
+      }
+    }
+
+    function prepareLatestWeekFormalReport() {
+      const part = getCollectionViewPart();
+      if (!part) return;
+      // Resolve latest week inside this collection part
+      const cutoff = getEffectiveCutoffDate();
+      let targetS = 1;
+      let foundDated = false;
+      for (let s = 1; s <= part.sessions; s++) {
+        if (part.dates && part.dates[s] && part.dates[s] <= cutoff) {
+          targetS = s;
+          foundDated = true;
+        }
+      }
+      if (!foundDated) {
+        for (let s = 1; s <= part.sessions; s++) {
+          if (appState.students.some(st => getCellPaidAmount(part, st.id, s) > 0)) {
+            targetS = s;
+          }
+        }
+      }
+
+      const lbl = (part.labels && part.labels[targetS]) ? part.labels[targetS] : `สัปดาห์ ${targetS}`;
+      const dtStr = (part.dates && part.dates[targetS]) ? ` (${formatThaiShortDate(part.dates[targetS])})` : "";
+      const required = getSessionAmount(part, targetS);
+
+      const now = new Date();
+      const thaiDate = now.toLocaleDateString("th-TH", { year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" }) + " น.";
+      const docCode = `FIN-WK-${now.getFullYear() + 543}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}-W${targetS}`;
+
+      document.getElementById("doc-wk-org").textContent = appState.settings.orgName || "ฝ่ายการเงินและบัญชี กองทุนห้องเรียน";
+      document.getElementById("doc-wk-site").textContent = appState.settings.siteTitle || "ระบบจัดการเงินห้องเรียน";
+      document.getElementById("doc-wk-address").textContent = appState.settings.orgAddress || "";
+      document.getElementById("doc-wk-code").textContent = docCode;
+      document.getElementById("doc-wk-date").textContent = thaiDate;
+      document.getElementById("doc-wk-taxid").textContent = appState.settings.orgTaxId || "CF-2569-001";
+      document.getElementById("doc-wk-title").textContent = `รายงานสรุปสถานะการชำระเงินประจำ${lbl}${dtStr} — ${part.title}`;
+
+      const s1 = appState.settings.signName1 ? `( ${appState.settings.signName1} )` : "( ....................................................... )";
+      const s2 = appState.settings.signName2 ? `( ${appState.settings.signName2} )` : "( ....................................................... )";
+      const s3 = appState.settings.signName3 ? `( ${appState.settings.signName3} )` : "( ....................................................... )";
+      document.getElementById("doc-wk-sign1").textContent = s1;
+      document.getElementById("doc-wk-sign2").textContent = s2;
+      document.getElementById("doc-wk-sign3").textContent = s3;
+
+      let cntPaid = 0, cntPartial = 0, cntUnpaid = 0, sumPaid = 0, sumOwed = 0;
+      const tbody = document.getElementById("doc-wk-tbody");
+      tbody.innerHTML = "";
+
+      appState.students.forEach(st => {
+        const paid = getCellPaidAmount(part, st.id, targetS);
+        const owed = Math.max(0, required - paid);
+        sumPaid += paid;
+        sumOwed += owed;
+
+        let statusBadge = "";
+        if (paid >= required && required > 0) {
+          cntPaid++;
+          statusBadge = `<span style="background:#dcfce7; color:#166534; padding:2px 10px; border-radius:4px; font-weight:700;">✓ ชำระครบแล้ว</span>`;
+        } else if (paid > 0) {
+          cntPartial++;
+          statusBadge = `<span style="background:#fef3c7; color:#b45309; padding:2px 10px; border-radius:4px; font-weight:700;">🟡 ชำระไม่ครบ (ขาด ${owed}฿)</span>`;
+        } else {
+          cntUnpaid++;
+          statusBadge = `<span style="background:#fee2e2; color:#991b1b; padding:2px 10px; border-radius:4px; font-weight:700;">✕ ยังไม่ชำระ</span>`;
+        }
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td style="text-align:center; font-weight:700;">${st.no}</td>
+          <td style="text-align:center; font-family:monospace;">${st.studentCode || '-'}</td>
+          <td style="font-weight:600;">${st.name}</td>
+          <td style="text-align:right;">${required.toLocaleString("th-TH", { minimumFractionDigits: 2 })}</td>
+          <td style="text-align:right; font-weight:700; color:#059669;">${paid.toLocaleString("th-TH", { minimumFractionDigits: 2 })}</td>
+          <td style="text-align:right; font-weight:700; color:${owed > 0 ? '#dc2626' : '#475569'};">${owed.toLocaleString("th-TH", { minimumFractionDigits: 2 })}</td>
+          <td style="text-align:center;">${statusBadge}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById("doc-wk-summary-grid").innerHTML = `
+        <div><span style="color:#475569;">ชำระครบแล้ว:</span><br><strong style="color:#059669; font-size:0.95rem;">${cntPaid} คน</strong></div>
+        <div><span style="color:#475569;">ชำระไม่ครบ / ยังไม่จ่าย:</span><br><strong style="color:#dc2626; font-size:0.95rem;">${cntPartial} คน / ${cntUnpaid} คน</strong></div>
+        <div><span style="color:#475569;">ยอดรับชำระสัปดาห์นี้:</span><br><strong style="color:#0284c7; font-size:0.95rem;">${sumPaid.toLocaleString("th-TH", { minimumFractionDigits: 2 })} บาท</strong></div>
+        <div><span style="color:#475569;">ยอดค้างชำระสัปดาห์นี้:</span><br><strong style="color:#b45309; font-size:0.95rem;">${sumOwed.toLocaleString("th-TH", { minimumFractionDigits: 2 })} บาท</strong></div>
+      `;
+    }
+
+    async function exportCollectionDocument(format) {
+      if (!isAdmin) {
+        showToast("🔒 สงวนสิทธิ์การบันทึกและส่งออกเอกสารเฉพาะผู้ดูแลระบบ (Admin) เท่านั้น");
+        return;
+      }
+      const scope = document.getElementById("collect-export-scope")?.value || "all";
+      if (scope === "latest_week") {
+        prepareLatestWeekFormalReport();
+        const wkArea = document.getElementById("collect-latest-week-export-area");
+        const mainArea = document.getElementById("collect-export-area");
+        wkArea.style.display = "block";
+        if (format === "png") {
+          await exportOfficialSectionPng("collect-latest-week-export-area", "รายงานสรุปการชำระเงินสัปดาห์ล่าสุด");
+          wkArea.style.display = "none";
+        } else {
+          mainArea.classList.add("no-print");
+          playSound("click");
+          showToast("📄 กำลังเปิดหน้าต่างพิมพ์เอกสารสรุปสัปดาห์ล่าสุด (PDF)...");
+          setTimeout(() => {
+            window.print();
+            wkArea.style.display = "none";
+            mainArea.classList.remove("no-print");
+          }, 250);
+        }
+      } else {
+        if (format === "png") {
+          await exportOfficialSectionPng("collect-export-area", "รายงานทะเบียนคุมการจัดเก็บเงินทั้งหมด");
+        } else {
+          exportOfficialPdf();
+        }
       }
     }
 
@@ -4042,11 +4545,88 @@
           newAmounts[idx] = val;
         }
       });
+      const oldDatesJson = JSON.stringify(part.dates || {});
+      const newDatesJson = JSON.stringify(newDates);
       part.customAmounts = newAmounts;
+
+      const notifyMode = document.getElementById("edit-part-notify-email")?.value || "auto";
+      const datesChanged = oldDatesJson !== newDatesJson && Object.keys(newDates).length > 0;
 
       closeModal("part-modal");
       saveData(true);
-      showToast("✅ บันทึกการตั้งค่าพาร์ทและซิงค์ขึ้นชีตเรียบร้อย");
+
+      if (notifyMode === "force" || (notifyMode === "auto" && datesChanged && appState.settings.emailAutoEnabled !== false)) {
+        triggerPaymentEmailNotification(part, false);
+      } else {
+        showToast("✅ บันทึกการตั้งค่าพาร์ทและซิงค์ขึ้นชีตเรียบร้อย");
+      }
+    }
+
+    async function triggerPaymentEmailNotification(part, isManualTest = false) {
+      if (!part) return;
+      const recipients = appState.students.filter(st => st.email && st.email.includes("@"));
+      if (recipients.length === 0) {
+        showToast("⚠️ ไม่พบอีเมลของนักเรียนในหน้า 'รายชื่อสมาชิก' กรุณาระบุอีเมลก่อนส่ง");
+        return;
+      }
+
+      // Find latest dated session in this part
+      let targetS = 1;
+      for (let s = 1; s <= part.sessions; s++) {
+        if (part.dates && part.dates[s]) targetS = s;
+      }
+      const weekLabel = (part.labels && part.labels[targetS]) ? part.labels[targetS] : `สัปดาห์ ${targetS}`;
+      const payDate = (part.dates && part.dates[targetS]) ? formatThaiShortDate(part.dates[targetS]) : formatThaiShortDate(getEffectiveCutoffDate());
+      const reqAmount = getSessionAmount(part, targetS);
+
+      const cleanAcc = (appState.settings.qrAccount || "0812345678").replace(/[^0-9]/g, "");
+      const qrCodeUrl = (appState.settings.qrMode === "image" && appState.settings.qrImage && appState.settings.qrImage.startsWith("http"))
+        ? appState.settings.qrImage
+        : `https://promptpay.io/${cleanAcc}/${reqAmount}.png`;
+
+      const senderName = appState.settings.emailSenderName || "ฝ่ายการเงินและบัญชี กองทุนห้องเรียน (ระบบอัตโนมัติ)";
+      const template = appState.settings.emailTemplate || "เรียน {ชื่อ} แจ้งกำหนดการชำระเงินห้อง {พาร์ท} ({สัปดาห์}) วันที่ {วันที่} ยอดชำระ {ยอดเงิน} บาท";
+      const noReplyText = appState.settings.emailNoReplyText || "⚠️ อีเมลฉบับนี้เป็นการแจ้งเตือนอัตโนมัติ กรุณาอย่าตอบกลับอีเมลนี้ (Do Not Reply)";
+
+      const emailJobs = recipients.map(st => {
+        const messageBody = template
+          .replace(/\{ชื่อ\}/g, st.name)
+          .replace(/\{พาร์ท\}/g, part.title)
+          .replace(/\{สัปดาห์\}/g, weekLabel)
+          .replace(/\{วันที่\}/g, payDate)
+          .replace(/\{ยอดเงิน\}/g, String(reqAmount));
+
+        return {
+          to: st.email,
+          studentName: st.name,
+          studentNo: st.no,
+          fromName: senderName,
+          subject: `📢 แจ้งเตือนชำระเงินห้องเรียน: ${part.title} (${weekLabel}) - กำหนดวันที่ ${payDate}`,
+          bodyText: messageBody,
+          qrUrl: qrCodeUrl,
+          accountName: appState.settings.qrName || "บัญชีเงินห้องเรียน",
+          accountNumber: appState.settings.qrAccount || "-",
+          amount: reqAmount,
+          noReplyNotice: noReplyText
+        };
+      });
+
+      showToast(`📧 กำลังส่งอีเมลแจ้งเตือนวันจ่ายเงินไปยังนักเรียน ${emailJobs.length} คน...`);
+      try {
+        await fetch(appState.gasUrl, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "sendPaymentEmails",
+            emails: emailJobs
+          })
+        });
+        playSound("success");
+        showToast(`✅ ส่งอีเมลแจ้งเตือนวันจ่ายเงิน (${payDate}) พร้อม QR Code ถึงนักเรียน ${emailJobs.length} คนเรียบร้อย!`);
+      } catch (err) {
+        showToast("⚠️ ส่งคำสั่งอีเมลไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อ Google Apps Script");
+      }
     }
 
     function deleteCurrentPart() {
@@ -4226,19 +4806,79 @@
 
     function renderLedgerTable() {
       const body = document.getElementById("ledger-table-body");
+      const foot = document.getElementById("ledger-table-foot");
       body.innerHTML = "";
-      appState.transactions.forEach(tx => {
-        const isInc = tx.type === "income";
+      const totals = calculateTotals();
+
+      // Build chronological ledger entries including collected class funds
+      const entries = [];
+      if (totals.collectedTotal > 0) {
+        entries.push({
+          id: "SYS-COL",
+          ref: "RV-SYS-001",
+          date: getEffectiveCutoffDate(),
+          type: "income",
+          title: "รายได้จากการจัดเก็บเงินห้องเรียนสะสมทุกพาร์ท (สมาชิก " + appState.students.length + " คน)",
+          amount: totals.collectedTotal,
+          isSystem: true
+        });
+      }
+
+      const sortedTx = [...appState.transactions].sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+      sortedTx.forEach((tx, idx) => {
+        const prefix = tx.type === "income" ? "RV" : "PV";
+        entries.push({
+          id: tx.id,
+          ref: `${prefix}-${String(idx + 1).padStart(3, "0")}`,
+          date: tx.date,
+          type: tx.type,
+          title: tx.title,
+          amount: Number(tx.amount) || 0,
+          isSystem: false
+        });
+      });
+
+      let runningBalance = 0;
+      let sumDebit = 0;
+      let sumCredit = 0;
+
+      entries.forEach(item => {
+        const isInc = item.type === "income";
+        if (isInc) {
+          runningBalance += item.amount;
+          sumDebit += item.amount;
+        } else {
+          runningBalance -= item.amount;
+          sumCredit += item.amount;
+        }
+
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td>${tx.date}</td>
-          <td><span style="padding:3px 8px; border-radius:99px; font-size:0.78rem; font-weight:600; background:${isInc ? '#dcfce7' : '#fee2e2'}; color:${isInc ? '#166534' : '#991b1b'};">${isInc ? '📥 รายรับ' : '📤 รายจ่าย'}</span></td>
-          <td>${tx.title}</td>
-          <td style="font-weight:700; text-align:right; color:${isInc ? '#059669' : '#dc2626'};">${isInc ? '+' : '-'}${Number(tx.amount).toLocaleString("th-TH", { minimumFractionDigits: 2 })} ฿</td>
-          <td class="admin-only no-export"><button type="button" class="btn btn-danger btn-sm" onclick="deleteTransaction(${tx.id})">ลบ</button></td>
+          <td style="white-space:nowrap;">${item.date}</td>
+          <td style="font-family:monospace; font-size:0.8rem; color:#475569;">${item.ref}</td>
+          <td><span style="padding:3px 8px; border-radius:99px; font-size:0.76rem; font-weight:700; background:${isInc ? '#dcfce7' : '#fee2e2'}; color:${isInc ? '#166534' : '#991b1b'};">${isInc ? '📥 รายรับ' : '📤 รายจ่าย'}</span></td>
+          <td style="font-weight:${item.isSystem ? '600' : '400'};">${item.title}</td>
+          <td style="text-align:right; font-weight:600; color:#059669;">${isInc ? item.amount.toLocaleString("th-TH", { minimumFractionDigits: 2 }) : '-'}</td>
+          <td style="text-align:right; font-weight:600; color:#dc2626;">${!isInc ? item.amount.toLocaleString("th-TH", { minimumFractionDigits: 2 }) : '-'}</td>
+          <td style="text-align:right; font-weight:700; color:#0284c7;">${runningBalance.toLocaleString("th-TH", { minimumFractionDigits: 2 })}</td>
+          <td class="admin-only no-export">
+            ${item.isSystem ? '<span style="font-size:0.72rem; color:#64748b;">อัตโนมัติ</span>' : `<button type="button" class="btn btn-danger btn-sm" onclick="deleteTransaction(${item.id})">ลบ</button>`}
+          </td>
         `;
         body.appendChild(tr);
       });
+
+      if (foot) {
+        foot.innerHTML = `
+          <tr>
+            <td colspan="4" style="text-align:right; padding:10px;">รวมยอดบัญชีทั้งสิ้น (Total Accounting Summary):</td>
+            <td style="text-align:right; color:#059669; text-decoration:underline;">${sumDebit.toLocaleString("th-TH", { minimumFractionDigits: 2 })} ฿</td>
+            <td style="text-align:right; color:#dc2626; text-decoration:underline;">${sumCredit.toLocaleString("th-TH", { minimumFractionDigits: 2 })} ฿</td>
+            <td style="text-align:right; color:#0284c7; font-size:0.95rem; text-decoration:double underline;">${runningBalance.toLocaleString("th-TH", { minimumFractionDigits: 2 })} ฿</td>
+            <td class="admin-only no-export"></td>
+          </tr>
+        `;
+      }
     }
 
     // ==================== MEMBERS (WITH STUDENT CODE & EMAIL) ====================
@@ -4394,9 +5034,105 @@
       }
     }
 
+    function onSystemThemeChange() {
+      const theme = document.getElementById("cfg-system-theme").value;
+      if (theme === "dark") {
+        document.getElementById("cfg-bg-color").value = "#0f172a";
+        document.getElementById("cfg-bg-overlay").value = "0.90";
+      } else {
+        document.getElementById("cfg-bg-color").value = "#f0fdf4";
+        document.getElementById("cfg-bg-overlay").value = "0.84";
+      }
+      saveSettings();
+    }
+
+    function previewLiveImageFilters() {
+      const s = appState.settings;
+      s.bgOpacity = Number(document.getElementById("cfg-bg-opacity").value) || 100;
+      s.bgBlur = Number(document.getElementById("cfg-bg-blur").value) || 0;
+      s.bgBrightness = Number(document.getElementById("cfg-bg-bright").value) || 100;
+      s.bgContrast = Number(document.getElementById("cfg-bg-contrast").value) || 100;
+
+      s.heroFx = document.getElementById("cfg-hero-fx").value || "none";
+      s.heroOpacity = Number(document.getElementById("cfg-hero-opacity").value) || 100;
+      s.heroBlur = Number(document.getElementById("cfg-hero-blur").value) || 0;
+      s.heroBrightness = Number(document.getElementById("cfg-hero-bright").value) || 100;
+      s.heroContrast = Number(document.getElementById("cfg-hero-contrast").value) || 100;
+      s.heroOverlay = Number(document.getElementById("cfg-hero-overlay").value);
+
+      s.logoBrightness = Number(document.getElementById("cfg-logo-bright").value) || 100;
+      s.logoContrast = Number(document.getElementById("cfg-logo-contrast").value) || 100;
+      s.logoRadius = Number(document.getElementById("cfg-logo-radius").value) || 12;
+
+      document.getElementById("val-bg-opacity").textContent = s.bgOpacity;
+      document.getElementById("val-bg-blur").textContent = s.bgBlur;
+      document.getElementById("val-bg-bright").textContent = s.bgBrightness;
+      document.getElementById("val-bg-contrast").textContent = s.bgContrast;
+
+      document.getElementById("val-hero-opacity").textContent = s.heroOpacity;
+      document.getElementById("val-hero-blur").textContent = s.heroBlur;
+      document.getElementById("val-hero-bright").textContent = s.heroBrightness;
+      document.getElementById("val-hero-contrast").textContent = s.heroContrast;
+      document.getElementById("val-hero-overlay").textContent = s.heroOverlay;
+
+      document.getElementById("val-logo-bright").textContent = s.logoBrightness;
+      document.getElementById("val-logo-contrast").textContent = s.logoContrast;
+      document.getElementById("val-logo-radius").textContent = s.logoRadius;
+
+      applyAllSettings();
+    }
+
     function populateSettingsForm() {
       const s = appState.settings;
       document.getElementById("cfg-gas-url").value = appState.gasUrl || EMBEDDED_GAS_URL;
+      document.getElementById("cfg-system-theme").value = s.systemTheme || (s.bgColor === "#0f172a" ? "dark" : "light");
+
+      document.getElementById("cfg-bg-opacity").value = s.bgOpacity ?? 100;
+      document.getElementById("cfg-bg-blur").value = s.bgBlur ?? 0;
+      document.getElementById("cfg-bg-bright").value = s.bgBrightness ?? 100;
+      document.getElementById("cfg-bg-contrast").value = s.bgContrast ?? 100;
+      document.getElementById("val-bg-opacity").textContent = s.bgOpacity ?? 100;
+      document.getElementById("val-bg-blur").textContent = s.bgBlur ?? 0;
+      document.getElementById("val-bg-bright").textContent = s.bgBrightness ?? 100;
+      document.getElementById("val-bg-contrast").textContent = s.bgContrast ?? 100;
+
+      document.getElementById("cfg-hero-fx").value = s.heroFx || "none";
+      document.getElementById("cfg-hero-opacity").value = s.heroOpacity ?? 100;
+      document.getElementById("cfg-hero-blur").value = s.heroBlur ?? 0;
+      document.getElementById("cfg-hero-bright").value = s.heroBrightness ?? 100;
+      document.getElementById("cfg-hero-contrast").value = s.heroContrast ?? 100;
+      document.getElementById("cfg-hero-overlay").value = s.heroOverlay ?? 45;
+      document.getElementById("val-hero-opacity").textContent = s.heroOpacity ?? 100;
+      document.getElementById("val-hero-blur").textContent = s.heroBlur ?? 0;
+      document.getElementById("val-hero-bright").textContent = s.heroBrightness ?? 100;
+      document.getElementById("val-hero-contrast").textContent = s.heroContrast ?? 100;
+      document.getElementById("val-hero-overlay").textContent = s.heroOverlay ?? 45;
+
+      document.getElementById("cfg-logo-bright").value = s.logoBrightness ?? 100;
+      document.getElementById("cfg-logo-contrast").value = s.logoContrast ?? 100;
+      document.getElementById("cfg-logo-radius").value = s.logoRadius ?? 12;
+      document.getElementById("val-logo-bright").textContent = s.logoBrightness ?? 100;
+      document.getElementById("val-logo-contrast").textContent = s.logoContrast ?? 100;
+      document.getElementById("val-logo-radius").textContent = s.logoRadius ?? 12;
+
+      document.getElementById("cfg-maint-opacity").value = s.maintBgOpacity ?? 100;
+      document.getElementById("cfg-maint-bright").value = s.maintBgBrightness ?? 100;
+      document.getElementById("val-maint-opacity").textContent = s.maintBgOpacity ?? 100;
+      document.getElementById("val-maint-bright").textContent = s.maintBgBrightness ?? 100;
+
+      document.getElementById("cfg-aurora-enabled").value = String(!!s.auroraEnabled);
+      document.getElementById("cfg-aurora-scope").value = s.auroraScope || "all";
+      document.getElementById("cfg-aurora-c1").value = s.auroraColor1 || "#10b981";
+      document.getElementById("cfg-aurora-c2").value = s.auroraColor2 || "#06b6d4";
+      document.getElementById("cfg-aurora-c3").value = s.auroraColor3 || "#8b5cf6";
+      document.getElementById("cfg-aurora-opacity").value = s.auroraOpacity ?? 45;
+      document.getElementById("val-aurora-opacity").textContent = s.auroraOpacity ?? 45;
+      document.getElementById("cfg-aurora-speed").value = s.auroraSpeed || 12;
+
+      document.getElementById("cfg-email-sender").value = s.emailSenderName || "ฝ่ายการเงินและบัญชี กองทุนห้องเรียน (ระบบอัตโนมัติ)";
+      document.getElementById("cfg-email-enabled").value = String(s.emailAutoEnabled !== false);
+      document.getElementById("cfg-email-template").value = s.emailTemplate || "";
+      document.getElementById("cfg-email-noreply").value = s.emailNoReplyText || "⚠️ อีเมลฉบับนี้เป็นการแจ้งเตือนอัตโนมัติ กรุณาอย่าตอบกลับอีเมลนี้ (Do Not Reply)";
 
       document.getElementById("perm-show-stats").value = String(s.permShowStats !== false);
       document.getElementById("perm-show-qr").value = String(s.permShowQr !== false);
@@ -4437,7 +5173,7 @@
       document.getElementById("cfg-bg-overlay").value = s.bgOverlay || 0.84;
       document.getElementById("cfg-site-title").value = s.siteTitle;
       document.getElementById("cfg-site-subtitle").value = s.siteSubtitle;
-      document.getElementById("cfg-hero-badge").value = s.heroBadge || "CLASS FUND V.1.2.2";
+      document.getElementById("cfg-hero-badge").value = s.heroBadge || "CLASS FUND V.1.2.1";
       document.getElementById("cfg-hero-title").value = s.heroTitle || "สรุปภาพรวมการเก็บเงินห้อง";
       document.getElementById("cfg-hero-desc").value = s.heroDesc || "";
 
@@ -4520,6 +5256,45 @@
       s.heroTitle = document.getElementById("cfg-hero-title").value;
       s.heroDesc = document.getElementById("cfg-hero-desc").value;
 
+      s.systemTheme = document.getElementById("cfg-system-theme").value;
+      if (s.systemTheme === "dark" && s.bgColor !== "#0f172a") {
+        s.bgColor = "#0f172a";
+      } else if (s.systemTheme === "light" && s.bgColor === "#0f172a") {
+        s.bgColor = "#f0fdf4";
+      }
+
+      s.bgOpacity = Number(document.getElementById("cfg-bg-opacity").value) || 100;
+      s.bgBlur = Number(document.getElementById("cfg-bg-blur").value) || 0;
+      s.bgBrightness = Number(document.getElementById("cfg-bg-bright").value) || 100;
+      s.bgContrast = Number(document.getElementById("cfg-bg-contrast").value) || 100;
+
+      s.heroFx = document.getElementById("cfg-hero-fx").value || "none";
+      s.heroOpacity = Number(document.getElementById("cfg-hero-opacity").value) || 100;
+      s.heroBlur = Number(document.getElementById("cfg-hero-blur").value) || 0;
+      s.heroBrightness = Number(document.getElementById("cfg-hero-bright").value) || 100;
+      s.heroContrast = Number(document.getElementById("cfg-hero-contrast").value) || 100;
+      s.heroOverlay = Number(document.getElementById("cfg-hero-overlay").value);
+
+      s.logoBrightness = Number(document.getElementById("cfg-logo-bright").value) || 100;
+      s.logoContrast = Number(document.getElementById("cfg-logo-contrast").value) || 100;
+      s.logoRadius = Number(document.getElementById("cfg-logo-radius").value) || 12;
+
+      s.maintBgOpacity = Number(document.getElementById("cfg-maint-opacity").value) || 100;
+      s.maintBgBrightness = Number(document.getElementById("cfg-maint-bright").value) || 100;
+
+      s.auroraEnabled = document.getElementById("cfg-aurora-enabled").value === "true";
+      s.auroraScope = document.getElementById("cfg-aurora-scope").value || "all";
+      s.auroraColor1 = document.getElementById("cfg-aurora-c1").value;
+      s.auroraColor2 = document.getElementById("cfg-aurora-c2").value;
+      s.auroraColor3 = document.getElementById("cfg-aurora-c3").value;
+      s.auroraOpacity = Number(document.getElementById("cfg-aurora-opacity").value) || 45;
+      s.auroraSpeed = Number(document.getElementById("cfg-aurora-speed").value) || 12;
+
+      s.emailSenderName = document.getElementById("cfg-email-sender").value.trim() || "ฝ่ายการเงินและบัญชี กองทุนห้องเรียน (ระบบอัตโนมัติ)";
+      s.emailAutoEnabled = document.getElementById("cfg-email-enabled").value === "true";
+      s.emailTemplate = document.getElementById("cfg-email-template").value.trim();
+      s.emailNoReplyText = document.getElementById("cfg-email-noreply").value.trim();
+
       s.auraMode = document.getElementById("cfg-aura-mode").value;
       s.auraColor1 = document.getElementById("cfg-aura-c1").value;
       s.auraColor2 = document.getElementById("cfg-aura-c2").value;
@@ -4586,22 +5361,65 @@
         document.body.classList.add("anim-card-hover", "anim-gradient-bg");
       }
 
-      if (s.bgColor === "#0f172a") {
+      // Apply Image Sharpness / Opacity / Contrast / Brightness / Blur filters
+      root.style.setProperty("--bg-opacity", (s.bgOpacity ?? 100) / 100);
+      root.style.setProperty("--bg-blur", (s.bgBlur ?? 0) + "px");
+      root.style.setProperty("--bg-brightness", (s.bgBrightness ?? 100) + "%");
+      root.style.setProperty("--bg-contrast", (s.bgContrast ?? 100) + "%");
+
+      root.style.setProperty("--hero-opacity", (s.heroOpacity ?? 100) / 100);
+      root.style.setProperty("--hero-blur", (s.heroBlur ?? 0) + "px");
+      root.style.setProperty("--hero-brightness", (s.heroBrightness ?? 100) + "%");
+      root.style.setProperty("--hero-contrast", (s.heroContrast ?? 100) + "%");
+      root.style.setProperty("--hero-overlay-alpha", (s.heroOverlay ?? 45) / 100);
+
+      root.style.setProperty("--logo-brightness", (s.logoBrightness ?? 100) + "%");
+      root.style.setProperty("--logo-contrast", (s.logoContrast ?? 100) + "%");
+      root.style.setProperty("--logo-radius", (s.logoRadius ?? 12) + "px");
+
+      // Apply Aurora Borealis Layer
+      root.style.setProperty("--aurora-c1", s.auroraColor1 || "#10b981");
+      root.style.setProperty("--aurora-c2", s.auroraColor2 || "#06b6d4");
+      root.style.setProperty("--aurora-c3", s.auroraColor3 || "#8b5cf6");
+      root.style.setProperty("--aurora-opacity", (s.auroraOpacity ?? 45) / 100);
+      root.style.setProperty("--aurora-speed", (s.auroraSpeed || 12) + "s");
+      const auroraLayer = document.getElementById("global-aurora-layer");
+      if (auroraLayer) {
+        if (s.auroraEnabled) auroraLayer.classList.add("active");
+        else auroraLayer.classList.remove("active");
+      }
+
+      // Apply System Dark / Light Theme
+      const isDark = s.systemTheme === "dark" || s.bgColor === "#0f172a";
+      if (isDark) {
+        document.body.classList.add("theme-dark");
         root.style.setProperty("--card-bg", "rgba(30, 41, 59, 0.92)");
         root.style.setProperty("--text-main", "#f8fafc");
         root.style.setProperty("--text-muted", "#94a3b8");
         root.style.setProperty("--border-color", "#334155");
+        root.style.setProperty("--table-bg", "#1e293b");
+        root.style.setProperty("--table-head-bg", "#0f172a");
+        root.style.setProperty("--table-text", "#f8fafc");
       } else {
+        document.body.classList.remove("theme-dark");
         root.style.setProperty("--card-bg", "rgba(255, 255, 255, 0.95)");
         root.style.setProperty("--text-main", "#0f172a");
         root.style.setProperty("--text-muted", "#475569");
         root.style.setProperty("--border-color", "#cbd5e1");
+        root.style.setProperty("--table-bg", "#ffffff");
+        root.style.setProperty("--table-head-bg", "#f8fafc");
+        root.style.setProperty("--table-text", "#0f172a");
       }
 
       const bgImgUrl = normalizeImageUrl(s.bgImage);
       root.style.setProperty("--bg-image", bgImgUrl ? `url("${bgImgUrl}")` : "none");
 
       const heroEl = document.getElementById("ui-hero-banner");
+      heroEl.classList.remove("fx-aurora", "fx-shimmer", "fx-pulse-glow", "fx-gradient-flow");
+      if (s.heroFx && s.heroFx !== "none") {
+        heroEl.classList.add("fx-" + s.heroFx);
+      }
+
       const heroImgUrl = normalizeImageUrl(s.heroBgImage);
       if (heroImgUrl) {
         root.style.setProperty("--hero-bg-image", `url("${heroImgUrl}")`);
@@ -4621,7 +5439,7 @@
 
       document.getElementById("ui-site-title").textContent = s.siteTitle;
       document.getElementById("ui-site-subtitle").textContent = s.siteSubtitle;
-      document.getElementById("ui-hero-badge").textContent = s.heroBadge || "CLASS FUND V.1.2.2";
+      document.getElementById("ui-hero-badge").textContent = s.heroBadge || "CLASS FUND V.1.2.1";
       document.getElementById("ui-hero-title").textContent = s.heroTitle || "สรุปภาพรวมการเก็บเงินห้อง";
       document.getElementById("ui-hero-desc").textContent = s.heroDesc || "";
 
