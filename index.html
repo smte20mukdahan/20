@@ -2817,12 +2817,7 @@
         bgColor: "#ecfdf5",
         textColor: "#0f172a",
         bannerImage: "",
-        body: "1. เปลี่ยนหน้าต่างยืนยันและกรอกข้อมูลทั้งหมด (Confirm / Prompt) เป็นหน้าต่าง Modal สไตล์ Glassmorphism ของเว็บ 100%
-2. เพิ่มเมนู 'ประวัติสลิป (รีเซ็ตสลิปซ้ำ)' ให้แอดมินดูประวัติสลิปที่สแกนเข้ามาทั้งหมดและกดลบ/รีเซ็ตให้ส่งซ้ำได้
-3. ปรับปรุงโหมดมืด (Dark Mode) แก้ไขสีพื้นหลังกล่องข้อความ ตาราง และตัวอักษรให้อ่านง่ายสบายตาทุกหน้า
-4. ปรับปรุงการส่งออกเอกสาร PDF/PNG ให้แยกเฉพาะเนื้อหาเอกสารที่เลือกอย่างสะอาดหมดจด ไม่มีส่วนเกินของหน้าเว็บติดไปด้วย
-5. อัปเกรดระบบซิงค์อัตโนมัติ Google Sheets แบบคิวป้องกันข้อมูลชนกัน พร้อมตรวจจับการแก้ไขล่าสุด
-6. เพิ่มตัวเลือกตกแต่ง UI ขั้นสูง (สไตล์การ์ด, แถบเมนูลอย, ความกว้างหน้าจอ) และสตูดิโอเสียงเอฟเฟกต์ + เพลงพื้นหลัง (Soundtrack)"
+        body: "1. เปลี่ยนหน้าต่างยืนยันและกรอกข้อมูลทั้งหมด (Confirm / Prompt) เป็นหน้าต่าง Modal สไตล์ Glassmorphism ของเว็บ 100%\n2. เพิ่มเมนู 'ประวัติสลิป (รีเซ็ตสลิปซ้ำ)' ให้แอดมินดูประวัติสลิปที่สแกนเข้ามาทั้งหมดและกดลบ/รีเซ็ตให้ส่งซ้ำได้\n3. ปรับปรุงโหมดมืด (Dark Mode) แก้ไขสีพื้นหลังกล่องข้อความ ตาราง และตัวอักษรให้อ่านง่ายสบายตาทุกหน้า\n4. ปรับปรุงการส่งออกเอกสาร PDF/PNG ให้แยกเฉพาะเนื้อหาเอกสารที่เลือกอย่างสะอาดหมดจด ไม่มีส่วนเกินของหน้าเว็บติดไปด้วย\n5. อัปเกรดระบบซิงค์อัตโนมัติ Google Sheets แบบคิวป้องกันข้อมูลชนกัน พร้อมตรวจจับการแก้ไขล่าสุด\n6. เพิ่มตัวเลือกตกแต่ง UI ขั้นสูง (สไตล์การ์ด, แถบเมนูลอย, ความกว้างหน้าจอ) และสตูดิโอเสียงเอฟเฟกต์ + เพลงพื้นหลัง (Soundtrack)"
       }
     ];
 
@@ -4679,7 +4674,8 @@
     }
 
     function extractAmountFromSlipText(text) {
-      const lines = text.split(/?
+      const lines = text.split(/
+?
 /);
       for (const line of lines) {
         if (/จำนวนเงิน|ยอดเงิน|amount|baht|บาท/i.test(line)) {
@@ -5457,15 +5453,15 @@
     }
 
     function bulkEditMembers() {
-      const lines = appState.students.map(s => `${s.name} | ${s.studentCode || ''}`).join("
-");
+      const lines = appState.students.map(s => `${s.name} | ${s.studentCode || ''}`).join("\n");
       document.getElementById("bulk-members-textarea").value = lines;
       document.getElementById("bulk-members-modal").classList.add("open");
     }
 
     function saveBulkMembers() {
       const raw = document.getElementById("bulk-members-textarea").value;
-      const lines = raw.split(/?
+      const lines = raw.split(/
+?
 /).map(n => n.trim()).filter(Boolean);
       if (lines.length === 0) return;
 
