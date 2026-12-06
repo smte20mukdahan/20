@@ -1592,7 +1592,7 @@
               <input type="date" id="tx-date">
             </div>
             <div style="display: flex; align-items: flex-end;">
-              <button type="button" class="btn" style="width: 100%; justify-content: center;" onclick="addTransaction()">💾 บันทึกรายการ</button>
+              <button type="button" class="btn" style="width: 100%; justify-content: center;" onclick="addTransaction()">💾 บันึกรายการ</button>
             </div>
           </div>
         </div>
@@ -1834,7 +1834,7 @@
         </div>
       </div>
 
-      <!-- SUB-PANEL 2: SLIP HISTORY & DUPLICATE RESET (ข้อ 13) -->
+      <!-- SUB-PANEL 2: SLIP HISTORY & DUPLICATE RESET -->
       <div id="studio-panel-slip-history" class="studio-panel">
         <div class="card" style="border: 2px solid var(--primary);">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
@@ -2099,7 +2099,7 @@
         </div>
       </div>
 
-      <!-- SUB-PANEL 4: AUDIO & SOUNDTRACK STUDIO (ข้อ 6) -->
+      <!-- SUB-PANEL 4: AUDIO & SOUNDTRACK STUDIO -->
       <div id="studio-panel-audio-studio" class="studio-panel">
         <div class="grid-2">
           <div class="card" style="border: 2px solid var(--primary);">
@@ -2478,7 +2478,7 @@
     </section>
   </main>
 
-  <!-- ==================== CUSTOM GLASSMORPHISM CONFIRM / PROMPT DIALOG (ข้อ 8) ==================== -->
+  <!-- ==================== CUSTOM GLASSMORPHISM CONFIRM / PROMPT DIALOG ==================== -->
   <div id="glass-dialog-modal" class="modal-backdrop">
     <div class="modal-box" style="max-width: 430px; text-align: center;">
       <div class="dialog-icon-circle" id="glass-dialog-icon">❓</div>
@@ -2958,7 +2958,7 @@
     let currentFestivalSignature = "";
     let glassDialogResolver = null;
 
-    // ==================== CUSTOM GLASSMORPHISM DIALOG ENGINE (ข้อ 8) ====================
+    // ==================== CUSTOM GLASSMORPHISM DIALOG ENGINE ====================
     function showGlassConfirm({ title = "ยืนยันการทำรายการ", message = "", icon = "❓", danger = false, confirmText = "ยืนยัน" }) {
       return new Promise((resolve) => {
         playSound("click");
@@ -3038,7 +3038,6 @@
         }
       });
 
-      // Autoplay unlock on first interaction if enabled
       const unlockAudio = () => {
         if (appState.settings.bgmEnabled && appState.settings.bgmAutoplay && !isBgmPlaying && !isMuted) {
           startBgmPlayback();
@@ -3181,7 +3180,7 @@
       showToast("🗑️ ล้างบันทึกประวัติเรียบร้อยแล้ว");
     }
 
-    // ==================== SLIP HISTORY & DUPLICATE RESET (ข้อ 13) ====================
+    // ==================== SLIP HISTORY & DUPLICATE RESET ====================
     function renderSlipHistoryTable() {
       const tbody = document.getElementById("slip-history-tbody");
       if (!tbody) return;
@@ -3281,7 +3280,7 @@
       if (panelId === "slip-history") renderSlipHistoryTable();
     }
 
-    // ==================== IMPROVED GOOGLE SHEETS CONCURRENCY QUEUE SYNC (ข้อ 3) ====================
+    // ==================== IMPROVED GOOGLE SHEETS CONCURRENCY QUEUE SYNC ====================
     function setSyncStatus(state, text) {
       const badge = document.getElementById("sync-status-badge");
       const studioBadge = document.getElementById("studio-sync-status");
@@ -3388,6 +3387,7 @@
         await fetch(appState.gasUrl, {
           method: "POST",
           mode: "no-cors",
+          keepalive: true,
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: safeBody
         });
@@ -3425,7 +3425,6 @@
         const data = JSON.parse(rawText);
 
         if (data && Array.isArray(data.students) && data.students.length > 0) {
-          // If local was modified very recently (< 4 seconds ago) while not silent=false, avoid overwriting unsynced edit
           const remoteTs = Number(data.lastModified || 0);
           const localTs = Number(appState.lastModified || 0);
           if (silent && localTs > 0 && remoteTs > 0 && (localTs - remoteTs) > 2000) {
@@ -3551,7 +3550,7 @@
       }
     }
 
-    // ==================== CLEAN ISOLATED DOCUMENT EXPORT (ข้อ 2) ====================
+    // ==================== CLEAN ISOLATED DOCUMENT EXPORT ====================
     function prepareOfficialDocumentMetadata() {
       const now = new Date();
       const thaiDate = now.toLocaleDateString("th-TH", {
@@ -3793,8 +3792,10 @@
     function compressImageToDataUrl(file, maxDim, initialQuality, maxBytes = 8500) {
       return new Promise((resolve) => {
         const reader = new FileReader();
+        reader.onerror = () => resolve("");
         reader.onload = function (e) {
           const img = new Image();
+          img.onerror = () => resolve("");
           img.onload = function () {
             let w = img.width, h = img.height;
             if (w > maxDim || h > maxDim) {
@@ -3827,6 +3828,12 @@
       if (!file) return;
       const budget = targetKey === "logoImage" ? 3000 : 5200;
       const dataUrl = await compressImageToDataUrl(file, Math.min(maxDim, 520), initialQuality, budget);
+      if (!dataUrl) {
+        playSound("error");
+        showToast("❌ ไม่สามารถอ่านไฟล์รูปภาพนี้ได้ กรุณาเลือกไฟล์รูปใหม่");
+        event.target.value = "";
+        return;
+      }
       appState.settings[targetKey] = dataUrl;
       updateImageThumbPreviews();
       applyAllSettings();
@@ -4525,43 +4532,42 @@
         const qrData = await scanQrMultiPass(file);
         if (!qrData) {
           playSound("error");
-          statusBox.innerHTML = `<span style="color:#dc2626;">❌ ไม่พบ QR Code ตรวจสอบสลิปธนาคารในภาพนี้ กรุณาอัปโหลดรูปสลิปโอนเงินฉบับจริงที่ชัดเจน</span>`;
+          statusBox.innerHTML = `<span style="color:#dc2626;">❌ ไม่พบ QR Code ตรวจสอบสลิปธนาคารในภาพนี้ กรุณาอัปโหลดรูปสลิปโอนเงินฉบับจริงที่เห็น QR มุมล่างชัดเจน</span>`;
           return;
         }
 
-        const refHash = qrData.trim();
-        if (appState.verifiedSlips && appState.verifiedSlips[refHash]) {
+        const slipHash = qrData.trim();
+        if (appState.verifiedSlips[slipHash]) {
+          const prev = appState.verifiedSlips[slipHash];
           playSound("error");
-          const prev = appState.verifiedSlips[refHash];
-          statusBox.innerHTML = `<span style="color:#dc2626;">🚫 สลิปนี้เคยถูกใช้ตรวจสอบไปแล้ว (โดย ${prev.studentName}) ห้ามใช้สลิปซ้ำ!</span>`;
+          statusBox.innerHTML = `<span style="color:#dc2626;">❌ สลิปซ้ำ! สลิปใบนี้ถูกใช้งานไปแล้วโดย "${prev.studentName}" เมื่อ ${new Date(prev.date).toLocaleString("th-TH")}</span>`;
           return;
         }
 
-        statusBox.innerHTML = `<span style="color:#0284c7;">🔍 พบ QR สลิปถูกต้อง กำลังอ่านยอดเงินและชื่อธนาคาร (OCR)...</span>`;
+        const bankInfo = identifyBankFromSlipQr(slipHash);
 
-        let detectedAmt = null;
-        let detectedBank = detectBankFromQrPayload(refHash);
-        let ocrFullText = "";
-        try {
-          if (typeof Tesseract !== "undefined") {
+        statusBox.innerHTML = `<span style="color:#0284c7;">⏳ พบ QR สลิปธนาคาร (${bankInfo}) กำลังอ่านยอดเงินโอนด้วย OCR...</span>`;
+        let detectedAmount = null;
+        if (window.Tesseract) {
+          try {
             const ocrRes = await Tesseract.recognize(file, "tha+eng");
-            ocrFullText = ocrRes.data.text || "";
-            detectedAmt = extractAmountFromSlipText(ocrFullText);
-            if (!detectedBank) detectedBank = detectBankFromOcrText(ocrFullText);
+            const text = ocrRes.data.text || "";
+            detectedAmount = extractAmountFromSlipText(text);
+          } catch (ocrErr) {
+            console.warn("OCR fallback", ocrErr);
           }
-        } catch (ocrErr) {
-          console.warn("OCR fallback", ocrErr);
         }
 
-        const verifiedAmount = (detectedAmt && detectedAmt > 0) ? detectedAmt : expectedAmt;
-        if (verifiedAmount <= 0) {
+        const effectivePaidAmount = (detectedAmount !== null && detectedAmount > 0) ? detectedAmount : expectedAmt;
+
+        if (effectivePaidAmount <= 0) {
           playSound("error");
-          statusBox.innerHTML = `<span style="color:#dc2626;">❌ ไม่สามารถอ่านยอดเงินจากสลิปได้ กรุณาตรวจสอบรูปสลิป</span>`;
+          statusBox.innerHTML = `<span style="color:#dc2626;">❌ ไม่สามารถระบุยอดเงินในสลิปได้ กรุณากรอกยอดเงินที่โอนให้ถูกต้อง</span>`;
           return;
         }
 
-        let remainingBudget = verifiedAmount;
-        const settledDetails = [];
+        let remainingBudget = effectivePaidAmount;
+        let settledLabels = [];
 
         if (sesVal === "ALL_ARREARS") {
           const arrearsInfo = getStudentArrearsDetails(studentId, "all", "due");
@@ -4569,33 +4575,32 @@
             if (remainingBudget <= 0) break;
             const part = appState.parts.find(p => p.id === item.partId);
             if (!part) continue;
-            const key = `${part.id}_${studentId}_${item.sessionIdx}`;
+            const payKey = `${part.id}_${studentId}_${item.sessionIdx}`;
+            const currentPaid = getCellPaidAmount(part, studentId, item.sessionIdx);
             const required = getSessionAmount(part, item.sessionIdx);
-            const alreadyPaid = getCellPaidAmount(part, studentId, item.sessionIdx);
-            const needed = Math.max(0, required - alreadyPaid);
-            if (needed > 0) {
-              const payNow = Math.min(needed, remainingBudget);
-              const newTotal = alreadyPaid + payNow;
-              appState.payments[key] = newTotal >= required ? true : newTotal;
-              remainingBudget -= payNow;
-              settledDetails.push(`${item.label} (${payNow}฿)`);
-            }
+            const need = Math.max(0, required - currentPaid);
+            const allocate = Math.min(need, remainingBudget);
+
+            const newPaid = currentPaid + allocate;
+            appState.payments[payKey] = newPaid >= required ? true : newPaid;
+            remainingBudget -= allocate;
+            settledLabels.push(`${item.label} (+${allocate}฿)`);
           }
+
           if (remainingBudget > 0) {
-            const activePart = getHomeActivePart();
-            if (activePart) {
-              for (let s = 1; s <= activePart.sessions && remainingBudget > 0; s++) {
-                const key = `${activePart.id}_${studentId}_${s}`;
-                const required = getSessionAmount(activePart, s);
-                const alreadyPaid = getCellPaidAmount(activePart, studentId, s);
-                const needed = Math.max(0, required - alreadyPaid);
-                if (needed > 0) {
-                  const payNow = Math.min(needed, remainingBudget);
-                  const newTotal = alreadyPaid + payNow;
-                  appState.payments[key] = newTotal >= required ? true : newTotal;
-                  remainingBudget -= payNow;
-                  const lbl = (activePart.labels && activePart.labels[s]) ? activePart.labels[s] : `สัปดาห์ ${s}`;
-                  settledDetails.push(`${lbl} (${payNow}฿)`);
+            const targetPart = getHomeActivePart();
+            if (targetPart) {
+              for (let s = 1; s <= targetPart.sessions && remainingBudget > 0; s++) {
+                const payKey = `${targetPart.id}_${studentId}_${s}`;
+                const currentPaid = getCellPaidAmount(targetPart, studentId, s);
+                const required = getSessionAmount(targetPart, s);
+                if (currentPaid < required) {
+                  const allocate = Math.min(required - currentPaid, remainingBudget);
+                  const newPaid = currentPaid + allocate;
+                  appState.payments[payKey] = newPaid >= required ? true : newPaid;
+                  remainingBudget -= allocate;
+                  const lbl = (targetPart.labels && targetPart.labels[s]) ? targetPart.labels[s] : `สัปดาห์ ${s}`;
+                  settledLabels.push(`${lbl} (+${allocate}฿)`);
                 }
               }
             }
@@ -4604,79 +4609,106 @@
           const [partId, sessionIdx] = sesVal.split("_").map(Number);
           const part = appState.parts.find(p => p.id === partId);
           if (part) {
-            const key = `${partId}_${studentId}_${sessionIdx}`;
+            const payKey = `${partId}_${studentId}_${sessionIdx}`;
+            const currentPaid = getCellPaidAmount(part, studentId, sessionIdx);
             const required = getSessionAmount(part, sessionIdx);
-            const alreadyPaid = getCellPaidAmount(part, studentId, sessionIdx);
-            const newTotal = Math.min(required, alreadyPaid + verifiedAmount);
-            appState.payments[key] = newTotal >= required ? true : newTotal;
+            const newPaid = currentPaid + remainingBudget;
+            appState.payments[payKey] = newPaid >= required ? true : newPaid;
             const lbl = (part.labels && part.labels[sessionIdx]) ? part.labels[sessionIdx] : `สัปดาห์ ${sessionIdx}`;
-            settledDetails.push(`${lbl} (${newTotal}฿)`);
+            settledLabels.push(`${lbl} (${newPaid >= required ? 'ครบ' : newPaid + '/' + required + '฿'})`);
           }
         }
 
-        const settledSummary = settledDetails.join(", ") || `${verifiedAmount} บาท`;
-        appState.verifiedSlips[refHash] = {
-          studentId,
+        const settledSummary = settledLabels.join(", ");
+        appState.verifiedSlips[slipHash] = {
           studentName: student.name,
-          amount: verifiedAmount,
-          bank: detectedBank || "PromptPay / ธนาคารไทย",
+          amount: effectivePaidAmount,
+          bank: bankInfo,
           settled: settledSummary,
           date: new Date().toISOString()
         };
 
-        addAuditLog("PAYMENT", `ตรวจสลิปอัตโนมัติผ่าน (${detectedBank || 'ธนาคาร'}) ของ ${student.name} ยอด ${verifiedAmount} บาท -> ตัดยอด: ${settledSummary}`);
+        addAuditLog("PAYMENT", `สแกนสลิปอัตโนมัติ (${bankInfo}): ${student.name} ยอด ${effectivePaidAmount} ฿ [${settledSummary}]`);
         saveData(true);
         playSound("success");
 
-        const customSlipToast = (appState.settings.msgSlipOk || "✅ ตรวจสลิปสำเร็จ! ตัดยอดให้ {ชื่อ} ({ยอดเงิน} ฿) เรียบร้อย")
-          .replace("{ชื่อ}", student.name)
-          .replace("{ยอดเงิน}", verifiedAmount);
+        const templateMsg = appState.settings.msgSlipOk || "✅ ตรวจสลิปสำเร็จ! ตัดยอดให้ {ชื่อ} ({ยอดเงิน} ฿) เรียบร้อย";
+        const finalToast = templateMsg
+          .replace(/\{ชื่อ\}/g, student.name)
+          .replace(/\{ยอดเงิน\}/g, effectivePaidAmount.toLocaleString());
 
-        statusBox.innerHTML = `
-          <div style="background:#dcfce7; color:#166534; padding:12px; border-radius:12px; border:1px solid #86efac;">
-            ✅ <strong>ตรวจสอบสลิปสำเร็จ!</strong> (${detectedBank || 'ธนาคาร'})<br>
-            ผู้ชำระ: <strong>${student.name}</strong> | ยอดโอน: <strong>${verifiedAmount} บาท</strong><br>
-            ตัดยอดรายการ: <strong>${settledSummary}</strong><br>
-            <small>ระบบบันทึกและซิงค์ขึ้น Google Sheets เรียบร้อย</small>
-          </div>
-        `;
-        showToast(customSlipToast);
+        statusBox.innerHTML = `<span style="color:#059669;">✅ ตรวจสอบสลิปสำเร็จ! (${bankInfo}) ตัดยอดให้ <strong>${student.name}</strong> จำนวน <strong>${effectivePaidAmount} บาท</strong> (${settledSummary}) เรียบร้อยแล้ว</span>`;
+        showToast(finalToast);
+        setTimeout(() => closeModal("qr-modal"), 2400);
       } catch (err) {
+        console.error(err);
         playSound("error");
         statusBox.innerHTML = `<span style="color:#dc2626;">❌ เกิดข้อผิดพลาดในการประมวลผลรูปสลิป กรุณาลองใหม่อีกครั้ง</span>`;
       }
     }
 
-    function detectBankFromQrPayload(payload) {
-      if (!payload) return "";
-      const p = payload.toUpperCase();
-      if (p.includes("004")) return "ธนาคารกสิกรไทย (KBank)";
-      if (p.includes("014")) return "ธนาคารไทยพาณิชย์ (SCB)";
-      if (p.includes("006")) return "ธนาคารกรุงไทย (Krungthai)";
-      if (p.includes("002")) return "ธนาคารกรุงเทพ (BBL)";
-      if (p.includes("025")) return "ธนาคารกรุงศรีอยุธยา (Krungsri)";
-      if (p.includes("011")) return "ธนาคารทหารไทยธนชาต (ttb)";
-      if (p.includes("030")) return "ธนาคารออมสิน (GSB)";
-      return "";
+    function identifyBankFromSlipQr(qrText) {
+      const banks = {
+        "002": "ธนาคารกรุงเทพ (BBL)",
+        "004": "ธนาคารกสิกรไทย (KBank)",
+        "006": "ธนาคารกรุงไทย (KTB)",
+        "011": "ธนาคารทหารไทยธนชาต (ttb)",
+        "014": "ธนาคารไทยพาณิชย์ (SCB)",
+        "025": "ธนาคารกรุงศรีอยุธยา (BAY)",
+        "030": "ธนาคารออมสิน (GSB)",
+        "033": "ธนาคารอาคารสงเคราะห์ (GHB)",
+        "034": "ธ.ก.ส. (BAAC)",
+        "069": "ธนาคารเกียรตินาคินภัทร (KKP)",
+        "022": "ธนาคารซีไอเอ็มบี (CIMB)",
+        "024": "ธนาคารยูโอบี (UOB)",
+        "073": "ธนาคารแลนด์ แอนด์ เฮ้าส์ (LH)"
+      };
+      for (const [code, name] of Object.entries(banks)) {
+        if (qrText.includes(code)) return name;
+      }
+      return "PromptPay / ธนาคารในประเทศไทย";
     }
 
-    function detectBankFromOcrText(text) {
-      if (!text) return "";
-      const t = text.toLowerCase();
-      if (t.includes("กสิกร") || t.includes("kbank") || t.includes("k+")) return "ธนาคารกสิกรไทย (KBank)";
-      if (t.includes("ไทยพาณิชย์") || t.includes("scb") || t.includes("easy")) return "ธนาคารไทยพาณิชย์ (SCB)";
-      if (t.includes("กรุงไทย") || t.includes("krungthai") || t.includes("next")) return "ธนาคารกรุงไทย (Krungthai)";
-      if (t.includes("กรุงเทพ") || t.includes("bangkok")) return "ธนาคารกรุงเทพ (BBL)";
-      if (t.includes("กรุงศรี") || t.includes("krungsri") || t.includes("kma")) return "ธนาคารกรุงศรีอยุธยา (Krungsri)";
-      if (t.includes("ออมสิน") || t.includes("gsb") || t.includes("mymo")) return "ธนาคารออมสิน (GSB)";
-      if (t.includes("ttb") || t.includes("ธนชาต")) return "ธนาคารทหารไทยธนชาต (ttb)";
-      return "";
+    function scanQrMultiPass(file) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const ctx = canvas.getContext("2d");
+
+          const tryDecodeRegion = (sx, sy, sw, sh, scale = 1) => {
+            canvas.width = Math.round(sw * scale);
+            canvas.height = Math.round(sh * scale);
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+            const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            return jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: "attemptBoth" });
+          };
+
+          const w = img.width, h = img.height;
+          const fullScale = Math.min(1, 1400 / Math.max(w, h));
+          let code = tryDecodeRegion(0, 0, w, h, fullScale);
+          if (code && code.data) { URL.revokeObjectURL(url); resolve(code.data); return; }
+
+          code = tryDecodeRegion(Math.floor(w * 0.45), Math.floor(h * 0.55), Math.floor(w * 0.55), Math.floor(h * 0.45), 1.5);
+          if (code && code.data) { URL.revokeObjectURL(url); resolve(code.data); return; }
+
+          code = tryDecodeRegion(0, Math.floor(h * 0.55), Math.floor(w * 0.55), Math.floor(h * 0.45), 1.5);
+          if (code && code.data) { URL.revokeObjectURL(url); resolve(code.data); return; }
+
+          code = tryDecodeRegion(Math.floor(w * 0.2), Math.floor(h * 0.5), Math.floor(w * 0.6), Math.floor(h * 0.5), 1.4);
+          URL.revokeObjectURL(url);
+          resolve(code && code.data ? code.data : null);
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); resolve(null); };
+        img.src = url;
+      });
     }
 
     function extractAmountFromSlipText(text) {
-      const lines = text.split(/
-?
-/);
+      const lines = text.split(/\r?\n/);
       for (const line of lines) {
         if (/จำนวนเงิน|ยอดเงิน|amount|baht|บาท/i.test(line)) {
           const m = line.match(/(\d{1,3}(?:,\d{3})*(?:\.\d{2})|\d+(?:\.\d{2}))/);
@@ -4691,55 +4723,9 @@
       return null;
     }
 
-    function scanQrMultiPass(file) {
-      return new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = function (e) {
-          const img = new Image();
-          img.onload = function () {
-            const tryDecodeRegion = (sx, sy, sw, sh, targetMaxDim) => {
-              const scale = Math.min(1.6, targetMaxDim / Math.max(sw, sh));
-              const cw = Math.max(120, Math.round(sw * scale));
-              const ch = Math.max(120, Math.round(sh * scale));
-              const canvas = document.createElement("canvas");
-              canvas.width = cw; canvas.height = ch;
-              const ctx = canvas.getContext("2d");
-              ctx.imageSmoothingEnabled = false;
-              ctx.drawImage(img, sx, sy, sw, sh, 0, 0, cw, ch);
-              const imgData = ctx.getImageData(0, 0, cw, ch);
-              if (typeof jsQR !== "undefined") {
-                const code = jsQR(imgData.data, cw, ch, { inversionAttempts: "attemptBoth" });
-                if (code && code.data) return code.data;
-              }
-              return null;
-            };
-
-            const w = img.width, h = img.height;
-            let found = tryDecodeRegion(0, 0, w, h, 1400);
-            if (found) { resolve(found); return; }
-
-            found = tryDecodeRegion(w * 0.45, h * 0.45, w * 0.55, h * 0.55, 1000);
-            if (found) { resolve(found); return; }
-
-            found = tryDecodeRegion(0, h * 0.45, w * 0.55, h * 0.55, 1000);
-            if (found) { resolve(found); return; }
-
-            found = tryDecodeRegion(w * 0.45, 0, w * 0.55, h * 0.55, 1000);
-            if (found) { resolve(found); return; }
-
-            found = tryDecodeRegion(w * 0.25, h * 0.55, w * 0.5, h * 0.45, 1000);
-            resolve(found);
-          };
-          img.onerror = () => resolve(null);
-          img.src = e.target.result;
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-
     function openReportModal() {
       if (!isAdmin && appState.settings.permShowReport === false) {
-        showToast("⚠️ ปุ่มแจ้งปัญหาปิดใช้งานชั่วคราว");
+        showToast("⚠️ ปิดรับการแจ้งปัญหาชั่วคราว");
         return;
       }
       playSound("click");
@@ -4753,105 +4739,108 @@
       const sender = document.getElementById("rep-sender").value.trim() || "ไม่ระบุชื่อ";
       const topic = document.getElementById("rep-topic").value;
       const detail = document.getElementById("rep-detail").value.trim();
-      const fileInp = document.getElementById("rep-image-input");
+      const imgFile = document.getElementById("rep-image-input").files[0];
 
       if (!detail) {
-        showToast("⚠️ กรุณากรอกรายละเอียดปัญหาที่ต้องการแจ้ง");
+        showToast("⚠️ กรุณากรอกรายละเอียดปัญหาก่อนส่ง");
         return;
       }
 
-      let imgData = "";
-      if (fileInp.files && fileInp.files[0]) {
-        imgData = await compressImageToDataUrl(fileInp.files[0], 450, 0.55, 4500);
+      let attachedImg = "";
+      if (imgFile) {
+        attachedImg = await compressImageToDataUrl(imgFile, 380, 0.5, 4500);
       }
 
-      const newReport = {
+      appState.issueReports.unshift({
         id: Date.now(),
-        date: new Date().toLocaleString("th-TH"),
         sender,
         topic,
         detail,
-        image: imgData,
-        status: "pending"
-      };
+        image: attachedImg,
+        status: "pending",
+        createdAt: new Date().toISOString()
+      });
 
-      if (!Array.isArray(appState.issueReports)) appState.issueReports = [];
-      appState.issueReports.unshift(newReport);
-      addAuditLog("REPORT", `ได้รับแจ้งปัญหาใหม่จาก ${sender} (${topic})`);
+      addAuditLog("REPORT", `ได้รับแจ้งปัญหาใหม่จาก "${sender}" หัวข้อ: ${topic}`);
       saveData(true);
       closeModal("report-modal");
       playSound("success");
-      showToast("📤 ส่งข้อความแจ้งปัญหาถึงแอดมินเรียบร้อยแล้ว!");
+      showToast("✅ ส่งเรื่องแจ้งปัญหาถึงแอดมินเรียบร้อยแล้ว!");
     }
 
     function updateReportBadge() {
       const pendingCount = (appState.issueReports || []).filter(r => r.status !== "resolved").length;
       const badge = document.getElementById("nav-report-badge");
-      if (!badge) return;
-      if (pendingCount > 0) {
-        badge.style.display = "inline-block";
+      if (badge) {
         badge.textContent = pendingCount;
-      } else {
-        badge.style.display = "none";
+        badge.style.display = pendingCount > 0 ? "inline-block" : "none";
       }
     }
 
     function renderAdminReports() {
-      const list = document.getElementById("admin-reports-list");
-      if (!list) return;
-      const reports = appState.issueReports || [];
-      if (reports.length === 0) {
-        list.innerHTML = `<p style="color:var(--text-muted); text-align:center; padding:24px;">📭 ยังไม่มีข้อความแจ้งปัญหาจากผู้ใช้</p>`;
+      const container = document.getElementById("admin-reports-list");
+      if (!container) return;
+      const list = appState.issueReports || [];
+      if (list.length === 0) {
+        container.innerHTML = `<p style="text-align:center; padding:30px; color:var(--text-muted);">ยังไม่มีรายการแจ้งปัญหาจากผู้ใช้ในขณะนี้</p>`;
         return;
       }
 
-      list.innerHTML = reports.map(rep => {
-        const isResolved = rep.status === "resolved";
+      container.innerHTML = list.map(rep => {
+        const isDone = rep.status === "resolved";
+        const dt = new Date(rep.createdAt).toLocaleString("th-TH", { dateStyle: "medium", timeStyle: "short" });
         return `
-          <div class="surface-panel" style="border:1.5px solid ${isResolved ? '#cbd5e1' : '#f59e0b'}; background:${isResolved ? 'var(--surface-soft)' : '#fffbeb'}; border-radius:14px; padding:16px; margin-bottom:12px;">
+          <div style="border: 1px solid ${isDone ? '#cbd5e1' : '#f59e0b'}; border-left: 6px solid ${isDone ? '#10b981' : '#f59e0b'}; background: ${isDone ? 'var(--surface-soft)' : 'var(--surface-elevated)'}; border-radius: 12px; padding: 14px; margin-bottom: 12px;">
             <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px;">
               <div>
-                <span style="background:${isResolved ? '#dcfce7' : '#fef3c7'}; color:${isResolved ? '#166534' : '#b45309'}; padding:3px 10px; border-radius:99px; font-size:0.75rem; font-weight:700;">
-                  ${isResolved ? '✅ แก้ไขเรียบร้อยแล้ว' : '⏳ รอแอดมินตรวจสอบ'}
+                <span style="background:${isDone ? '#dcfce7' : '#fef3c7'}; color:${isDone ? '#166534' : '#b45309'}; padding:2px 10px; border-radius:99px; font-size:0.75rem; font-weight:700;">
+                  ${isDone ? '✅ แก้ไขแล้ว' : '⏳ รอตรวจสอบ'}
                 </span>
-                <strong style="margin-left:8px; font-size:0.98rem;">${rep.topic}</strong>
-                <div style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">👤 ผู้แจ้ง: <strong>${rep.sender}</strong> | 🕒 ${rep.date}</div>
+                <strong style="margin-left:6px; font-size:0.98rem;">${rep.topic}</strong>
+                <div style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">
+                  ผู้แจ้ง: <strong>${rep.sender}</strong> • เมื่อ: ${dt}
+                </div>
               </div>
               <div style="display:flex; gap:6px;">
-                ${!isResolved ? `<button type="button" class="btn btn-sm" onclick="markReportResolved(${rep.id})">✅ ทำเครื่องหมายแก้ไขแล้ว</button>` : ""}
-                <button type="button" class="btn btn-danger btn-sm" onclick="deleteReport(${rep.id})">🗑️ ลบ</button>
+                <button type="button" class="btn btn-sm ${isDone ? 'btn-outline' : ''}" onclick="toggleReportStatus(${rep.id})">
+                  ${isDone ? '↩️ ย้อนสถานะ' : '✅ ทำเครื่องหมายแก้ไขแล้ว'}
+                </button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="deleteReport(${rep.id})">🗑️</button>
               </div>
             </div>
-            <p style="margin-top:10px; font-size:0.92rem; white-space:pre-line; line-height:1.55;">${rep.detail}</p>
-            ${rep.image ? `<div style="margin-top:10px;"><img src="${rep.image}" style="max-width:260px; border-radius:10px; border:1px solid #cbd5e1;"></div>` : ""}
+            <p style="margin-top:10px; font-size:0.9rem; white-space:pre-line;">${rep.detail}</p>
+            ${rep.image ? `<div style="margin-top:10px;"><img src="${rep.image}" style="max-height:220px; border-radius:10px; border:1px solid #cbd5e1;"></div>` : ""}
           </div>
         `;
       }).join("");
     }
 
-    function markReportResolved(id) {
-      const rep = (appState.issueReports || []).find(r => r.id === id);
+    function toggleReportStatus(id) {
+      if (!isAdmin) return;
+      const rep = appState.issueReports.find(r => r.id === id);
       if (rep) {
-        rep.status = "resolved";
-        addAuditLog("REPORT", `ปิดเคสแจ้งปัญหา: ${rep.topic} (ผู้แจ้ง: ${rep.sender})`);
+        rep.status = rep.status === "resolved" ? "pending" : "resolved";
+        addAuditLog("REPORT", `เปลี่ยนสถานะเรื่องแจ้งปัญหา "${rep.topic}" เป็น ${rep.status === "resolved" ? "แก้ไขแล้ว" : "รอตรวจสอบ"}`);
         saveData(true);
-        playSound("success");
-        showToast("✅ อัปเดตสถานะเป็นแก้ไขแล้ว");
+        renderAdminReports();
+        showToast("✅ อัปเดตสถานะเรื่องแจ้งปัญหาแล้ว");
       }
     }
 
     async function deleteReport(id) {
+      if (!isAdmin) return;
       const ok = await showGlassConfirm({
         title: "ลบข้อความแจ้งปัญหา",
-        message: "คุณต้องการลบข้อความรายงานปัญหานี้ออกจากกล่องข้อความใช่หรือไม่?",
+        message: "ต้องการลบข้อความแจ้งปัญหานี้ออกจากกล่องข้อความถาวรใช่หรือไม่?",
         icon: "🗑️",
         danger: true,
         confirmText: "ลบข้อความ"
       });
       if (!ok) return;
-      appState.issueReports = (appState.issueReports || []).filter(r => r.id !== id);
+      appState.issueReports = appState.issueReports.filter(r => r.id !== id);
       addAuditLog("REPORT", "ลบข้อความแจ้งปัญหาออกจากระบบ");
       saveData(true);
+      renderAdminReports();
       showToast("🗑️ ลบข้อความแจ้งปัญหาแล้ว");
     }
 
@@ -4859,13 +4848,10 @@
       playSound("click");
       collectClickMode = mode;
       const btnFull = document.getElementById("btn-mode-full");
-      const btnPartial = document.getElementById("btn-mode-partial");
-      if (mode === "full") {
-        btnFull.className = "btn btn-sm";
-        btnPartial.className = "btn btn-outline btn-sm";
-      } else {
-        btnFull.className = "btn btn-outline btn-sm";
-        btnPartial.className = "btn btn-warning btn-sm";
+      const btnPart = document.getElementById("btn-mode-partial");
+      if (btnFull && btnPart) {
+        btnFull.className = mode === "full" ? "btn btn-sm" : "btn btn-outline btn-sm";
+        btnPart.className = mode === "partial" ? "btn btn-warning btn-sm" : "btn btn-outline btn-sm";
       }
     }
 
@@ -4882,173 +4868,136 @@
       if (viewPart) sel.value = viewPart.id;
     }
 
-    function formatThaiShortDate(isoStr) {
-      if (!isoStr) return "";
-      const parts = isoStr.split("-");
-      if (parts.length !== 3) return isoStr;
-      const months = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
-      const d = parseInt(parts[2], 10);
-      const m = months[parseInt(parts[1], 10) - 1] || parts[1];
-      const y = (parseInt(parts[0], 10) + 543) % 100;
-      return `${d} ${m} ${y}`;
-    }
-
     function renderCollectionTable() {
       const part = getCollectionViewPart();
       if (!part) return;
-      const showCode = isAdmin || appState.settings.permShowContact !== false;
 
-      let totalPartCollected = 0;
-      appState.students.forEach(st => {
-        for (let s = 1; s <= part.sessions; s++) {
-          totalPartCollected += getCellPaidAmount(part, st.id, s);
-        }
-      });
-
-      document.getElementById("part-info-bar").innerHTML = `
+      const infoBar = document.getElementById("part-info-bar");
+      infoBar.innerHTML = `
         <div>
-          <strong>📌 ${part.title}</strong> ${part.desc ? `— <em>${part.desc}</em>` : ""}<br>
-          <span style="font-size:0.8rem;">ยอดเริ่มต้น <strong>${part.amountPerSession} บาท/ครั้ง</strong> | จำนวน <strong>${part.sessions} สัปดาห์/ครั้ง</strong></span>
+          <strong>${part.title}</strong> ${part.desc ? `— <span>${part.desc}</span>` : ""} <br>
+          <span style="font-size:0.8rem;">ยอดมาตรฐาน: ${part.amountPerSession} บาท/ครั้ง • จำนวน ${part.sessions} ครั้ง</span>
         </div>
-        <div style="font-weight:700; font-size:0.95rem;">
-          ยอดจัดเก็บพาร์ทนี้รวม: <span style="font-size:1.1rem;">${totalPartCollected.toLocaleString()} บาท</span>
-        </div>
+        ${isAdmin ? `<span style="font-size:0.78rem; background:white; color:#0f172a; padding:4px 10px; border-radius:8px; font-weight:600;">💡 ติ๊กหัวตารางเพื่อเช็คทั้งแถวแนวตั้ง</span>` : ""}
       `;
 
       const head = document.getElementById("collect-table-head");
-      head.innerHTML = `
-        <th style="width:55px;">เลขที่</th>
-        ${showCode ? `<th style="width:110px;">รหัสนักเรียน</th>` : ""}
-        <th style="min-width:170px;">ชื่อ - นามสกุล</th>
-      `;
-
+      let headHtml = `<th style="width:55px;">เลขที่</th><th style="min-width:165px;">ชื่อ - นามสกุล</th>`;
       for (let s = 1; s <= part.sessions; s++) {
-        const lbl = (part.labels && part.labels[s]) ? part.labels[s] : `สัปดาห์ ${s}`;
+        const lbl = (part.labels && part.labels[s]) ? part.labels[s] : `ส.${s}`;
         const dt = (part.dates && part.dates[s]) ? formatThaiShortDate(part.dates[s]) : "";
         const amt = getSessionAmount(part, s);
-        head.innerHTML += `
-          <th style="text-align:center; min-width:74px; line-height:1.25;">
-            <div>${lbl}</div>
-            ${dt ? `<div style="font-size:0.7rem; color:var(--primary); font-weight:700;">${dt}</div>` : ""}
-            <div style="font-size:0.7rem; color:var(--text-muted); font-weight:500;">(${amt}฿)</div>
-          </th>`;
+        const colCtrl = isAdmin
+          ? `<div class="no-print" style="margin-top:3px;"><button type="button" class="btn btn-outline btn-sm" style="padding:1px 6px; font-size:0.68rem;" onclick="toggleColumnPaid(${part.id}, ${s})" title="ติ๊กจ่ายครบทั้งสัปดาห์นี้">✓ ทั้งแถว</button></div>`
+          : "";
+        headHtml += `<th style="text-align:center; min-width:72px;">
+          <div>${lbl}</div>
+          ${dt ? `<div style="font-size:0.68rem; color:var(--accent); font-weight:600;">${dt}</div>` : ""}
+          <div style="font-size:0.68rem; color:var(--text-muted); font-weight:500;">${amt}฿</div>
+          ${colCtrl}
+        </th>`;
       }
-      head.innerHTML += `
-        <th style="width:95px; text-align:right;">จ่ายแล้ว</th>
-        <th style="width:105px; text-align:right;">ค้างพาร์ทนี้</th>
-        <th class="no-export" style="min-width:130px;">หมายเหตุ</th>
-      `;
+      headHtml += `<th style="min-width:105px;">รวมจ่าย</th>`;
+      if (isAdmin) headHtml += `<th class="no-print" style="min-width:95px; text-align:center;">เช็คทั้งคน</th>`;
+      head.innerHTML = headHtml;
 
       const body = document.getElementById("collect-table-body");
       body.innerHTML = "";
+
       appState.students.forEach(st => {
         const tr = document.createElement("tr");
-        let paidSum = 0;
-        let partOwedSum = 0;
-        let cellsHtml = "";
+        let rowHtml = `<td><strong>${st.no}</strong></td><td style="font-weight:500;">${st.name}</td>`;
+        let rowSum = 0;
 
         for (let s = 1; s <= part.sessions; s++) {
           const required = getSessionAmount(part, s);
           const paid = getCellPaidAmount(part, st.id, s);
-          paidSum += paid;
-          partOwedSum += Math.max(0, required - paid);
+          rowSum += paid;
 
-          let boxClass = "";
-          let boxText = s;
+          const key = `${part.id}_${st.id}_${s}`;
+          const readonlyCls = isAdmin ? "" : "readonly";
+          const clickAttr = isAdmin ? `onclick="onCollectionCellClick('${key}', ${required}, '${st.name.replace(/'/g, "\\'")}', ${s})"` : "";
+
           if (paid >= required && required > 0) {
-            boxClass = "paid";
-            boxText = "✓";
+            rowHtml += `<td style="text-align:center;"><div class="session-box paid ${readonlyCls}" ${clickAttr} title="จ่ายครบ ${paid}/${required} ฿">✓</div></td>`;
           } else if (paid > 0) {
-            boxClass = "partial";
-            boxText = `${paid}/${required}`;
+            rowHtml += `<td style="text-align:center;"><div class="session-box partial ${readonlyCls}" ${clickAttr} title="จ่ายแล้ว ${paid} จาก ${required} ฿ (ขาด ${required - paid} ฿)">${paid}/${required}</div></td>`;
+          } else {
+            rowHtml += `<td style="text-align:center;"><div class="session-box ${readonlyCls}" ${clickAttr} title="ยังไม่จ่าย (เกณฑ์ ${required} ฿)">-</div></td>`;
           }
-
-          cellsHtml += `
-            <td style="text-align:center;">
-              <div class="session-box ${boxClass} ${!isAdmin ? 'readonly' : ''}"
-                   onclick="handleCellClick(${part.id}, ${st.id}, ${s})"
-                   title="${isAdmin ? 'คลิกเพื่อบันทึกการจ่ายเงิน' : 'สถานะการชำระเงิน'}">
-                ${boxText}
-              </div>
-            </td>
-          `;
         }
 
-        const noteVal = (part.notes && part.notes[st.id]) ? part.notes[st.id] : "";
-        tr.innerHTML = `
-          <td><strong>${st.no}</strong></td>
-          ${showCode ? `<td class="student-code-cell" style="font-family:monospace; color:#475569; font-size:0.82rem;">${st.studentCode || '-'}</td>` : ""}
-          <td style="font-weight:500;">${st.name}</td>
-          ${cellsHtml}
-          <td style="text-align:right; font-weight:700; color:var(--primary);">${paidSum.toLocaleString()} ฿</td>
-          <td style="text-align:right; font-weight:700; color:${partOwedSum > 0 ? '#ef4444' : '#10b981'};">${partOwedSum.toLocaleString()} ฿</td>
-          <td class="no-export" style="font-size:0.8rem; color:var(--text-muted); cursor:${isAdmin ? 'pointer' : 'default'};" onclick="editStudentNote(${part.id}, ${st.id})">
-            ${noteVal ? noteVal : (isAdmin ? '<span style="opacity:0.45;">+ เพิ่มหมายเหตุ</span>' : '-')}
-          </td>
-        `;
+        rowHtml += `<td style="font-weight:700; color:var(--primary);">${rowSum.toLocaleString()} ฿</td>`;
+        if (isAdmin) {
+          rowHtml += `<td class="no-print" style="text-align:center;">
+            <button type="button" class="btn btn-outline btn-sm" style="padding:3px 8px; font-size:0.74rem;" onclick="toggleStudentRowPaid(${part.id}, ${st.id})">✓ ครบทุกช่อง</button>
+          </td>`;
+        }
+        tr.innerHTML = rowHtml;
         body.appendChild(tr);
       });
     }
 
-    function handleCellClick(partId, studentId, sessionIdx) {
+    function onCollectionCellClick(key, required, studentName, sessionIdx) {
       if (!isAdmin) return;
-      const part = appState.parts.find(p => p.id === partId);
-      const student = appState.students.find(s => s.id === studentId);
-      if (!part || !student) return;
-
-      const key = `${partId}_${studentId}_${sessionIdx}`;
-      const required = getSessionAmount(part, sessionIdx);
-      const currentPaid = getCellPaidAmount(part, studentId, sessionIdx);
-      const lbl = (part.labels && part.labels[sessionIdx]) ? part.labels[sessionIdx] : `สัปดาห์ ${sessionIdx}`;
-
       if (collectClickMode === "partial") {
-        playSound("click");
-        document.getElementById("partial-pay-key").value = key;
-        document.getElementById("partial-pay-required").value = required;
-        document.getElementById("partial-pay-amount").value = currentPaid > 0 ? currentPaid : "";
-        document.getElementById("partial-pay-info").innerHTML = `
-          ผู้ชำระ: <strong>${student.name}</strong><br>
-          รายการ: <strong>${lbl}</strong> (ยอดเต็ม <strong>${required} บาท</strong>)
-        `;
-        document.getElementById("partial-pay-modal").classList.add("open");
-        setTimeout(() => document.getElementById("partial-pay-amount").focus(), 100);
-        return;
+        openPartialPaymentModal(key, required, studentName, sessionIdx);
+      } else {
+        togglePayment(key, required, studentName, sessionIdx);
       }
+    }
 
-      if (currentPaid >= required) {
+    function togglePayment(key, required, studentName, sessionIdx) {
+      if (!isAdmin) return;
+      playSound("click");
+      const current = appState.payments[key];
+      const isCurrentlyFull = current === true || Number(current) >= required;
+      if (isCurrentlyFull) {
         delete appState.payments[key];
-        addAuditLog("PAYMENT", `ยกเลิกติ๊กจ่าย ${student.name} (${part.title} - ${lbl})`);
-        playSound("click");
+        addAuditLog("PAYMENT", `ยกเลิกสถานะจ่ายเงินของ ${studentName} (ครั้งที่ ${sessionIdx})`);
       } else {
         appState.payments[key] = true;
-        addAuditLog("PAYMENT", `ติ๊กจ่ายครบ ${student.name} (${part.title} - ${lbl}: ${required} บาท)`);
-        playSound("success");
+        addAuditLog("PAYMENT", `ติ๊กจ่ายครบ (${required} ฿) ให้ ${studentName} (ครั้งที่ ${sessionIdx})`);
       }
       saveData(true);
     }
 
-    function savePartialPaymentValue(valNum) {
-      const key = document.getElementById("partial-pay-key").value;
-      const req = Number(document.getElementById("partial-pay-required").value) || 0;
-      const cleanVal = Math.max(0, Number(valNum) || 0);
+    function openPartialPaymentModal(key, required, studentName, sessionIdx) {
+      if (!isAdmin) return;
+      playSound("click");
+      const currentVal = appState.payments[key];
+      const currentNum = currentVal === true ? required : (Number(currentVal) || 0);
+      document.getElementById("partial-pay-key").value = key;
+      document.getElementById("partial-pay-required").value = required;
+      document.getElementById("partial-pay-info").innerHTML = `
+        <strong>นักเรียน:</strong> ${studentName} (ครั้งที่ ${sessionIdx})<br>
+        <strong>เกณฑ์ที่ต้องจ่าย:</strong> ${required} บาท
+      `;
+      document.getElementById("partial-pay-amount").value = currentNum > 0 ? currentNum : "";
+      document.getElementById("partial-pay-modal").classList.add("open");
+      setTimeout(() => document.getElementById("partial-pay-amount").focus(), 100);
+    }
 
-      if (cleanVal <= 0) {
+    function savePartialPaymentValue(val) {
+      const key = document.getElementById("partial-pay-key").value;
+      const required = Number(document.getElementById("partial-pay-required").value);
+      if (val <= 0) {
         delete appState.payments[key];
-      } else if (cleanVal >= req) {
+      } else if (val >= required) {
         appState.payments[key] = true;
       } else {
-        appState.payments[key] = cleanVal;
+        appState.payments[key] = val;
       }
-      addAuditLog("PAYMENT", `บันทึกยอดจ่ายบางส่วน (${cleanVal}/${req} บาท)`);
+      addAuditLog("PAYMENT", `บันทึกยอดจ่ายบางส่วน (${val}/${required} ฿) รหัสช่อง ${key}`);
       closeModal("partial-pay-modal");
-      playSound("success");
       saveData(true);
-      showToast(`💾 บันทึกยอดจ่าย ${cleanVal} บาท เรียบร้อย`);
+      playSound("success");
+      showToast(`✅ บันทึกยอดจ่ายจริง ${val} บาท เรียบร้อย`);
     }
 
     function savePartialPaymentFull() {
-      const req = Number(document.getElementById("partial-pay-required").value) || 0;
-      savePartialPaymentValue(req);
+      const required = Number(document.getElementById("partial-pay-required").value);
+      savePartialPaymentValue(required);
     }
 
     function submitPartialPaymentModal() {
@@ -5056,162 +5005,200 @@
       savePartialPaymentValue(val);
     }
 
-    async function markEntirePartPaid(isPaid) {
+    function toggleColumnPaid(partId, sessionIdx) {
+      if (!isAdmin) return;
+      const part = appState.parts.find(p => p.id === partId);
+      if (!part) return;
+      const required = getSessionAmount(part, sessionIdx);
+      const allFull = appState.students.every(st => getCellPaidAmount(part, st.id, sessionIdx) >= required);
+      appState.students.forEach(st => {
+        const key = `${partId}_${st.id}_${sessionIdx}`;
+        if (allFull) delete appState.payments[key];
+        else appState.payments[key] = true;
+      });
+      addAuditLog("PAYMENT", `${allFull ? 'ยกเลิก' : 'ติ๊กจ่ายครบ'}ทั้งห้องใน ${part.title} (ครั้งที่ ${sessionIdx})`);
+      saveData(true);
+      playSound("success");
+      showToast(allFull ? `🔄 ล้างการเช็คสัปดาห์ที่ ${sessionIdx} ทั้งห้องแล้ว` : `✅ เช็คจ่ายครบทั้งห้องในสัปดาห์ที่ ${sessionIdx} แล้ว!`);
+    }
+
+    function toggleStudentRowPaid(partId, studentId) {
+      if (!isAdmin) return;
+      const part = appState.parts.find(p => p.id === partId);
+      const st = appState.students.find(s => s.id === studentId);
+      if (!part || !st) return;
+      let allFull = true;
+      for (let s = 1; s <= part.sessions; s++) {
+        if (getCellPaidAmount(part, studentId, s) < getSessionAmount(part, s)) { allFull = false; break; }
+      }
+      for (let s = 1; s <= part.sessions; s++) {
+        const key = `${partId}_${studentId}_${s}`;
+        if (allFull) delete appState.payments[key];
+        else appState.payments[key] = true;
+      }
+      addAuditLog("PAYMENT", `${allFull ? 'ล้าง' : 'ติ๊กจ่ายครบ'}ทุกสัปดาห์ของ ${st.name} ใน ${part.title}`);
+      saveData(true);
+      playSound("success");
+      showToast(allFull ? `🔄 ล้างการเช็คของ ${st.name} แล้ว` : `✅ ติ๊กจ่ายครบทุกสัปดาห์ให้ ${st.name} แล้ว!`);
+    }
+
+    async function markEntirePartPaid(markAsPaid) {
       if (!isAdmin) return;
       const part = getCollectionViewPart();
+      if (!part) return;
       const ok = await showGlassConfirm({
-        title: isPaid ? "ยืนยันติ๊กจ่ายครบทั้งพาร์ท" : "ยืนยันล้างการติ๊กทั้งพาร์ท",
-        message: isPaid
-          ? `คุณต้องการติ๊กจ่ายครบทุกคน ทุกสัปดาห์ ใน "${part.title}" ใช่หรือไม่?`
-          : `คุณต้องการล้างการติ๊กจ่ายทั้งหมดใน "${part.title}" ใช่หรือไม่?`,
-        icon: isPaid ? "✅" : "🔄",
-        danger: !isPaid,
-        confirmText: isPaid ? "ติ๊กจ่ายครบทั้งหมด" : "ล้างการติ๊กทั้งหมด"
+        title: markAsPaid ? "ติ๊กจ่ายครบทั้งห้องทุกสัปดาห์" : "ล้างการติ๊กพาร์ทนี้ทั้งหมด",
+        message: markAsPaid
+          ? `ยืนยันติ๊กจ่ายครบทุกคน ทุกสัปดาห์ ใน "${part.title}" ใช่หรือไม่?`
+          : `ยืนยันล้างข้อมูลการจ่ายเงินทั้งหมดของ "${part.title}" ใช่หรือไม่?`,
+        icon: markAsPaid ? "✅" : "🔄",
+        danger: !markAsPaid,
+        confirmText: markAsPaid ? "ติ๊กจ่ายครบทั้งหมด" : "ล้างข้อมูลทั้งหมด"
       });
       if (!ok) return;
 
       appState.students.forEach(st => {
         for (let s = 1; s <= part.sessions; s++) {
           const key = `${part.id}_${st.id}_${s}`;
-          if (isPaid) appState.payments[key] = true;
+          if (markAsPaid) appState.payments[key] = true;
           else delete appState.payments[key];
         }
       });
-      addAuditLog("PAYMENT", `${isPaid ? 'ติ๊กจ่ายครบทั้งพาร์ท' : 'ล้างการติ๊กทั้งพาร์ท'}: ${part.title}`);
-      playSound("success");
+      addAuditLog("PAYMENT", `${markAsPaid ? 'ติ๊กจ่ายครบทุกคนทุกสัปดาห์' : 'ล้างการติ๊กทั้งหมด'} ใน ${part.title}`);
       saveData(true);
-    }
-
-    async function editStudentNote(partId, studentId) {
-      if (!isAdmin) return;
-      const part = appState.parts.find(p => p.id === partId);
-      const student = appState.students.find(s => s.id === studentId);
-      if (!part.notes) part.notes = {};
-      const current = part.notes[studentId] || "";
-      const next = await showGlassPrompt({
-        title: "แก้ไขหมายเหตุรายบุคคล",
-        message: `ระบุหมายเหตุสำหรับ ${student ? student.name : 'นักเรียน'} ใน "${part.title}" (เว้นว่างเพื่อลบหมายเหตุ):`,
-        defaultValue: current,
-        placeholder: "เช่น จ่ายล่วงหน้าแล้ว / ขอผ่อนชำระ",
-        icon: "📝",
-        confirmText: "บันทึกหมายเหตุ"
-      });
-      if (next !== null) {
-        part.notes[studentId] = next.trim();
-        addAuditLog("EDIT", `แก้ไขหมายเหตุใน ${part.title} (${student ? student.name : studentId})`);
-        saveData(true);
-      }
+      playSound("success");
+      showToast(markAsPaid ? "✅ ติ๊กจ่ายครบทุกคนทุกสัปดาห์เรียบร้อย!" : "🔄 ล้างข้อมูลพาร์ทนี้เรียบร้อยแล้ว");
     }
 
     function openPartEditorModal() {
+      if (!isAdmin) return;
+      playSound("click");
       const part = getCollectionViewPart();
+      if (!part) return;
       document.getElementById("edit-part-title").value = part.title;
       document.getElementById("edit-part-desc").value = part.desc || "";
       document.getElementById("edit-part-amount").value = part.amountPerSession;
       document.getElementById("edit-part-sessions").value = part.sessions;
       document.getElementById("edit-part-start-date").value = (part.dates && part.dates[1]) ? part.dates[1] : new Date().toISOString().split("T")[0];
-      renderSessionDetailsEditor();
+      renderSessionDetailsEditor(part);
       document.getElementById("part-modal").classList.add("open");
     }
 
-    function renderSessionDetailsEditor() {
-      const part = getCollectionViewPart();
+    function renderSessionDetailsEditor(existingPart = null) {
+      const part = existingPart || getCollectionViewPart();
       const count = Math.min(50, Math.max(1, Number(document.getElementById("edit-part-sessions").value) || 1));
       const defaultAmt = Number(document.getElementById("edit-part-amount").value) || 0;
       const container = document.getElementById("session-details-container");
 
-      const existingLabels = {}, existingDates = {}, existingAmounts = {};
-      container.querySelectorAll(".ses-lbl-inp").forEach(inp => { existingLabels[inp.dataset.idx] = inp.value; });
-      container.querySelectorAll(".ses-date-inp").forEach(inp => { existingDates[inp.dataset.idx] = inp.value; });
-      container.querySelectorAll(".ses-amt-inp").forEach(inp => { existingAmounts[inp.dataset.idx] = inp.value; });
+      const currentInputs = {};
+      container.querySelectorAll(".session-edit-row").forEach(row => {
+        const idx = row.dataset.idx;
+        currentInputs[idx] = {
+          label: row.querySelector(".inp-ses-label").value,
+          date: row.querySelector(".inp-ses-date").value,
+          amount: row.querySelector(".inp-ses-amt").value
+        };
+      });
 
       container.innerHTML = "";
-      for (let i = 1; i <= count; i++) {
-        const lblVal = existingLabels[i] !== undefined ? existingLabels[i] : ((part.labels && part.labels[i]) ? part.labels[i] : `สัปดาห์ ${i}`);
-        const dateVal = existingDates[i] !== undefined ? existingDates[i] : ((part.dates && part.dates[i]) ? part.dates[i] : "");
-        const amtVal = existingAmounts[i] !== undefined ? existingAmounts[i] : ((part.customAmounts && part.customAmounts[i] !== undefined) ? part.customAmounts[i] : "");
+      for (let s = 1; s <= count; s++) {
+        const lblVal = currentInputs[s]?.label !== undefined ? currentInputs[s].label : ((part.labels && part.labels[s]) ? part.labels[s] : `สัปดาห์ ${s}`);
+        const dtVal = currentInputs[s]?.date !== undefined ? currentInputs[s].date : ((part.dates && part.dates[s]) ? part.dates[s] : "");
+        const amtVal = currentInputs[s]?.amount !== undefined ? currentInputs[s].amount : ((part.customAmounts && part.customAmounts[s] !== undefined) ? part.customAmounts[s] : defaultAmt);
 
-        container.innerHTML += `
-          <div class="session-edit-row">
-            <span style="font-size:0.78rem; color:var(--text-muted); font-weight:700;">#${i}</span>
-            <input type="text" class="ses-lbl-inp" data-idx="${i}" value="${lblVal}" style="padding:5px 8px; font-size:0.82rem;">
-            <input type="date" class="ses-date-inp" data-idx="${i}" value="${dateVal}" style="padding:5px 6px; font-size:0.8rem;">
-            <input type="number" class="ses-amt-inp" data-idx="${i}" value="${amtVal}" placeholder="${defaultAmt}" style="padding:5px 8px; font-size:0.82rem;">
-          </div>
+        const row = document.createElement("div");
+        row.className = "session-edit-row";
+        row.dataset.idx = s;
+        row.innerHTML = `
+          <span style="font-size:0.78rem; font-weight:700; color:var(--text-muted);">#${s}</span>
+          <input type="text" class="inp-ses-label" value="${lblVal}" style="padding:5px 8px; font-size:0.82rem;">
+          <input type="date" class="inp-ses-date" value="${dtVal}" style="padding:5px 8px; font-size:0.8rem;">
+          <input type="number" class="inp-ses-amt" value="${amtVal}" min="0" style="padding:5px 8px; font-size:0.82rem;">
         `;
+        container.appendChild(row);
       }
     }
 
     function updateAllRowAmountsPreview() {
-      const defaultAmt = Number(document.getElementById("edit-part-amount").value) || 0;
-      document.querySelectorAll(".ses-amt-inp").forEach(inp => { inp.placeholder = defaultAmt; });
+      const defaultAmt = document.getElementById("edit-part-amount").value;
+      document.querySelectorAll("#session-details-container .inp-ses-amt").forEach(inp => {
+        inp.value = defaultAmt;
+      });
     }
 
     function autoFillWeeklyDates() {
       const startStr = document.getElementById("edit-part-start-date").value;
-      if (!startStr) {
-        showToast("⚠️ กรุณาเลือกวันที่เริ่มต้นก่อนกด +7วัน");
-        return;
-      }
-      const baseDate = new Date(startStr + "T00:00:00");
-      const dateInputs = document.querySelectorAll(".ses-date-inp");
-      dateInputs.forEach((inp, idx) => {
+      if (!startStr) { showToast("⚠️ กรุณาเลือกวันที่เริ่มต้นก่อน"); return; }
+      const baseDate = new Date(startStr);
+      const rows = document.querySelectorAll("#session-details-container .session-edit-row");
+      rows.forEach((row, index) => {
         const d = new Date(baseDate);
-        d.setDate(baseDate.getDate() + (idx * 7));
-        const yyyy = d.getFullYear();
-        const mm = String(d.getMonth() + 1).padStart(2, "0");
-        const dd = String(d.getDate()).padStart(2, "0");
-        inp.value = `${yyyy}-${mm}-${dd}`;
+        d.setDate(baseDate.getDate() + (index * 7));
+        row.querySelector(".inp-ses-date").value = d.toISOString().split("T")[0];
       });
-      playSound("success");
-      showToast("📅 เติมวันที่เก็บเงินทุกๆ 7 วันให้อัตโนมัติแล้ว!");
+      playSound("click");
+      showToast("📅 เติมวันที่ห่างกันสัปดาห์ละ 7 วันครบทุกช่องแล้ว!");
     }
 
     function savePartConfig() {
       const part = getCollectionViewPart();
+      if (!part) return;
       part.title = document.getElementById("edit-part-title").value.trim() || part.title;
       part.desc = document.getElementById("edit-part-desc").value.trim();
       part.amountPerSession = Number(document.getElementById("edit-part-amount").value) || 0;
       part.sessions = Math.min(50, Math.max(1, Number(document.getElementById("edit-part-sessions").value) || 1));
 
       const labels = {}, dates = {}, customAmounts = {};
-      document.querySelectorAll(".ses-lbl-inp").forEach(inp => {
-        if (inp.value.trim()) labels[inp.dataset.idx] = inp.value.trim();
+      document.querySelectorAll("#session-details-container .session-edit-row").forEach(row => {
+        const idx = row.dataset.idx;
+        labels[idx] = row.querySelector(".inp-ses-label").value.trim() || `สัปดาห์ ${idx}`;
+        dates[idx] = row.querySelector(".inp-ses-date").value;
+        customAmounts[idx] = Number(row.querySelector(".inp-ses-amt").value);
       });
-      document.querySelectorAll(".ses-date-inp").forEach(inp => {
-        if (inp.value) dates[inp.dataset.idx] = inp.value;
-      });
-      document.querySelectorAll(".ses-amt-inp").forEach(inp => {
-        if (inp.value !== "") customAmounts[inp.dataset.idx] = Number(inp.value);
-      });
-
       part.labels = labels;
       part.dates = dates;
       part.customAmounts = customAmounts;
 
       addAuditLog("EDIT", `บันทึกการตั้งค่าพาร์ท: ${part.title}`);
       closeModal("part-modal");
-      playSound("success");
       saveData(true);
-      showToast("✅ บันทึกการตั้งค่าพาร์ทและวันที่เรียบร้อย!");
+      playSound("success");
+      showToast("✅ บันทึกการตั้งค่าพาร์ทและซิงค์ทุกเครื่องแล้ว!");
+    }
+
+    function duplicateCurrentPart() {
+      if (!isAdmin) return;
+      const current = getCollectionViewPart();
+      if (!current) return;
+      const newId = Date.now();
+      const copy = JSON.parse(JSON.stringify(current));
+      copy.id = newId;
+      copy.title = current.title + " (สำเนา)";
+      appState.parts.push(copy);
+      appState.settings.collectionViewPartId = newId;
+      appState.settings.activePartId = newId;
+      addAuditLog("EDIT", `คัดลอกพาร์ทกิจกรรม: ${copy.title}`);
+      saveData(true);
+      playSound("success");
+      showToast("📑 คัดลอกพาร์ทกิจกรรมเรียบร้อย");
     }
 
     async function addNewPart() {
-      const name = await showGlassPrompt({
-        title: "เพิ่มกิจกรรม / พาร์ทใหม่",
-        message: "ระบุชื่อกิจกรรมหรือพาร์ทเก็บเงินใหม่ที่ต้องการสร้าง:",
-        defaultValue: `พาร์ทที่ ${appState.parts.length + 1}: กิจกรรมพิเศษ`,
-        placeholder: "เช่น ค่าเสื้อรุ่น / เงินกองกลางเทอม 2",
+      if (!isAdmin) return;
+      const title = await showGlassPrompt({
+        title: "เพิ่มพาร์ท / กิจกรรมเก็บเงินใหม่",
+        message: "ตั้งชื่อพาร์ทหรือกิจกรรมใหม่ที่ต้องการจัดเก็บเงิน:",
+        placeholder: `เช่น พาร์ทที่ ${appState.parts.length + 1}: ค่าเสื้อกีฬาสี`,
         icon: "➕",
-        confirmText: "สร้างพาร์ทใหม่"
+        confirmText: "สร้างกิจกรรมใหม่"
       });
-      if (!name || !name.trim()) return;
+      if (!title || !title.trim()) return;
       const newId = Date.now();
       appState.parts.push({
         id: newId,
-        title: name.trim(),
+        title: title.trim(),
         desc: "",
-        amountPerSession: 50,
+        amountPerSession: 20,
         sessions: 5,
         labels: {},
         dates: {},
@@ -5220,49 +5207,31 @@
       });
       appState.settings.collectionViewPartId = newId;
       appState.settings.activePartId = newId;
-      appState.settings.homeTargetSessionKey = "";
-      addAuditLog("EDIT", `เพิ่มพาร์ทกิจกรรมใหม่: ${name.trim()}`);
-      playSound("success");
+      addAuditLog("EDIT", `เพิ่มพาร์ทกิจกรรมใหม่: ${title.trim()}`);
       saveData(true);
-      showToast("➕ เพิ่มพาร์ทใหม่และตั้งเป็นพาร์ทหลักแล้ว");
-    }
-
-    function duplicateCurrentPart() {
-      const part = getCollectionViewPart();
-      const copy = JSON.parse(JSON.stringify(part));
-      copy.id = Date.now();
-      copy.title = part.title + " (สำเนา)";
-      appState.parts.push(copy);
-      appState.settings.collectionViewPartId = copy.id;
-      appState.settings.activePartId = copy.id;
-      appState.settings.homeTargetSessionKey = "";
-      addAuditLog("EDIT", `คัดลอกพาร์ท: ${copy.title}`);
       playSound("success");
-      saveData(true);
-      showToast("📑 คัดลอกพาร์ทสำเร็จ!");
+      showToast("➕ เพิ่มกิจกรรมใหม่เรียบร้อย");
     }
 
     async function deleteCurrentPart() {
       if (appState.parts.length <= 1) {
-        showToast("⚠️ ต้องมีอย่างน้อย 1 พาร์ทในระบบ");
+        showToast("⚠️ ต้องมีพาร์ทเหลืออย่างน้อย 1 พาร์ท");
         return;
       }
       const part = getCollectionViewPart();
       const ok = await showGlassConfirm({
-        title: "ลบพาร์ท / กิจกรรม",
-        message: `ยืนยันการลบ "${part.title}" ออกจากระบบใช่หรือไม่? ข้อมูลการติ๊กจ่ายเงินทั้งหมดในพาร์ทนี้จะถูกลบออกด้วย`,
+        title: "ลบพาร์ทกิจกรรม",
+        message: `ต้องการลบ "${part ? part.title : 'พาร์ทนี้'}" ออกจากระบบใช่หรือไม่? ข้อมูลการติ๊กในพาร์ทนี้จะถูกลบไปด้วย`,
         icon: "🗑️",
         danger: true,
         confirmText: "ลบพาร์ทนี้"
       });
       if (!ok) return;
-
-      const idx = appState.parts.findIndex(p => p.id === part.id);
-      appState.parts.splice(idx, 1);
+      const curId = Number(appState.settings.collectionViewPartId);
+      addAuditLog("EDIT", `ลบพาร์ทกิจกรรม: ${part ? part.title : curId}`);
+      appState.parts = appState.parts.filter(p => p.id !== curId);
       appState.settings.collectionViewPartId = appState.parts[0].id;
       appState.settings.activePartId = appState.parts[0].id;
-      appState.settings.homeTargetSessionKey = "";
-      addAuditLog("EDIT", `ลบพาร์ท: ${part.title}`);
       closeModal("part-modal");
       saveData(true);
       showToast("🗑️ ลบพาร์ทเรียบร้อยแล้ว");
@@ -5274,102 +5243,104 @@
       body.innerHTML = "";
       const totals = calculateTotals();
 
-      const ledgerEntries = [
+      const rows = [
         {
-          id: "auto_collected",
-          isAuto: true,
-          date: new Date().toISOString().split("T")[0],
-          refCode: "REV-COL-AUTO",
-          category: "รายได้จัดเก็บ",
-          title: "รายได้รวมจากการจัดเก็บเงินกองกลางสมาชิกห้องเรียน (ทุกพาร์ท)",
-          income: totals.collectedTotal,
-          expense: 0
+          isSystem: true,
+          date: "-",
+          refNo: "SYS-COL-AUTO",
+          type: "income",
+          category: "รายได้เก็บเงินห้อง",
+          title: "ยอดรวมรายได้จากการจัดเก็บเงินห้องและกิจกรรมทุกพาร์ท",
+          amount: totals.collectedTotal
         },
-        ...appState.transactions.map(tx => ({
-          id: tx.id,
-          isAuto: false,
-          date: tx.date,
-          refCode: `TX-${String(tx.id).slice(-5)}`,
-          category: tx.type === "income" ? "รายรับอื่นๆ" : "รายจ่ายดำเนินงาน",
-          title: tx.title,
-          income: tx.type === "income" ? Number(tx.amount) : 0,
-          expense: tx.type === "expense" ? Number(tx.amount) : 0
+        ...appState.transactions.map((tx, i) => ({
+          ...tx,
+          refNo: `TX-${String(i + 1).padStart(4, "0")}`,
+          category: tx.type === "income" ? "รายรับอื่นๆ" : "รายจ่ายดำเนินงาน"
         }))
       ];
 
       let runningBalance = 0;
-      ledgerEntries.forEach(entry => {
-        runningBalance += (entry.income - entry.expense);
+
+      rows.forEach(item => {
+        const amt = Number(item.amount) || 0;
+        const debitVal = item.type === "income" ? amt : 0;
+        const creditVal = item.type === "expense" ? amt : 0;
+        runningBalance += (debitVal - creditVal);
+
         const tr = document.createElement("tr");
-        if (entry.isAuto) tr.style.background = "rgba(16, 185, 129, 0.08)";
         tr.innerHTML = `
-          <td style="white-space:nowrap;">${formatThaiShortDate(entry.date)}</td>
-          <td style="font-family:monospace; font-size:0.8rem; color:var(--text-muted);">${entry.refCode}</td>
-          <td><span style="background:${entry.income > 0 ? '#dcfce7' : '#fee2e2'}; color:${entry.income > 0 ? '#166534' : '#991b1b'}; padding:2px 8px; border-radius:4px; font-size:0.75rem; font-weight:700;">${entry.category}</span></td>
-          <td style="font-weight:${entry.isAuto ? '700' : '500'};">${entry.title}</td>
-          <td style="text-align:right; color:#059669; font-weight:700;">${entry.income > 0 ? entry.income.toLocaleString("th-TH", { minimumFractionDigits: 2 }) : '-'}</td>
-          <td style="text-align:right; color:#dc2626; font-weight:700;">${entry.expense > 0 ? entry.expense.toLocaleString("th-TH", { minimumFractionDigits: 2 }) : '-'}</td>
-          <td style="text-align:right; font-weight:700; color:#0284c7;">${runningBalance.toLocaleString("th-TH", { minimumFractionDigits: 2 })}</td>
-          <td class="admin-only no-export">
-            ${entry.isAuto
-              ? `<span style="font-size:0.74rem; color:var(--text-muted);">อัตโนมัติ</span>`
-              : `<button type="button" class="btn btn-danger btn-sm" onclick="deleteTransaction(${entry.id})">ลบ</button>`
-            }
+          <td style="white-space:nowrap;">${item.date !== "-" ? formatThaiShortDate(item.date) : "-"}</td>
+          <td style="font-family:monospace; font-size:0.8rem; color:var(--text-muted);">${item.refNo}</td>
+          <td>
+            <span style="padding:2px 8px; border-radius:6px; font-size:0.75rem; font-weight:700; background:${item.type === 'income' ? '#dcfce7' : '#fee2e2'}; color:${item.type === 'income' ? '#166534' : '#991b1b'};">
+              ${item.category}
+            </span>
           </td>
+          <td style="font-weight:500;">${item.title}</td>
+          <td style="text-align:right; font-weight:700; color:#059669;">${debitVal > 0 ? debitVal.toLocaleString("th-TH", { minimumFractionDigits: 2 }) : "-"}</td>
+          <td style="text-align:right; font-weight:700; color:#dc2626;">${creditVal > 0 ? creditVal.toLocaleString("th-TH", { minimumFractionDigits: 2 }) : "-"}</td>
+          <td style="text-align:right; font-weight:700; color:#0284c7;">${runningBalance.toLocaleString("th-TH", { minimumFractionDigits: 2 })}</td>
+          ${isAdmin ? `<td class="no-export">${item.isSystem ? '<span style="font-size:0.75rem; color:var(--text-muted);">อัตโนมัติ</span>' : `<button type="button" class="btn btn-danger btn-sm" onclick="deleteTransaction(${item.id})">ลบ</button>`}</td>` : ""}
         `;
         body.appendChild(tr);
       });
 
       if (foot) {
         foot.innerHTML = `
-          <tr>
-            <td colspan="4" style="text-align:right; padding:10px 12px;">รวมยอดบัญชีสุทธิทั้งสิ้น (TOTAL SUMMARY):</td>
+          <tr style="background:rgba(148, 163, 184, 0.14);">
+            <td colspan="4" style="text-align:right; padding:10px 12px;">รวมยอดบัญชีทั้งสิ้น (Total Debit / Credit &amp; Net Balance) :</td>
             <td style="text-align:right; color:#059669; padding:10px 12px;">${totals.totalIncome.toLocaleString("th-TH", { minimumFractionDigits: 2 })}</td>
             <td style="text-align:right; color:#dc2626; padding:10px 12px;">${totals.expenseTotal.toLocaleString("th-TH", { minimumFractionDigits: 2 })}</td>
-            <td style="text-align:right; color:#0284c7; text-decoration:underline; padding:10px 12px;">${totals.balance.toLocaleString("th-TH", { minimumFractionDigits: 2 })} ฿</td>
-            <td class="admin-only no-export"></td>
+            <td style="text-align:right; color:#0284c7; padding:10px 12px; font-size:0.96rem;">${totals.balance.toLocaleString("th-TH", { minimumFractionDigits: 2 })} ฿</td>
+            ${isAdmin ? `<td class="no-export"></td>` : ""}
           </tr>
         `;
       }
     }
 
     function addTransaction() {
+      if (!isAdmin) return;
       const type = document.getElementById("tx-type").value;
       const title = document.getElementById("tx-title").value.trim();
       const amount = Number(document.getElementById("tx-amount").value);
       const date = document.getElementById("tx-date").value || new Date().toISOString().split("T")[0];
-      if (!title || amount <= 0) {
-        showToast("⚠️ กรุณากรอกชื่อรายการและจำนวนเงิน");
-        return;
-      }
-      appState.transactions.unshift({ id: Date.now(), date, type, title, amount });
+      if (!title || amount <= 0) { showToast("⚠️ กรุณากรอกรายการและจำนวนเงิน"); return; }
+      appState.transactions.push({ id: Date.now(), date, type, title, amount });
       document.getElementById("tx-title").value = "";
       document.getElementById("tx-amount").value = "";
-      addAuditLog("PAYMENT", `เพิ่มรายการบัญชี (${type === 'income' ? 'รายรับ' : 'รายจ่าย'}): ${title} จำนวน ${amount} บาท`);
-      playSound("success");
+      addAuditLog("EDIT", `เพิ่มรายการบัญชี (${type === "income" ? "รายรับ" : "รายจ่าย"}): ${title} จำนวน ${amount} ฿`);
       saveData(true);
-      showToast("✅ บันทึกรายการบัญชีแล้ว");
+      playSound("success");
+      showToast("✅ บันทึกรายการบัญชีเรียบร้อย");
     }
 
     async function deleteTransaction(id) {
+      if (!isAdmin) return;
       const ok = await showGlassConfirm({
         title: "ลบรายการบัญชี",
-        message: "คุณต้องการลบรายการรายรับ-รายจ่ายนี้ออกจากสมุดบัญชีใช่หรือไม่?",
+        message: "ยืนยันลบรายการบัญชีรายรับ-รายจ่ายนี้ใช่หรือไม่?",
         icon: "🗑️",
         danger: true,
         confirmText: "ลบรายการ"
       });
       if (!ok) return;
+      const target = appState.transactions.find(t => t.id === id);
       appState.transactions = appState.transactions.filter(t => t.id !== id);
-      addAuditLog("PAYMENT", "ลบรายการออกจากสมุดบัญชีรายรับ-รายจ่าย");
+      addAuditLog("EDIT", `ลบรายการบัญชี: ${target ? target.title : id}`);
       saveData(true);
+      showToast("🗑️ ลบรายการเรียบร้อย");
     }
 
     function renderMembersTable() {
       const body = document.getElementById("members-table-body");
       body.innerHTML = "";
-      const showCode = isAdmin || appState.settings.permShowContact !== false;
       const keyword = (document.getElementById("member-search")?.value || "").toLowerCase();
+      const showCode = isAdmin || appState.settings.permShowContact !== false;
+
+      document.querySelectorAll(".col-student-code").forEach(el => {
+        el.style.display = showCode ? "table-cell" : "none";
+      });
 
       appState.students
         .filter(st => !keyword || st.name.toLowerCase().includes(keyword) || String(st.no).includes(keyword) || (st.studentCode && st.studentCode.toLowerCase().includes(keyword)))
@@ -5378,22 +5349,25 @@
           const tr = document.createElement("tr");
           tr.innerHTML = `
             <td><strong>${st.no}</strong></td>
-            ${showCode ? `<td style="font-family:monospace; font-weight:600; color:var(--accent);">${st.studentCode || '-'}</td>` : ""}
-            <td style="font-weight:500;">${st.name}</td>
+            <td class="student-code-cell" style="display:${showCode ? 'table-cell' : 'none'}; font-family:monospace; color:#475569;">${st.studentCode || '-'}</td>
+            <td style="font-weight:600;">${st.name}</td>
             <td style="font-weight:700; color:var(--primary);">${paid.toLocaleString()} ฿</td>
-            <td class="admin-only" style="gap:4px;">
-              <button type="button" class="btn btn-outline btn-sm" onclick="openMemberEditModal(${st.id})">แก้ไข</button>
-              <button type="button" class="btn btn-danger btn-sm" onclick="deleteMember(${st.id})">ลบ</button>
-            </td>
+            ${isAdmin ? `<td>
+              <button type="button" class="btn btn-outline btn-sm" onclick="openMemberEditModal(${st.id})">✏️ แก้ไข</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="deleteMember(${st.id})">🗑️</button>
+            </td>` : ""}
           `;
           body.appendChild(tr);
         });
     }
 
     function openMemberEditModal(studentId = null) {
+      if (!isAdmin) return;
+      playSound("click");
       if (studentId) {
         const st = appState.students.find(s => s.id === studentId);
-        document.getElementById("member-modal-title").textContent = "✏️ แก้ไขข้อมูลสมาชิก";
+        if (!st) return;
+        document.getElementById("member-modal-title").textContent = `✏️ แก้ไขข้อมูลเลขที่ ${st.no}`;
         document.getElementById("edit-mem-id").value = st.id;
         document.getElementById("edit-mem-name").value = st.name;
         document.getElementById("edit-mem-code").value = st.studentCode || "";
@@ -5404,123 +5378,145 @@
         document.getElementById("edit-mem-code").value = "";
       }
       document.getElementById("member-edit-modal").classList.add("open");
+      setTimeout(() => document.getElementById("edit-mem-name").focus(), 100);
     }
 
     function saveSingleMember() {
+      if (!isAdmin) return;
       const idVal = document.getElementById("edit-mem-id").value;
       const name = document.getElementById("edit-mem-name").value.trim();
       const studentCode = document.getElementById("edit-mem-code").value.trim();
-      if (!name) {
-        showToast("⚠️ กรุณากรอกชื่อ-นามสกุล");
-        return;
-      }
+      if (!name) { showToast("⚠️ กรุณากรอกชื่อ-นามสกุล"); return; }
+
       if (idVal) {
         const st = appState.students.find(s => s.id === Number(idVal));
         if (st) {
           st.name = name;
           st.studentCode = studentCode;
-          addAuditLog("EDIT", `แก้ไขข้อมูลสมาชิก: ${name} (${studentCode})`);
+          addAuditLog("EDIT", `แก้ไขข้อมูลสมาชิกเลขที่ ${st.no}: ${name}`);
         }
       } else {
-        const newId = Date.now();
+        const nextNo = appState.students.length + 1;
         appState.students.push({
-          id: newId,
-          no: appState.students.length + 1,
+          id: Date.now(),
+          no: nextNo,
           studentCode,
           name
         });
-        addAuditLog("EDIT", `เพิ่มสมาชิกใหม่: ${name} (${studentCode})`);
+        addAuditLog("EDIT", `เพิ่มสมาชิกใหม่เลขที่ ${nextNo}: ${name}`);
       }
       closeModal("member-edit-modal");
-      playSound("success");
       saveData(true);
+      playSound("success");
       showToast("✅ บันทึกข้อมูลสมาชิกเรียบร้อย");
     }
 
     async function deleteMember(id) {
+      if (!isAdmin) return;
       const st = appState.students.find(s => s.id === id);
       const ok = await showGlassConfirm({
         title: "ลบรายชื่อสมาชิก",
-        message: `ยืนยันการลบรายชื่อ "${st ? st.name : ''}" ออกจากห้องเรียนใช่หรือไม่?`,
-        icon: "👤",
+        message: `ต้องการลบ "${st ? st.name : 'สมาชิกคนนี้'}" ออกจากรายชื่อห้องเรียนใช่หรือไม่?`,
+        icon: "🗑️",
         danger: true,
         confirmText: "ลบรายชื่อ"
       });
       if (!ok) return;
-      appState.students = appState.students.filter(s => s.id !== id).map((s, idx) => ({ ...s, no: idx + 1 }));
       addAuditLog("EDIT", `ลบสมาชิก: ${st ? st.name : id}`);
+      appState.students = appState.students.filter(s => s.id !== id).map((s, idx) => ({ ...s, no: idx + 1 }));
       saveData(true);
+      showToast("🗑️ ลบสมาชิกเรียบร้อย");
     }
 
     function bulkEditMembers() {
-      const lines = appState.students.map(s => `${s.name} | ${s.studentCode || ''}`).join("\n");
+      if (!isAdmin) return;
+      playSound("click");
+      const lines = appState.students.map(s => `${s.name}${s.studentCode ? ' | ' + s.studentCode : ''}`).join("\n");
       document.getElementById("bulk-members-textarea").value = lines;
       document.getElementById("bulk-members-modal").classList.add("open");
     }
 
     function saveBulkMembers() {
       const raw = document.getElementById("bulk-members-textarea").value;
-      const lines = raw.split(/
-?
-/).map(n => n.trim()).filter(Boolean);
+      const lines = raw.split(/\r?\n/).map(n => n.trim()).filter(Boolean);
       if (lines.length === 0) return;
 
       appState.students = lines.map((line, idx) => {
-        const parts = line.split("|").map(p => p.trim());
-        const existing = appState.students[idx];
+        const parts = line.split("|").map(x => x.trim());
+        const name = parts[0] || `นักเรียนคนที่ ${idx + 1}`;
+        const studentCode = parts[1] !== undefined ? parts[1] : (appState.students[idx]?.studentCode || "");
         return {
-          id: existing ? existing.id : (idx + 1),
+          id: appState.students[idx] ? appState.students[idx].id : (Date.now() + idx),
           no: idx + 1,
-          name: parts[0] || `นักเรียนคนที่ ${idx + 1}`,
-          studentCode: parts[1] !== undefined ? parts[1] : (existing ? existing.studentCode : "")
+          studentCode,
+          name
         };
       });
-      addAuditLog("EDIT", `แก้ไขรายชื่อสมาชิกยกห้อง (${appState.students.length} คน)`);
+      addAuditLog("EDIT", `อัปเดตรายชื่อสมาชิกยกห้อง (${lines.length} คน)`);
       closeModal("bulk-members-modal");
-      playSound("success");
       saveData(true);
-      showToast("✅ อัปเดตรายชื่อและรหัสนักเรียนยกห้องแล้ว");
+      playSound("success");
+      showToast("✅ อัปเดตรายชื่อและรหัสนักเรียนยกห้องเรียบร้อย");
     }
 
     function renderPatchNotes() {
       const container = document.getElementById("patch-notes-list");
       container.innerHTML = "";
-      (appState.patchNotes || []).forEach(p => {
-        const accent = p.accentColor || "var(--primary)";
+      if (!appState.patchNotes || appState.patchNotes.length === 0) {
+        container.innerHTML = `<p style="color:var(--text-muted); text-align:center; padding:24px;">ยังไม่มีประกาศอัปเดตแพทช์</p>`;
+        return;
+      }
+
+      appState.patchNotes.forEach(p => {
+        const accent = p.accentColor || "#059669";
         const bg = p.bgColor || "#f8fafc";
-        const txt = p.textColor || "#0f172a";
+        const text = p.textColor || "#0f172a";
         const tag = p.tag || "UPDATE";
+        const bannerImg = p.bannerImage ? normalizeImageUrl(p.bannerImage) : "";
 
         const div = document.createElement("div");
         div.className = "patch-card";
         div.style.borderLeftColor = accent;
-        div.style.background = bg;
-        div.style.color = txt;
+        div.style.backgroundColor = bg;
+        div.style.color = text;
 
         div.innerHTML = `
-          ${p.bannerImage ? `<img src="${p.bannerImage}" alt="Patch Banner" style="width:100%; max-height:220px; object-fit:cover; border-radius:12px; margin-bottom:14px;">` : ""}
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-              <span style="background:${accent}; color:white; padding:3px 11px; border-radius:99px; font-size:0.78rem; font-weight:700;">${p.version}</span>
-              <span style="background:rgba(0,0,0,0.08); color:${txt}; padding:3px 10px; border-radius:99px; font-size:0.74rem; font-weight:700;">${tag}</span>
-              <span style="font-size:0.82rem; opacity:0.78; margin-left:4px;">📅 ${p.date}</span>
+          ${bannerImg ? `<div style="margin:-20px -20px 14px -20px; max-height:220px; overflow:hidden;"><img src="${bannerImg}" style="width:100%; object-fit:cover; display:block;"></div>` : ""}
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+            <div>
+              <span style="background:${accent}; color:white; padding:3px 11px; border-radius:99px; font-size:0.76rem; font-weight:700;">${p.version}</span>
+              <span style="background:rgba(0,0,0,0.08); color:${text}; padding:3px 9px; border-radius:99px; font-size:0.72rem; font-weight:700; margin-left:4px;">${tag}</span>
+              <strong style="margin-left:8px; font-size:1.08rem;">${p.heading}</strong>
             </div>
-            <div class="admin-only" style="gap:6px;">
-              <button type="button" class="btn btn-outline btn-sm" style="background:white; color:#0f172a;" onclick="openPatchModal(${p.id})">✏️ แก้ไข</button>
-              <button type="button" class="btn btn-danger btn-sm" onclick="deletePatchNote(${p.id})">ลบ</button>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="font-size:0.8rem; opacity:0.78;">📅 ${formatThaiShortDate(p.date)}</span>
+              ${isAdmin ? `
+                <button type="button" class="btn btn-outline btn-sm" style="background:white; color:#0f172a;" onclick="openPatchModal(${p.id})">✏️</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="deletePatchNote(${p.id})">🗑️</button>
+              ` : ""}
             </div>
           </div>
-          <h4 style="font-size:1.12rem; margin-bottom:8px; color:${txt};">${p.heading}</h4>
-          <p style="font-size:0.92rem; white-space:pre-line; opacity:0.9; line-height:1.65;">${p.body}</p>
+          <p style="white-space: pre-line; font-size:0.9rem; line-height:1.68; opacity:0.92;">${p.body}</p>
         `;
         container.appendChild(div);
       });
     }
 
+    async function handlePatchBannerUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const dataUrl = await compressImageToDataUrl(file, 540, 0.58, 5200);
+      document.getElementById("edit-patch-image").value = dataUrl;
+      showToast("🖼️ อัปโหลดแบนเนอร์แพทช์แล้ว กดบันทึกประกาศเพื่อซิงค์");
+    }
+
     function openPatchModal(patchId = null) {
+      if (!isAdmin) return;
+      playSound("click");
       if (patchId) {
-        const p = appState.patchNotes.find(x => x.id === patchId);
-        document.getElementById("patch-modal-title").textContent = "✏️ แก้ไขประกาศแพทช์";
+        const p = appState.patchNotes.find(item => item.id === patchId);
+        if (!p) return;
+        document.getElementById("patch-modal-title").textContent = "✏️ แก้ไขประกาศอัปเดตแพทช์";
         document.getElementById("edit-patch-id").value = p.id;
         document.getElementById("edit-patch-version").value = p.version;
         document.getElementById("edit-patch-tag").value = p.tag || "UPDATE";
@@ -5547,19 +5543,11 @@
       document.getElementById("patch-modal").classList.add("open");
     }
 
-    async function handlePatchBannerUpload(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const dataUrl = await compressImageToDataUrl(file, 520, 0.55, 4500);
-      document.getElementById("edit-patch-image").value = dataUrl;
-      showToast("🖼️ เตรียมภาพแบนเนอร์แพทช์เรียบร้อย");
-    }
-
     function savePatchNote() {
       const idVal = document.getElementById("edit-patch-id").value;
-      const version = document.getElementById("edit-patch-version").value.trim() || "V1.3";
+      const version = document.getElementById("edit-patch-version").value.trim() || "V1.3.0";
       const tag = document.getElementById("edit-patch-tag").value.trim() || "UPDATE";
-      const date = document.getElementById("edit-patch-date").value;
+      const date = document.getElementById("edit-patch-date").value || new Date().toISOString().split("T")[0];
       const heading = document.getElementById("edit-patch-heading").value.trim();
       const accentColor = document.getElementById("edit-patch-accent").value;
       const bgColor = document.getElementById("edit-patch-bg").value;
@@ -5567,151 +5555,98 @@
       const bannerImage = normalizeImageUrl(document.getElementById("edit-patch-image").value.trim());
       const body = document.getElementById("edit-patch-body").value.trim();
 
-      if (!heading || !body) {
-        showToast("⚠️ กรุณากรอกหัวข้อและรายละเอียด");
-        return;
-      }
+      if (!heading || !body) { showToast("⚠️ กรุณากรอกหัวข้อและรายละเอียดแพทช์"); return; }
 
       if (idVal) {
-        const p = appState.patchNotes.find(x => x.id === Number(idVal));
-        if (p) {
-          Object.assign(p, { version, tag, date, heading, accentColor, bgColor, textColor, bannerImage, body });
-          addAuditLog("EDIT", `แก้ไขประกาศแพทช์: ${version} - ${heading}`);
+        const target = appState.patchNotes.find(p => p.id === Number(idVal));
+        if (target) {
+          Object.assign(target, { version, tag, date, heading, accentColor, bgColor, textColor, bannerImage, body });
+          addAuditLog("EDIT", `แก้ไขประกาศแพทช์ ${version}: ${heading}`);
         }
       } else {
-        appState.patchNotes.unshift({
-          id: Date.now(), version, tag, date, heading, accentColor, bgColor, textColor, bannerImage, body
-        });
-        addAuditLog("EDIT", `เพิ่มประกาศแพทช์ใหม่: ${version} - ${heading}`);
+        appState.patchNotes.unshift({ id: Date.now(), version, tag, date, heading, accentColor, bgColor, textColor, bannerImage, body });
+        addAuditLog("EDIT", `เผยแพร่ประกาศแพทช์ใหม่ ${version}: ${heading}`);
       }
       closeModal("patch-modal");
-      playSound("success");
       saveData(true);
-      showToast("✅ บันทึกประกาศแพทช์และซิงค์ทุกเครื่องแล้ว");
+      playSound("success");
+      showToast("✅ บันทึกและเผยแพร่ประกาศแพทช์แล้ว!");
     }
 
     async function deletePatchNote(id) {
       const ok = await showGlassConfirm({
         title: "ลบประกาศแพทช์",
-        message: "คุณต้องการลบประกาศอัปเดตแพทช์นี้ออกจากรายการใช่หรือไม่?",
-        icon: "📰",
+        message: "ต้องการลบประกาศอัปเดตแพทช์นี้ออกจากรายการใช่หรือไม่?",
+        icon: "🗑️",
         danger: true,
         confirmText: "ลบประกาศ"
       });
       if (!ok) return;
       appState.patchNotes = appState.patchNotes.filter(p => p.id !== id);
-      addAuditLog("EDIT", "ลบประกาศแพทช์");
+      addAuditLog("EDIT", "ลบประกาศแพทช์ออกจากระบบ");
       saveData(true);
+      showToast("🗑️ ลบประกาศแพทช์แล้ว");
     }
 
     function applyPreset(name) {
+      playSound("click");
       const presets = {
-        emerald: { primary: "#059669", accent: "#0284c7", bg: "#f0fdf4", theme: "light" },
-        blue: { primary: "#2563eb", accent: "#06b6d4", bg: "#eff6ff", theme: "light" },
-        sakura: { primary: "#db2777", accent: "#f43f5e", bg: "#fdf2f8", theme: "light" },
-        purple: { primary: "#7c3aed", accent: "#ec4899", bg: "#f5f3ff", theme: "light" },
-        sunset: { primary: "#d97706", accent: "#ef4444", bg: "#fffbeb", theme: "light" },
-        cyberdark: { primary: "#10b981", accent: "#38bdf8", bg: "#0b1120", theme: "dark" }
+        emerald: { systemTheme: "light", primary: "#059669", accent: "#0284c7", bg: "#f0fdf4" },
+        blue: { systemTheme: "light", primary: "#2563eb", accent: "#06b6d4", bg: "#eff6ff" },
+        sakura: { systemTheme: "light", primary: "#db2777", accent: "#f43f5e", bg: "#fdf2f8" },
+        purple: { systemTheme: "light", primary: "#7c3aed", accent: "#ec4899", bg: "#f5f3ff" },
+        sunset: { systemTheme: "light", primary: "#d97706", accent: "#ea580c", bg: "#fffbeb" },
+        cyberdark: { systemTheme: "dark", primary: "#10b981", accent: "#38bdf8", bg: "#090d16" }
       };
       const p = presets[name];
       if (!p) return;
+      document.getElementById("cfg-system-theme").value = p.systemTheme;
       document.getElementById("cfg-primary-color").value = p.primary;
       document.getElementById("cfg-accent-color").value = p.accent;
       document.getElementById("cfg-bg-color").value = p.bg;
-      document.getElementById("cfg-system-theme").value = p.theme;
-      onSystemThemeChange();
+      saveSettings();
     }
 
     function onSystemThemeChange() {
-      const themeVal = document.getElementById("cfg-system-theme").value;
-      const bgInp = document.getElementById("cfg-bg-color");
-      if (themeVal === "dark" && (bgInp.value === "#f0fdf4" || bgInp.value === "#ffffff" || bgInp.value === "#eff6ff")) {
-        bgInp.value = "#0b1120";
-      } else if (themeVal === "light" && (bgInp.value === "#0b1120" || bgInp.value === "#0f172a")) {
-        bgInp.value = "#f0fdf4";
+      const mode = document.getElementById("cfg-system-theme").value;
+      if (mode === "dark") {
+        document.getElementById("cfg-bg-color").value = "#0f172a";
+      } else {
+        document.getElementById("cfg-bg-color").value = "#f0fdf4";
       }
-      appState.settings.systemTheme = themeVal;
-      appState.settings.bgColor = bgInp.value;
-      appState.settings.primaryColor = document.getElementById("cfg-primary-color").value;
-      appState.settings.accentColor = document.getElementById("cfg-accent-color").value;
-      applyAllSettings();
-      renderAll();
-    }
-
-    function onFestivalPresetChange() {
-      const val = document.getElementById("cfg-festival").value;
-      const map = {
-        snow: "❄️ ❅ ❆",
-        confetti: "🎉 🎊 ✨ 🎈",
-        sakura: "🌸 💮 🌷",
-        hearts: "💖 💕 💗 ❤️",
-        songkran: "💦 💧 🔫 🌺",
-        cny: "🧧 🏮 🪙 ✨",
-        halloween: "🎃 👻 🦇 🕷️",
-        loykrathong: "🪷 🕯️ ✨ 🌕",
-        stars: "⭐ ✨ 🌟 💫",
-        bubbles: "🫧 💧 ✨"
-      };
-      if (map[val]) {
-        document.getElementById("cfg-custom-emojis").value = map[val];
-      }
+      saveSettings();
     }
 
     function previewLiveImageFilters() {
-      const bgOp = document.getElementById("cfg-bg-opacity").value;
-      const bgBl = document.getElementById("cfg-bg-blur").value;
-      const bgBr = document.getElementById("cfg-bg-bright").value;
-      const bgCt = document.getElementById("cfg-bg-contrast").value;
-      const hOp = document.getElementById("cfg-hero-opacity").value;
-      const hOv = document.getElementById("cfg-hero-overlay").value;
-      const hFx = document.getElementById("cfg-hero-fx").value;
+      const s = appState.settings;
+      s.bgOpacity = Number(document.getElementById("cfg-bg-opacity").value);
+      s.bgBlur = Number(document.getElementById("cfg-bg-blur").value);
+      s.bgBrightness = Number(document.getElementById("cfg-bg-bright").value);
+      s.bgContrast = Number(document.getElementById("cfg-bg-contrast").value);
+      s.heroFx = document.getElementById("cfg-hero-fx").value;
+      s.heroOpacity = Number(document.getElementById("cfg-hero-opacity").value);
+      s.heroOverlay = Number(document.getElementById("cfg-hero-overlay").value);
 
-      document.getElementById("val-bg-opacity").textContent = bgOp;
-      document.getElementById("val-bg-blur").textContent = bgBl;
-      document.getElementById("val-bg-bright").textContent = bgBr;
-      document.getElementById("val-bg-contrast").textContent = bgCt;
-      document.getElementById("val-hero-opacity").textContent = hOp;
-      document.getElementById("val-hero-overlay").textContent = hOv;
-
-      const root = document.documentElement;
-      root.style.setProperty("--bg-opacity", Number(bgOp) / 100);
-      root.style.setProperty("--bg-blur", bgBl + "px");
-      root.style.setProperty("--bg-brightness", bgBr + "%");
-      root.style.setProperty("--bg-contrast", bgCt + "%");
-      root.style.setProperty("--hero-opacity", Number(hOp) / 100);
-      root.style.setProperty("--hero-overlay-alpha", Number(hOv) / 100);
-
-      const heroEl = document.getElementById("ui-hero-banner");
-      if (heroEl) {
-        heroEl.classList.remove("fx-aurora", "fx-shimmer", "fx-pulse-glow", "fx-gradient-flow");
-        if (hFx && hFx !== "none") heroEl.classList.add("fx-" + hFx);
-      }
+      document.getElementById("val-bg-opacity").textContent = s.bgOpacity;
+      document.getElementById("val-bg-blur").textContent = s.bgBlur;
+      document.getElementById("val-bg-bright").textContent = s.bgBrightness;
+      document.getElementById("val-bg-contrast").textContent = s.bgContrast;
+      document.getElementById("val-hero-opacity").textContent = s.heroOpacity;
+      document.getElementById("val-hero-overlay").textContent = s.heroOverlay;
+      applyAllSettings();
     }
 
     function previewCustomToast() {
-      const styleVal = document.getElementById("cfg-toast-style").value;
-      const bgVal = document.getElementById("cfg-toast-bg").value;
-      const colVal = document.getElementById("cfg-toast-color").value;
-      const brdVal = document.getElementById("cfg-toast-border").value;
-      const root = document.documentElement;
-      root.style.setProperty("--toast-bg", bgVal);
-      root.style.setProperty("--toast-color", colVal);
-      root.style.setProperty("--toast-border", brdVal);
+      const tempBg = document.getElementById("cfg-toast-bg").value;
+      const tempColor = document.getElementById("cfg-toast-color").value;
+      const tempBorder = document.getElementById("cfg-toast-border").value;
+      const tempStyle = document.getElementById("cfg-toast-style").value;
+      document.documentElement.style.setProperty("--toast-bg", tempBg);
+      document.documentElement.style.setProperty("--toast-color", tempColor);
+      document.documentElement.style.setProperty("--toast-border", tempBorder);
       const t = document.getElementById("toast");
-      t.className = "toast" + (styleVal !== "modern" ? " style-" + styleVal : "");
-      showToast("✨ ตัวอย่างรูปแบบกล่องข้อความแจ้งเตือนของระบบ!");
-    }
-
-    function onBgmSourceTypeChange() {
-      const srcType = document.getElementById("cfg-bgm-source-type").value;
-      const wrap = document.getElementById("bgm-url-input-wrap");
-      if (wrap) wrap.style.display = srcType === "url" ? "block" : "none";
-    }
-
-    function updateLiveBgmVolume(val) {
-      document.getElementById("val-bgm-vol").textContent = val;
-      const audioEl = document.getElementById("bgm-audio-element");
-      if (audioEl) audioEl.volume = Math.min(1, Math.max(0, Number(val) / 100));
+      t.className = "toast" + (tempStyle === "pill" ? " style-pill" : (tempStyle === "glass" ? " style-glass" : ""));
+      showToast("✨ ตัวอย่างการแสดงผลป้ายแจ้งเตือนแบบกำหนดเอง!");
     }
 
     function populateSettingsForm() {
@@ -5734,6 +5669,12 @@
       document.getElementById("cfg-marquee-color").value = s.marqueeColor || "#ffffff";
       document.getElementById("cfg-marquee-speed").value = s.marqueeSpeed || 18;
 
+      document.getElementById("cfg-ver-visible").value = String(s.verBadgeVisible !== false);
+      document.getElementById("cfg-ver-text").value = s.verBadgeText || "Class Fund V1.3.0";
+      document.getElementById("cfg-ver-bg").value = s.verBadgeBg || "#0f172a";
+      document.getElementById("cfg-ver-color").value = s.verBadgeColor || "#ffffff";
+      document.getElementById("cfg-ver-border").value = s.verBadgeBorder || "#10b981";
+
       document.getElementById("cfg-system-theme").value = s.systemTheme || "light";
       document.getElementById("cfg-primary-color").value = s.primaryColor;
       document.getElementById("cfg-accent-color").value = s.accentColor;
@@ -5747,26 +5688,41 @@
       document.getElementById("cfg-glass-blur").value = s.glassBlur || 14;
       document.getElementById("cfg-bg-overlay").value = s.bgOverlay;
 
+      document.getElementById("cfg-bg-url").value = (s.bgImage && !s.bgImage.startsWith("data:")) ? s.bgImage : "";
       document.getElementById("cfg-bg-opacity").value = s.bgOpacity ?? 100;
       document.getElementById("cfg-bg-blur").value = s.bgBlur ?? 0;
       document.getElementById("cfg-bg-bright").value = s.bgBrightness ?? 100;
       document.getElementById("cfg-bg-contrast").value = s.bgContrast ?? 100;
+      document.getElementById("val-bg-opacity").textContent = s.bgOpacity ?? 100;
+      document.getElementById("val-bg-blur").textContent = s.bgBlur ?? 0;
+      document.getElementById("val-bg-bright").textContent = s.bgBrightness ?? 100;
+      document.getElementById("val-bg-contrast").textContent = s.bgContrast ?? 100;
+
+      document.getElementById("cfg-hero-url").value = (s.heroBgImage && !s.heroBgImage.startsWith("data:")) ? s.heroBgImage : "";
       document.getElementById("cfg-hero-fx").value = s.heroFx || "shimmer";
       document.getElementById("cfg-hero-opacity").value = s.heroOpacity ?? 100;
       document.getElementById("cfg-hero-overlay").value = s.heroOverlay ?? 45;
+      document.getElementById("val-hero-opacity").textContent = s.heroOpacity ?? 100;
+      document.getElementById("val-hero-overlay").textContent = s.heroOverlay ?? 45;
+
+      document.getElementById("cfg-logo-url").value = (s.logoImage && !s.logoImage.startsWith("data:")) ? s.logoImage : "";
       document.getElementById("cfg-logo-radius").value = s.logoRadius ?? 14;
       document.getElementById("val-logo-radius").textContent = s.logoRadius ?? 14;
 
-      if (document.getElementById("cfg-bg-url")) document.getElementById("cfg-bg-url").value = (s.bgImage && !s.bgImage.startsWith("data:")) ? s.bgImage : "";
-      if (document.getElementById("cfg-hero-url")) document.getElementById("cfg-hero-url").value = (s.heroBgImage && !s.heroBgImage.startsWith("data:")) ? s.heroBgImage : "";
-      if (document.getElementById("cfg-logo-url")) document.getElementById("cfg-logo-url").value = (s.logoImage && !s.logoImage.startsWith("data:")) ? s.logoImage : "";
-      if (document.getElementById("cfg-qr-url")) document.getElementById("cfg-qr-url").value = (s.qrImage && !s.qrImage.startsWith("data:")) ? s.qrImage : "";
+      // Audio & BGM Settings
+      document.getElementById("cfg-sfx-enabled").value = String(s.sfxEnabled !== false);
+      document.getElementById("cfg-sfx-pack").value = s.sfxPack || "modern";
+      document.getElementById("cfg-sfx-volume").value = s.sfxVolume ?? 70;
+      document.getElementById("val-sfx-vol").textContent = s.sfxVolume ?? 70;
 
-      document.getElementById("cfg-ver-visible").value = String(s.verBadgeVisible !== false);
-      document.getElementById("cfg-ver-text").value = s.verBadgeText || "Class Fund V1.3.0";
-      document.getElementById("cfg-ver-bg").value = s.verBadgeBg || "#0f172a";
-      document.getElementById("cfg-ver-color").value = s.verBadgeColor || "#ffffff";
-      document.getElementById("cfg-ver-border").value = s.verBadgeBorder || "#10b981";
+      document.getElementById("cfg-bgm-enabled").value = String(!!s.bgmEnabled);
+      document.getElementById("cfg-bgm-autoplay").value = String(!!s.bgmAutoplay);
+      document.getElementById("cfg-bgm-title").value = s.bgmTitle || "Calm Study Ambient";
+      document.getElementById("cfg-bgm-source-type").value = s.bgmSourceType || "synth_lofi";
+      document.getElementById("cfg-bgm-url").value = s.bgmUrl || "";
+      document.getElementById("cfg-bgm-volume").value = s.bgmVolume ?? 35;
+      document.getElementById("val-bgm-vol").textContent = s.bgmVolume ?? 35;
+      onBgmSourceTypeChange();
 
       document.getElementById("cfg-aurora-enabled").value = String(!!s.auroraEnabled);
       document.getElementById("cfg-aurora-c1").value = s.auroraColor1 || "#10b981";
@@ -5774,6 +5730,8 @@
       document.getElementById("cfg-aurora-c3").value = s.auroraColor3 || "#8b5cf6";
       document.getElementById("cfg-aurora-opacity").value = s.auroraOpacity ?? 45;
       document.getElementById("val-aurora-opacity").textContent = s.auroraOpacity ?? 45;
+      document.getElementById("cfg-aura-mode").value = s.auraMode || "none";
+      document.getElementById("cfg-ui-anim").value = s.uiAnimMode || "card-hover";
 
       document.getElementById("cfg-festival").value = s.festival || "none";
       document.getElementById("cfg-custom-emojis").value = s.customEmojis || "✨ 🎉 🎊";
@@ -5781,9 +5739,6 @@
       document.getElementById("cfg-effect-count").value = s.effectCount || 35;
       document.getElementById("cfg-effect-speed").value = s.effectSpeed || 1.5;
       document.getElementById("cfg-effect-size").value = s.effectSize || 20;
-
-      document.getElementById("cfg-aura-mode").value = s.auraMode || "none";
-      document.getElementById("cfg-ui-anim").value = s.uiAnimMode || "card-hover";
 
       document.getElementById("cfg-msg-login-ok").value = s.msgLoginOk || "✅ เข้าสู่ระบบผู้ดูแลระบบสำเร็จ";
       document.getElementById("cfg-msg-login-fail").value = s.msgLoginFail || "❌ รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง";
@@ -5794,28 +5749,15 @@
       document.getElementById("cfg-toast-color").value = s.toastColor || "#ffffff";
       document.getElementById("cfg-toast-border").value = s.toastBorder || "#10b981";
 
-      // Audio Studio
-      document.getElementById("cfg-sfx-enabled").value = String(s.sfxEnabled !== false);
-      document.getElementById("cfg-sfx-pack").value = s.sfxPack || "modern";
-      document.getElementById("cfg-sfx-volume").value = s.sfxVolume ?? 70;
-      document.getElementById("val-sfx-vol").textContent = s.sfxVolume ?? 70;
-      document.getElementById("cfg-bgm-enabled").value = String(!!s.bgmEnabled);
-      document.getElementById("cfg-bgm-autoplay").value = String(!!s.bgmAutoplay);
-      document.getElementById("cfg-bgm-title").value = s.bgmTitle || "Calm Study Ambient";
-      document.getElementById("cfg-bgm-source-type").value = s.bgmSourceType || "synth_lofi";
-      document.getElementById("cfg-bgm-url").value = s.bgmUrl || "";
-      document.getElementById("cfg-bgm-volume").value = s.bgmVolume ?? 35;
-      document.getElementById("val-bgm-vol").textContent = s.bgmVolume ?? 35;
-      onBgmSourceTypeChange();
-
-      document.getElementById("cfg-qr-mode").value = s.qrMode || "promptpay";
-      document.getElementById("cfg-qr-account").value = s.qrAccount || "";
-      document.getElementById("cfg-qr-name").value = s.qrName || "";
+      document.getElementById("cfg-qr-mode").value = s.qrMode;
+      document.getElementById("cfg-qr-account").value = s.qrAccount;
+      document.getElementById("cfg-qr-name").value = s.qrName;
+      document.getElementById("cfg-qr-url").value = (s.qrImage && !s.qrImage.startsWith("data:")) ? s.qrImage : "";
 
       document.getElementById("cfg-maint-enabled").value = String(!!s.maintenanceEnabled);
-      document.getElementById("cfg-maint-title").value = s.maintenanceTitle || "เว็บไซต์ปิดปรับปรุงชั่วคราว";
-      document.getElementById("cfg-maint-msg").value = s.maintenanceMsg || "";
+      document.getElementById("cfg-maint-title").value = s.maintenanceTitle || "";
       document.getElementById("cfg-maint-eta").value = s.maintenanceEta || "";
+      document.getElementById("cfg-maint-msg").value = s.maintenanceMsg || "";
 
       document.getElementById("perm-show-stats").value = String(s.permShowStats !== false);
       document.getElementById("perm-show-qr").value = String(s.permShowQr !== false);
@@ -5827,7 +5769,6 @@
       document.getElementById("perm-show-report").value = String(s.permShowReport !== false);
 
       updateImageThumbPreviews();
-      previewLiveImageFilters();
     }
 
     function saveSettings() {
@@ -5839,15 +5780,21 @@
       s.signName2 = document.getElementById("cfg-sign-2").value.trim();
       s.signName3 = document.getElementById("cfg-sign-3").value.trim();
 
-      s.siteTitle = document.getElementById("cfg-site-title").value.trim() || s.siteTitle;
-      s.siteSubtitle = document.getElementById("cfg-site-subtitle").value.trim();
-      s.heroBadge = document.getElementById("cfg-hero-badge").value.trim();
-      s.heroTitle = document.getElementById("cfg-hero-title").value.trim();
-      s.heroDesc = document.getElementById("cfg-hero-desc").value.trim();
-      s.marqueeText = document.getElementById("cfg-marquee-text").value.trim();
+      s.siteTitle = document.getElementById("cfg-site-title").value;
+      s.siteSubtitle = document.getElementById("cfg-site-subtitle").value;
+      s.heroBadge = document.getElementById("cfg-hero-badge").value;
+      s.heroTitle = document.getElementById("cfg-hero-title").value;
+      s.heroDesc = document.getElementById("cfg-hero-desc").value;
+      s.marqueeText = document.getElementById("cfg-marquee-text").value;
       s.marqueeBg = document.getElementById("cfg-marquee-bg").value;
       s.marqueeColor = document.getElementById("cfg-marquee-color").value;
       s.marqueeSpeed = Number(document.getElementById("cfg-marquee-speed").value) || 18;
+
+      s.verBadgeVisible = document.getElementById("cfg-ver-visible").value === "true";
+      s.verBadgeText = document.getElementById("cfg-ver-text").value.trim() || "Class Fund V1.3.0";
+      s.verBadgeBg = document.getElementById("cfg-ver-bg").value;
+      s.verBadgeColor = document.getElementById("cfg-ver-color").value;
+      s.verBadgeBorder = document.getElementById("cfg-ver-border").value;
 
       s.systemTheme = document.getElementById("cfg-system-theme").value;
       s.primaryColor = document.getElementById("cfg-primary-color").value;
@@ -5866,61 +5813,56 @@
       s.bgBlur = Number(document.getElementById("cfg-bg-blur").value);
       s.bgBrightness = Number(document.getElementById("cfg-bg-bright").value);
       s.bgContrast = Number(document.getElementById("cfg-bg-contrast").value);
+
       s.heroFx = document.getElementById("cfg-hero-fx").value;
       s.heroOpacity = Number(document.getElementById("cfg-hero-opacity").value);
       s.heroOverlay = Number(document.getElementById("cfg-hero-overlay").value);
-      s.logoRadius = Number(document.getElementById("cfg-logo-radius").value) ?? 14;
+      s.logoRadius = Number(document.getElementById("cfg-logo-radius").value);
 
-      s.verBadgeVisible = document.getElementById("cfg-ver-visible").value === "true";
-      s.verBadgeText = document.getElementById("cfg-ver-text").value.trim() || "Class Fund V1.3.0";
-      s.verBadgeBg = document.getElementById("cfg-ver-bg").value;
-      s.verBadgeColor = document.getElementById("cfg-ver-color").value;
-      s.verBadgeBorder = document.getElementById("cfg-ver-border").value;
+      // Audio & BGM
+      s.sfxEnabled = document.getElementById("cfg-sfx-enabled").value === "true";
+      s.sfxPack = document.getElementById("cfg-sfx-pack").value;
+      s.sfxVolume = Number(document.getElementById("cfg-sfx-volume").value) || 70;
+
+      s.bgmEnabled = document.getElementById("cfg-bgm-enabled").value === "true";
+      s.bgmAutoplay = document.getElementById("cfg-bgm-autoplay").value === "true";
+      s.bgmTitle = document.getElementById("cfg-bgm-title").value.trim() || "Calm Study Ambient";
+      s.bgmSourceType = document.getElementById("cfg-bgm-source-type").value;
+      s.bgmUrl = document.getElementById("cfg-bgm-url").value.trim();
+      s.bgmVolume = Number(document.getElementById("cfg-bgm-volume").value) || 35;
 
       s.auroraEnabled = document.getElementById("cfg-aurora-enabled").value === "true";
       s.auroraColor1 = document.getElementById("cfg-aurora-c1").value;
       s.auroraColor2 = document.getElementById("cfg-aurora-c2").value;
       s.auroraColor3 = document.getElementById("cfg-aurora-c3").value;
-      s.auroraOpacity = Number(document.getElementById("cfg-aurora-opacity").value) || 45;
+      s.auroraOpacity = Number(document.getElementById("cfg-aurora-opacity").value);
+      s.auraMode = document.getElementById("cfg-aura-mode").value;
+      s.uiAnimMode = document.getElementById("cfg-ui-anim").value;
 
       s.festival = document.getElementById("cfg-festival").value;
       s.customEmojis = document.getElementById("cfg-custom-emojis").value.trim() || "✨ 🎉";
       s.effectDirection = document.getElementById("cfg-effect-dir").value;
       s.effectCount = Math.min(120, Math.max(10, Number(document.getElementById("cfg-effect-count").value) || 35));
-      s.effectSpeed = Number(document.getElementById("cfg-effect-speed").value) || 1.5;
-      s.effectSize = Number(document.getElementById("cfg-effect-size").value) || 20;
+      s.effectSpeed = Math.min(5, Math.max(0.5, Number(document.getElementById("cfg-effect-speed").value) || 1.5));
+      s.effectSize = Math.min(42, Math.max(10, Number(document.getElementById("cfg-effect-size").value) || 20));
 
-      s.auraMode = document.getElementById("cfg-aura-mode").value;
-      s.uiAnimMode = document.getElementById("cfg-ui-anim").value;
-
-      s.msgLoginOk = document.getElementById("cfg-msg-login-ok").value.trim();
-      s.msgLoginFail = document.getElementById("cfg-msg-login-fail").value.trim();
-      s.msgSlipOk = document.getElementById("cfg-msg-slip-ok").value.trim();
-      s.msgSaveOk = document.getElementById("cfg-msg-save-ok").value.trim();
+      s.msgLoginOk = document.getElementById("cfg-msg-login-ok").value;
+      s.msgLoginFail = document.getElementById("cfg-msg-login-fail").value;
+      s.msgSlipOk = document.getElementById("cfg-msg-slip-ok").value;
+      s.msgSaveOk = document.getElementById("cfg-msg-save-ok").value;
       s.toastStyle = document.getElementById("cfg-toast-style").value;
       s.toastBg = document.getElementById("cfg-toast-bg").value;
       s.toastColor = document.getElementById("cfg-toast-color").value;
       s.toastBorder = document.getElementById("cfg-toast-border").value;
 
-      // Audio & Soundtrack settings
-      s.sfxEnabled = document.getElementById("cfg-sfx-enabled").value === "true";
-      s.sfxPack = document.getElementById("cfg-sfx-pack").value;
-      s.sfxVolume = Number(document.getElementById("cfg-sfx-volume").value) || 70;
-      s.bgmEnabled = document.getElementById("cfg-bgm-enabled").value === "true";
-      s.bgmAutoplay = document.getElementById("cfg-bgm-autoplay").value === "true";
-      s.bgmTitle = document.getElementById("cfg-bgm-title").value.trim() || "Soundtrack";
-      s.bgmSourceType = document.getElementById("cfg-bgm-source-type").value;
-      s.bgmUrl = document.getElementById("cfg-bgm-url").value.trim();
-      s.bgmVolume = Number(document.getElementById("cfg-bgm-volume").value) || 35;
-
       s.qrMode = document.getElementById("cfg-qr-mode").value;
-      s.qrAccount = document.getElementById("cfg-qr-account").value.trim();
-      s.qrName = document.getElementById("cfg-qr-name").value.trim();
+      s.qrAccount = document.getElementById("cfg-qr-account").value;
+      s.qrName = document.getElementById("cfg-qr-name").value;
 
       s.maintenanceEnabled = document.getElementById("cfg-maint-enabled").value === "true";
-      s.maintenanceTitle = document.getElementById("cfg-maint-title").value.trim() || "เว็บไซต์ปิดปรับปรุงชั่วคราว";
-      s.maintenanceMsg = document.getElementById("cfg-maint-msg").value.trim();
-      s.maintenanceEta = document.getElementById("cfg-maint-eta").value.trim();
+      s.maintenanceTitle = document.getElementById("cfg-maint-title").value;
+      s.maintenanceEta = document.getElementById("cfg-maint-eta").value;
+      s.maintenanceMsg = document.getElementById("cfg-maint-msg").value;
 
       s.permShowStats = document.getElementById("perm-show-stats").value === "true";
       s.permShowQr = document.getElementById("perm-show-qr").value === "true";
@@ -5935,11 +5877,10 @@
       if (newPass) {
         appState.adminPass = newPass;
         document.getElementById("cfg-new-password").value = "";
-        addAuditLog("AUTH", "เปลี่ยนรหัสผ่านผู้ดูแลระบบ (Admin Password)");
-      } else {
-        addAuditLog("EDIT", "อัปเดตการตั้งค่าหน้าตาเว็บไซต์และระบบ");
+        addAuditLog("AUTH", "เปลี่ยนรหัสผ่านผู้ดูแลระบบ (Admin Password) ใหม่");
       }
 
+      addAuditLog("EDIT", "บันทึกการตั้งค่าสตูดิโอและหน้าตาเว็บไซต์");
       applyAllSettings();
       saveData(true);
       playSound("success");
@@ -5951,65 +5892,68 @@
       const root = document.documentElement;
       const isDark = s.systemTheme === "dark";
 
-      if (isDark) {
-        document.body.classList.add("theme-dark");
-        const darkBg = (!s.bgColor || s.bgColor === "#f0fdf4" || s.bgColor === "#ffffff" || s.bgColor === "#eff6ff") ? "#0b1120" : s.bgColor;
-        root.style.setProperty("--bg-color", darkBg);
-        root.style.setProperty("--card-bg", "rgba(30, 41, 59, 0.88)");
-        root.style.setProperty("--nav-bg", "rgba(15, 23, 42, 0.88)");
-        root.style.setProperty("--text-main", "#f8fafc");
-        root.style.setProperty("--text-muted", "#94a3b8");
-        root.style.setProperty("--border-color", "#334155");
-        root.style.setProperty("--primary-light", "rgba(16, 185, 129, 0.2)");
-        root.style.setProperty("--primary-dark", "#34d399");
-        root.style.setProperty("--table-bg", "#1e293b");
-        root.style.setProperty("--table-head-bg", "#0f172a");
-        root.style.setProperty("--table-text", "#f8fafc");
-      } else {
-        document.body.classList.remove("theme-dark");
-        root.style.setProperty("--bg-color", s.bgColor || "#f0fdf4");
-        root.style.setProperty("--card-bg", "rgba(255, 255, 255, 0.92)");
-        root.style.setProperty("--nav-bg", "rgba(255, 255, 255, 0.92)");
-        root.style.setProperty("--text-main", "#0f172a");
-        root.style.setProperty("--text-muted", "#475569");
-        root.style.setProperty("--border-color", "#cbd5e1");
-        root.style.setProperty("--primary-light", s.primaryColor + "22");
-        root.style.setProperty("--primary-dark", s.primaryColor);
-        root.style.setProperty("--table-bg", "#ffffff");
-        root.style.setProperty("--table-head-bg", "#f8fafc");
-        root.style.setProperty("--table-text", "#0f172a");
-      }
-
       root.style.setProperty("--primary", s.primaryColor);
+      root.style.setProperty("--primary-dark", s.primaryColor);
       root.style.setProperty("--accent", s.accentColor);
+      root.style.setProperty("--bg-color", isDark ? (s.bgColor === "#f0fdf4" ? "#0f172a" : s.bgColor) : s.bgColor);
       root.style.setProperty("--font-family", s.fontFamily);
       root.style.setProperty("--font-scale", (s.fontScale || 100) / 100);
       root.style.setProperty("--radius", (s.borderRadius || 18) + "px");
       root.style.setProperty("--glass-blur", (s.glassBlur || 14) + "px");
       root.style.setProperty("--bg-overlay", s.bgOverlay ?? 0.85);
-      root.style.setProperty("--marquee-speed", (s.marqueeSpeed || 18) + "s");
 
-      // Card Style, Navbar Style, Layout Width classes
+      // Layout, Card Style & Navbar Classes
+      document.body.classList.toggle("theme-dark", isDark);
       document.body.classList.remove("card-style-glass", "card-style-solid", "card-style-neon", "card-style-flat");
       document.body.classList.add("card-style-" + (s.cardStyle || "glass"));
-
       document.body.classList.toggle("nav-floating", s.navStyle === "floating");
-
       document.body.classList.remove("layout-standard", "layout-compact", "layout-wide");
       document.body.classList.add("layout-" + (s.layoutWidth || "standard"));
 
+      if (isDark) {
+        root.style.setProperty("--card-bg", "rgba(30, 41, 59, 0.88)");
+        root.style.setProperty("--nav-bg", "rgba(15, 23, 42, 0.90)");
+        root.style.setProperty("--text-main", "#f8fafc");
+        root.style.setProperty("--text-muted", "#94a3b8");
+        root.style.setProperty("--border-color", "#334155");
+        root.style.setProperty("--table-bg", "#1e293b");
+        root.style.setProperty("--table-head-bg", "#0f172a");
+        root.style.setProperty("--table-text", "#f1f5f9");
+      } else {
+        root.style.setProperty("--card-bg", "rgba(255, 255, 255, 0.92)");
+        root.style.setProperty("--nav-bg", "rgba(255, 255, 255, 0.92)");
+        root.style.setProperty("--text-main", "#0f172a");
+        root.style.setProperty("--text-muted", "#475569");
+        root.style.setProperty("--border-color", "#cbd5e1");
+        root.style.setProperty("--table-bg", "#ffffff");
+        root.style.setProperty("--table-head-bg", "#f8fafc");
+        root.style.setProperty("--table-text", "#0f172a");
+      }
+
       // Floating Version Badge
-      const verBadgeEl = document.getElementById("floating-version-badge");
-      if (verBadgeEl) {
-        verBadgeEl.style.display = s.verBadgeVisible === false ? "none" : "inline-flex";
+      const verBadge = document.getElementById("floating-version-badge");
+      if (verBadge) {
+        verBadge.style.display = (s.verBadgeVisible !== false) ? "inline-flex" : "none";
         document.getElementById("ui-floating-version").textContent = s.verBadgeText || "Class Fund V1.3.0";
         root.style.setProperty("--ver-bg", s.verBadgeBg || "#0f172a");
         root.style.setProperty("--ver-text", s.verBadgeColor || "#ffffff");
         root.style.setProperty("--ver-border", s.verBadgeBorder || "#10b981");
-        const verDot = document.getElementById("ui-ver-dot");
-        if (verDot) {
-          verDot.style.background = s.verBadgeBorder || "#10b981";
-          verDot.style.boxShadow = `0 0 8px ${s.verBadgeBorder || "#10b981"}`;
+        const dotEl = document.getElementById("ui-ver-dot");
+        if (dotEl) {
+          dotEl.style.background = s.verBadgeBorder || "#10b981";
+          dotEl.style.boxShadow = `0 0 8px ${s.verBadgeBorder || "#10b981"}`;
+        }
+      }
+
+      // Floating BGM Player visibility & state
+      const bgmPlayerEl = document.getElementById("floating-bgm-player");
+      if (bgmPlayerEl) {
+        if (s.bgmEnabled) {
+          bgmPlayerEl.classList.add("visible");
+          document.getElementById("ui-bgm-title").textContent = s.bgmTitle || "Calm Study Ambient";
+        } else {
+          bgmPlayerEl.classList.remove("visible");
+          stopBgmPlayback();
         }
       }
 
@@ -6019,10 +5963,13 @@
       root.style.setProperty("--toast-border", s.toastBorder || "#10b981");
       const toastEl = document.getElementById("toast");
       if (toastEl) {
-        toastEl.className = "toast" + (s.toastStyle && s.toastStyle !== "modern" ? " style-" + s.toastStyle : "");
+        const isShowing = toastEl.classList.contains("show");
+        toastEl.className = "toast" +
+          (s.toastStyle === "pill" ? " style-pill" : (s.toastStyle === "glass" ? " style-glass" : "")) +
+          (isShowing ? " show" : "");
       }
 
-      // Aurora Layer
+      // Global Aurora Borealis
       const auroraEl = document.getElementById("global-aurora-layer");
       if (auroraEl) {
         root.style.setProperty("--aurora-c1", s.auroraColor1 || "#10b981");
@@ -6032,331 +5979,366 @@
         auroraEl.classList.toggle("active", !!s.auroraEnabled);
       }
 
+      // Screen Aura & Animations
+      const auraEl = document.getElementById("screen-aura-frame");
+      if (auraEl) {
+        root.style.setProperty("--aura-color-1", s.auraColor1 || s.primaryColor);
+        root.style.setProperty("--aura-color-2", s.auraColor2 || s.accentColor);
+        auraEl.className = "";
+        if (s.auraMode && s.auraMode !== "none") {
+          auraEl.classList.add("active");
+          if (s.auraMode === "pulse") auraEl.classList.add("aura-pulse");
+          if (s.auraMode === "rainbow") auraEl.classList.add("aura-rainbow");
+        }
+      }
+      document.body.classList.remove("anim-card-hover", "anim-gradient-bg");
+      if (s.uiAnimMode === "card-hover") document.body.classList.add("anim-card-hover");
+      if (s.uiAnimMode === "gradient-bg") document.body.classList.add("anim-card-hover", "anim-gradient-bg");
+
+      // Background Image & Filters
+      const cleanBg = normalizeImageUrl(s.bgImage);
+      root.style.setProperty("--bg-image", cleanBg ? `url("${cleanBg}")` : "none");
       root.style.setProperty("--bg-opacity", (s.bgOpacity ?? 100) / 100);
       root.style.setProperty("--bg-blur", (s.bgBlur ?? 0) + "px");
       root.style.setProperty("--bg-brightness", (s.bgBrightness ?? 100) + "%");
       root.style.setProperty("--bg-contrast", (s.bgContrast ?? 100) + "%");
-      root.style.setProperty("--hero-opacity", (s.heroOpacity ?? 100) / 100);
-      root.style.setProperty("--hero-overlay-alpha", (s.heroOverlay ?? 45) / 100);
+
+      // Hero Cover Image & Banner FX
+      const heroBanner = document.getElementById("ui-hero-banner");
+      const cleanHero = normalizeImageUrl(s.heroBgImage);
+      heroBanner.classList.remove("fx-aurora", "fx-shimmer", "fx-pulse-glow", "fx-gradient-flow");
+      if (s.heroFx && s.heroFx !== "none") {
+        heroBanner.classList.add("fx-" + s.heroFx);
+      }
+
+      if (cleanHero) {
+        root.style.setProperty("--hero-bg-image", `url("${cleanHero}")`);
+        root.style.setProperty("--hero-opacity", (s.heroOpacity ?? 100) / 100);
+        root.style.setProperty("--hero-overlay-alpha", (s.heroOverlay ?? 45) / 100);
+        heroBanner.classList.add("has-cover");
+      } else {
+        root.style.setProperty("--hero-bg-image", "none");
+        heroBanner.classList.remove("has-cover");
+      }
+
+      // Logo Image
       root.style.setProperty("--logo-radius", (s.logoRadius ?? 14) + "px");
+      const logoBox = document.getElementById("ui-brand-logo");
+      const cleanLogo = normalizeImageUrl(s.logoImage);
+      logoBox.innerHTML = cleanLogo ? `<img src="${cleanLogo}" alt="Logo">` : "💰";
 
-      const cleanBgImg = normalizeImageUrl(s.bgImage);
-      const cleanHeroImg = normalizeImageUrl(s.heroBgImage);
-      const cleanLogoImg = normalizeImageUrl(s.logoImage);
-      const cleanMaintImg = normalizeImageUrl(s.maintImage);
-
-      root.style.setProperty("--bg-image", cleanBgImg ? `url("${cleanBgImg}")` : "none");
-
-      const heroEl = document.getElementById("ui-hero-banner");
-      if (heroEl) {
-        if (cleanHeroImg) {
-          root.style.setProperty("--hero-bg-image", `url("${cleanHeroImg}")`);
-          heroEl.classList.add("has-cover");
-        } else {
-          root.style.setProperty("--hero-bg-image", "none");
-          heroEl.classList.remove("has-cover");
-        }
-        heroEl.classList.remove("fx-aurora", "fx-shimmer", "fx-pulse-glow", "fx-gradient-flow");
-        if (s.heroFx && s.heroFx !== "none") heroEl.classList.add("fx-" + s.heroFx);
-      }
-
-      const logoEl = document.getElementById("ui-brand-logo");
-      logoEl.innerHTML = cleanLogoImg ? `<img src="${cleanLogoImg}" alt="Logo">` : "💰";
-
-      const auraEl = document.getElementById("screen-aura-frame");
-      auraEl.className = "";
-      if (s.auraMode && s.auraMode !== "none") {
-        auraEl.classList.add("active");
-        if (s.auraMode === "pulse") auraEl.classList.add("aura-pulse");
-        if (s.auraMode === "rainbow") auraEl.classList.add("aura-rainbow");
-      }
-
-      document.body.classList.remove("anim-card-hover", "anim-gradient-bg");
-      if (s.uiAnimMode === "card-hover") document.body.classList.add("anim-card-hover");
-      else if (s.uiAnimMode === "gradient-bg") document.body.classList.add("anim-card-hover", "anim-gradient-bg");
-
+      // Texts & Marquee
       document.getElementById("ui-site-title").textContent = s.siteTitle;
       document.getElementById("ui-site-subtitle").textContent = s.siteSubtitle;
       document.getElementById("ui-hero-badge").textContent = s.heroBadge;
       document.getElementById("ui-hero-title").textContent = s.heroTitle;
       document.getElementById("ui-hero-desc").textContent = s.heroDesc;
 
-      const mqWrap = document.getElementById("ui-marquee-wrap");
-      mqWrap.style.backgroundColor = s.marqueeBg || "#064e3b";
-      mqWrap.style.color = s.marqueeColor || "#ffffff";
-      document.getElementById("ui-marquee-text").textContent = s.marqueeText;
+      const mWrap = document.getElementById("ui-marquee-wrap");
+      const mText = document.getElementById("ui-marquee-text");
+      mWrap.style.display = s.showMarquee === false ? "none" : "flex";
+      mWrap.style.backgroundColor = s.marqueeBg || "#064e3b";
+      mText.style.color = s.marqueeColor || "#ffffff";
+      mText.textContent = s.marqueeText;
+      root.style.setProperty("--marquee-speed", (s.marqueeSpeed || 18) + "s");
 
-      const setVis = (id, allow) => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.style.display = (isAdmin || allow) ? "" : "none";
-      };
-      setVis("block-stats", s.permShowStats !== false);
-      setVis("btn-hero-qr", s.permShowQr !== false);
-      setVis("nav-tab-collect", s.permTabCollect !== false);
-      setVis("nav-tab-arrears", s.permTabArrears !== false);
-      setVis("nav-tab-ledger", s.permTabLedger !== false);
-      setVis("nav-tab-members", s.permTabMembers !== false);
-      setVis("btn-public-report", s.permShowReport !== false);
+      // Granular Public Visibility
+      document.getElementById("block-stats").style.display = (isAdmin || s.permShowStats !== false) ? "grid" : "none";
+      document.getElementById("btn-hero-qr").style.display = (isAdmin || s.permShowQr !== false) ? "inline-flex" : "none";
+      document.getElementById("btn-public-report").style.display = (isAdmin || s.permShowReport !== false) ? "inline-flex" : "none";
 
-      const maintEl = document.getElementById("maintenance-overlay");
+      document.getElementById("nav-tab-collect").style.display = (isAdmin || s.permTabCollect !== false) ? "inline-flex" : "none";
+      document.getElementById("nav-tab-arrears").style.display = (isAdmin || s.permTabArrears !== false) ? "inline-flex" : "none";
+      document.getElementById("nav-tab-ledger").style.display = (isAdmin || s.permTabLedger !== false) ? "inline-flex" : "none";
+      document.getElementById("nav-tab-members").style.display = (isAdmin || s.permTabMembers !== false) ? "inline-flex" : "none";
+
+      // Full-screen Maintenance Mode
+      const maintOverlay = document.getElementById("maintenance-overlay");
       document.getElementById("ui-maint-title").textContent = s.maintenanceTitle || "เว็บไซต์ปิดปรับปรุงชั่วคราว";
       document.getElementById("ui-maint-msg").textContent = s.maintenanceMsg || "";
       document.getElementById("ui-maint-eta").textContent = s.maintenanceEta ? `⏰ ${s.maintenanceEta}` : "";
-      document.getElementById("ui-maint-image-wrap").innerHTML = cleanMaintImg
-        ? `<img src="${cleanMaintImg}" style="max-width:240px; max-height:170px; border-radius:16px; border:2px solid rgba(255,255,255,0.25);">`
+      const maintImgWrap = document.getElementById("ui-maint-image-wrap");
+      const cleanMaintImg = normalizeImageUrl(s.maintImage);
+      maintImgWrap.innerHTML = cleanMaintImg
+        ? `<img src="${cleanMaintImg}" style="max-height:175px; border-radius:18px; box-shadow:0 12px 30px rgba(0,0,0,0.45);">`
         : `<div style="font-size:4rem;">🚧</div>`;
 
-      if (s.maintenanceEnabled && !isAdmin) maintEl.classList.add("active");
-      else maintEl.classList.remove("active");
-
-      // Background Music Player UI Sync
-      syncBgmPlayerState();
+      if (s.maintenanceEnabled && !isAdmin) maintOverlay.classList.add("active");
+      else maintOverlay.classList.remove("active");
 
       const newSig = `${s.festival}|${s.customEmojis}|${s.effectDirection}|${s.effectCount}|${s.effectSpeed}|${s.effectSize}`;
       if (newSig !== currentFestivalSignature) {
         currentFestivalSignature = newSig;
-        initFestivalCanvas();
+        startFestivalEffect();
       }
     }
 
-    // ==================== AUDIO & SOUNDTRACK STUDIO ENGINE (ข้อ 6) ====================
-    function syncBgmPlayerState() {
+    function onFestivalPresetChange() {
+      const preset = document.getElementById("cfg-festival").value;
+      const map = {
+        snow: "❄️ ❅ ❆",
+        confetti: "🎉 🎊 ✨ 🎈",
+        sakura: "🌸 💮 🌷",
+        hearts: "💖 💕 💗 ❤️",
+        songkran: "💦 💧 🔫 🌼",
+        cny: "🧧 🏮 🐉 🪙",
+        halloween: "🎃 👻 🦇 🕷️",
+        loykrathong: "🪷 🕯️ ✨ 🌕",
+        stars: "✨ ⭐ 🌟 💫",
+        bubbles: "🫧 💧 ⚪"
+      };
+      if (map[preset]) document.getElementById("cfg-custom-emojis").value = map[preset];
+    }
+
+    let animFrameId = null;
+    function startFestivalEffect() {
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      const canvas = document.getElementById("festival-canvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
       const s = appState.settings;
-      const playerWrap = document.getElementById("floating-bgm-player");
-      const titleEl = document.getElementById("ui-bgm-title");
+      if (!s.festival || s.festival === "none") return;
+
+      const emojiMap = {
+        snow: ["❄️", "❅", "❆"],
+        confetti: ["🎉", "🎊", "✨", "🎈"],
+        sakura: ["🌸", "💮"],
+        hearts: ["💖", "💕", "💗"],
+        songkran: ["💦", "💧", "🔫"],
+        cny: ["🧧", "🏮", "🪙"],
+        halloween: ["🎃", "👻", "🦇"],
+        loykrathong: ["🪷", "🕯️", "✨"],
+        stars: ["✨", "⭐", "🌟"],
+        bubbles: ["🫧", "💧"]
+      };
+
+      let emojis = emojiMap[s.festival] || ["✨"];
+      if (s.festival === "custom") {
+        const parsed = (s.customEmojis || "").split(/[\s,]+/).filter(Boolean);
+        if (parsed.length > 0) emojis = parsed;
+      }
+
+      const count = s.effectCount || 35;
+      const baseSpeed = s.effectSpeed || 1.5;
+      const baseSize = s.effectSize || 20;
+      const dir = s.effectDirection || "fall";
+
+      const particles = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        size: (baseSize * 0.7) + Math.random() * (baseSize * 0.6),
+        speedY: dir === "rise" ? -(0.6 + Math.random() * baseSpeed) : (dir === "float" ? (Math.random() - 0.5) * baseSpeed : (0.6 + Math.random() * baseSpeed)),
+        speedX: (Math.random() - 0.5) * (baseSpeed * 0.9),
+        char: emojis[Math.floor(Math.random() * emojis.length)]
+      }));
+
+      function loop() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          ctx.font = `${p.size}px serif`;
+          ctx.fillText(p.char, p.x, p.y);
+          p.y += p.speedY;
+          p.x += p.speedX;
+          if (p.y > canvas.height + 35) { p.y = -25; p.x = Math.random() * canvas.width; }
+          if (p.y < -35) { p.y = canvas.height + 25; p.x = Math.random() * canvas.width; }
+          if (p.x > canvas.width + 35) p.x = -25;
+          if (p.x < -35) p.x = canvas.width + 25;
+        });
+        animFrameId = requestAnimationFrame(loop);
+      }
+      loop();
+    }
+
+    window.addEventListener("resize", () => {
+      const canvas = document.getElementById("festival-canvas");
+      if (canvas) { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    });
+
+    // ==================== AUDIO SFX & BACKGROUND SOUNDTRACK ENGINE ====================
+    function toggleAudioMute() {
+      isMuted = !isMuted;
+      document.getElementById("btn-audio-toggle").textContent = isMuted ? "🔇" : "🔊";
       const audioEl = document.getElementById("bgm-audio-element");
-
-      if (!playerWrap) return;
-      if (!s.bgmEnabled) {
-        playerWrap.classList.remove("visible");
-        stopBgmPlayback();
-        return;
+      if (isMuted) {
+        if (audioEl) audioEl.pause();
+        stopSynthBgm();
+        updateBgmPlayerUI(false);
+      } else if (isBgmPlaying) {
+        startBgmPlayback();
       }
+      showToast(isMuted ? "🔇 ปิดเสียงทั้งหมดแล้ว" : "🔊 เปิดเสียงทั้งหมดแล้ว");
+    }
 
-      playerWrap.classList.add("visible");
-      if (titleEl) titleEl.textContent = s.bgmTitle || "Soundtrack";
-      if (audioEl) {
-        audioEl.volume = Math.min(1, Math.max(0, (s.bgmVolume ?? 35) / 100));
-        if (s.bgmSourceType === "url" && s.bgmUrl) {
-          if (audioEl.src !== s.bgmUrl) audioEl.src = s.bgmUrl;
+    function playSound(type, overridePack = null, overrideVol = null) {
+      if (isMuted) return;
+      const s = appState.settings;
+      if (s.sfxEnabled === false && !overridePack) return;
+
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+
+        const pack = overridePack || s.sfxPack || "modern";
+        const volRatio = ((overrideVol !== null ? overrideVol : (s.sfxVolume ?? 70)) / 100);
+        const now = audioCtx.currentTime;
+
+        const playTone = (freq, endFreq, dur, wave = "sine", delay = 0, peakGain = 0.08) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = wave;
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.frequency.setValueAtTime(freq, now + delay);
+          if (endFreq && endFreq !== freq) {
+            osc.frequency.exponentialRampToValueAtTime(endFreq, now + delay + dur);
+          }
+          gain.gain.setValueAtTime(Math.max(0.001, peakGain * volRatio), now + delay);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + delay + dur);
+          osc.start(now + delay);
+          osc.stop(now + delay + dur + 0.02);
+        };
+
+        if (pack === "soft") {
+          if (type === "click") playTone(420, 480, 0.07, "sine", 0, 0.05);
+          else if (type === "success") { playTone(440, 440, 0.14, "sine", 0, 0.06); playTone(660, 660, 0.25, "sine", 0.11, 0.07); }
+          else if (type === "error") { playTone(260, 190, 0.24, "sine", 0, 0.07); }
+        } else if (pack === "retro") {
+          if (type === "click") playTone(760, 980, 0.05, "square", 0, 0.04);
+          else if (type === "success") { playTone(523.25, 523.25, 0.08, "square", 0, 0.05); playTone(659.25, 659.25, 0.08, "square", 0.08, 0.05); playTone(783.99, 1046.5, 0.18, "square", 0.16, 0.06); }
+          else if (type === "error") { playTone(220, 110, 0.24, "sawtooth", 0, 0.06); }
+        } else if (pack === "chime") {
+          if (type === "click") playTone(1046.5, 1318.5, 0.09, "triangle", 0, 0.05);
+          else if (type === "success") { playTone(880, 880, 0.18, "sine", 0, 0.07); playTone(1174.66, 1174.66, 0.22, "sine", 0.1, 0.07); playTone(1567.98, 1567.98, 0.34, "sine", 0.2, 0.08); }
+          else if (type === "error") { playTone(329.63, 246.94, 0.25, "triangle", 0, 0.07); }
+        } else {
+          // Modern Crisp
+          if (type === "click") playTone(580, 740, 0.06, "sine", 0, 0.06);
+          else if (type === "success") { playTone(523.25, 659.25, 0.12, "triangle", 0, 0.08); playTone(783.99, 1046.5, 0.22, "triangle", 0.1, 0.08); }
+          else if (type === "error") { playTone(220, 140, 0.22, "sawtooth", 0, 0.07); }
         }
+      } catch (e) {}
+    }
+
+    function testPreviewSfx(type) {
+      const pack = document.getElementById("cfg-sfx-pack").value;
+      const vol = Number(document.getElementById("cfg-sfx-volume").value) || 70;
+      playSound(type, pack, vol);
+    }
+
+    function onBgmSourceTypeChange() {
+      const srcType = document.getElementById("cfg-bgm-source-type").value;
+      const urlWrap = document.getElementById("bgm-url-input-wrap");
+      if (urlWrap) {
+        urlWrap.style.display = srcType === "url" ? "block" : "none";
       }
+    }
+
+    function updateLiveBgmVolume(val) {
+      document.getElementById("val-bgm-vol").textContent = val;
+      appState.settings.bgmVolume = Number(val);
+      const audioEl = document.getElementById("bgm-audio-element");
+      if (audioEl) audioEl.volume = (Number(val) / 100);
+    }
+
+    function updateBgmPlayerUI(playing) {
+      const btn = document.getElementById("btn-bgm-playpause");
+      const disc = document.getElementById("ui-bgm-disc");
+      if (btn) btn.textContent = playing ? "⏸️ หยุด" : "▶️ เล่น";
+      if (disc) disc.classList.toggle("paused", !playing);
     }
 
     function toggleBgmPlayback() {
-      if (isBgmPlaying) {
-        stopBgmPlayback();
-      } else {
-        startBgmPlayback();
-      }
+      if (isBgmPlaying) stopBgmPlayback();
+      else startBgmPlayback();
     }
 
     function startBgmPlayback() {
       if (isMuted) {
-        isMuted = false;
-        document.getElementById("btn-audio-toggle").textContent = "🔊";
+        showToast("🔇 กรุณากดเปิดเสียงที่มุมขวาบนก่อนเล่นเพลง");
+        return;
       }
       const s = appState.settings;
+      const vol = (s.bgmVolume ?? 35) / 100;
+      stopSynthBgm();
       const audioEl = document.getElementById("bgm-audio-element");
-      const discEl = document.getElementById("ui-bgm-disc");
-      const btnEl = document.getElementById("btn-bgm-playpause");
-
-      stopSynthBgmLoop();
-      if (audioEl) audioEl.pause();
 
       if (s.bgmSourceType === "url" && s.bgmUrl) {
         audioEl.src = s.bgmUrl;
-        audioEl.volume = Math.min(1, Math.max(0, (s.bgmVolume ?? 35) / 100));
+        audioEl.volume = vol;
         audioEl.play().then(() => {
           isBgmPlaying = true;
-          if (discEl) discEl.classList.remove("paused");
-          if (btnEl) btnEl.textContent = "⏸️ หยุด";
+          updateBgmPlayerUI(true);
         }).catch(() => {
-          showToast("⚠️ ไม่สามารถเล่นลิงก์เสียงนี้ได้ กรุณาตรวจสอบว่าเป็นไฟล์เสียงตรง (.mp3)");
+          showToast("⚠️ ไม่สามารถเล่นลิงก์เสียงนี้ได้ ลองเปลี่ยนเป็นทำนองบรรเลงในตัวหรือตรวจลิงก์ MP3");
+          isBgmPlaying = false;
+          updateBgmPlayerUI(false);
         });
       } else {
-        // Built-in Web Audio Synth Soundtrack
-        startSynthBgmLoop(s.bgmSourceType || "synth_lofi");
+        if (audioEl) audioEl.pause();
+        startSynthBgm(s.bgmSourceType || "synth_lofi");
         isBgmPlaying = true;
-        if (discEl) discEl.classList.remove("paused");
-        if (btnEl) btnEl.textContent = "⏸️ หยุด";
+        updateBgmPlayerUI(true);
       }
     }
 
     function stopBgmPlayback() {
       const audioEl = document.getElementById("bgm-audio-element");
-      const discEl = document.getElementById("ui-bgm-disc");
-      const btnEl = document.getElementById("btn-bgm-playpause");
       if (audioEl) audioEl.pause();
-      stopSynthBgmLoop();
+      stopSynthBgm();
       isBgmPlaying = false;
-      if (discEl) discEl.classList.add("paused");
-      if (btnEl) btnEl.textContent = "▶️ เล่น";
+      updateBgmPlayerUI(false);
     }
 
-    function startSynthBgmLoop(presetType) {
-      stopSynthBgmLoop();
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === "suspended") audioCtx.resume();
+    function startSynthBgm(mode) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const chords = mode === "synth_musicbox"
+          ? [[523.25, 659.25, 783.99], [587.33, 739.99, 880], [493.88, 659.25, 783.99], [523.25, 659.25, 1046.5]]
+          : [[261.63, 329.63, 392.00, 493.88], [220.00, 261.63, 329.63, 392.00], [174.61, 220.00, 261.63, 349.23], [196.00, 246.94, 293.66, 392.00]];
+        let step = 0;
 
-      const scaleLofi = [261.63, 329.63, 392.00, 493.88, 523.25, 392.00, 329.63, 293.66];
-      const scaleBox = [523.25, 659.25, 783.99, 1046.50, 783.99, 659.25, 587.33, 493.88];
-      const notes = presetType === "synth_musicbox" ? scaleBox : scaleLofi;
-      let step = 0;
+        const playStep = () => {
+          if (isMuted || !isBgmPlaying) return;
+          const vol = ((appState.settings.bgmVolume ?? 35) / 100) * 0.045;
+          const chord = chords[step % chords.length];
+          const now = audioCtx.currentTime;
+          chord.forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = mode === "synth_musicbox" ? "sine" : "triangle";
+            osc.frequency.setValueAtTime(freq, now + (idx * 0.14));
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            gain.gain.setValueAtTime(0.0005, now + (idx * 0.14));
+            gain.gain.linearRampToValueAtTime(Math.max(0.001, vol), now + (idx * 0.14) + 0.12);
+            gain.gain.exponentialRampToValueAtTime(0.0005, now + (idx * 0.14) + 1.8);
+            osc.start(now + (idx * 0.14));
+            osc.stop(now + (idx * 0.14) + 1.9);
+          });
+          step++;
+        };
 
-      const playNote = () => {
-        if (isMuted || !isBgmPlaying) return;
-        const vol = ((appState.settings.bgmVolume ?? 35) / 100) * 0.14;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = presetType === "synth_musicbox" ? "sine" : "triangle";
-        osc.frequency.setValueAtTime(notes[step % notes.length], audioCtx.currentTime);
-        gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(Math.max(0.002, vol), audioCtx.currentTime + 0.08);
-        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.1);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + 1.15);
-        step++;
-      };
-
-      playNote();
-      synthBgmTimer = setInterval(playNote, presetType === "synth_musicbox" ? 650 : 850);
+        playStep();
+        synthBgmTimer = setInterval(playStep, 2200);
+      } catch (e) {}
     }
 
-    function stopSynthBgmLoop() {
+    function stopSynthBgm() {
       if (synthBgmTimer) {
         clearInterval(synthBgmTimer);
         synthBgmTimer = null;
       }
     }
 
-    let animFrameId = null;
-    function initFestivalCanvas() {
-      const canvas = document.getElementById("festival-canvas");
-      const ctx = canvas.getContext("2d");
-      if (animFrameId) cancelAnimationFrame(animFrameId);
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-
-      const s = appState.settings;
-      if (!s.festival || s.festival === "none") {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        return;
-      }
-
-      const rawEmojis = (s.customEmojis || "✨").split(/\s+/).filter(Boolean);
-      const emojis = rawEmojis.length > 0 ? rawEmojis : ["✨"];
-      const count = s.effectCount || 35;
-      const baseSpeed = s.effectSpeed || 1.5;
-      const baseSize = s.effectSize || 20;
-      const dir = s.effectDirection || "fall";
-
-      const items = Array.from({ length: count }, () => ({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        size: baseSize * (0.8 + Math.random() * 0.5),
-        speedY: (Math.random() * 1.2 + 0.6) * baseSpeed,
-        speedX: (Math.random() - 0.5) * 1.2 * baseSpeed,
-        emoji: emojis[Math.floor(Math.random() * emojis.length)]
-      }));
-
-      function draw() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        items.forEach(p => {
-          ctx.font = `${p.size}px sans-serif`;
-          ctx.fillText(p.emoji, p.x, p.y);
-          if (dir === "fall") {
-            p.y += p.speedY;
-            p.x += Math.sin(p.y * 0.015) * 0.7;
-            if (p.y > canvas.height + 30) { p.y = -20; p.x = Math.random() * canvas.width; }
-          } else if (dir === "rise") {
-            p.y -= p.speedY;
-            p.x += Math.sin(p.y * 0.015) * 0.7;
-            if (p.y < -30) { p.y = canvas.height + 20; p.x = Math.random() * canvas.width; }
-          } else {
-            p.x += p.speedX;
-            p.y += Math.sin(p.x * 0.02) * 0.6;
-            if (p.x > canvas.width + 20) p.x = -20;
-            if (p.x < -20) p.x = canvas.width + 20;
-          }
-        });
-        animFrameId = requestAnimationFrame(draw);
-      }
-      draw();
-    }
-
-    function toggleAudioMute() {
-      isMuted = !isMuted;
-      document.getElementById("btn-audio-toggle").textContent = isMuted ? "🔇" : "🔊";
-      const audioEl = document.getElementById("bgm-audio-element");
-      if (audioEl) audioEl.muted = isMuted;
-      if (isMuted) {
-        stopSynthBgmLoop();
-      } else if (isBgmPlaying && appState.settings.bgmSourceType !== "url") {
-        startSynthBgmLoop(appState.settings.bgmSourceType || "synth_lofi");
-      }
-      showToast(isMuted ? "🔇 ปิดเสียงระบบทั้งหมดแล้ว" : "🔊 เปิดเสียงระบบแล้ว");
-    }
-
-    function testPreviewSfx(type) {
-      if (isMuted) {
-        isMuted = false;
-        document.getElementById("btn-audio-toggle").textContent = "🔊";
-      }
-      const pack = document.getElementById("cfg-sfx-pack").value;
-      const vol = Number(document.getElementById("cfg-sfx-volume").value) || 70;
-      playSound(type, pack, vol, true);
-    }
-
-    function playSound(type, overridePack = null, overrideVol = null, forceEnabled = false) {
-      const s = appState.settings;
-      if (isMuted) return;
-      if (!forceEnabled && s.sfxEnabled === false) return;
-
-      try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === "suspended") audioCtx.resume();
-        const pack = overridePack || s.sfxPack || "modern";
-        const volScale = ((overrideVol !== null ? overrideVol : (s.sfxVolume ?? 70)) / 100) * 0.14;
-        if (volScale <= 0) return;
-
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        const now = audioCtx.currentTime;
-
-        if (type === "success") {
-          osc.type = pack === "retro" ? "square" : (pack === "soft" ? "sine" : "triangle");
-          const f1 = pack === "chime" ? 880 : (pack === "soft" ? 440 : 523.25);
-          const f2 = pack === "chime" ? 1318.5 : (pack === "soft" ? 554.37 : 659.25);
-          osc.frequency.setValueAtTime(f1, now);
-          osc.frequency.setValueAtTime(f2, now + 0.09);
-          gain.gain.setValueAtTime(volScale, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
-          osc.start(now);
-          osc.stop(now + 0.32);
-        } else if (type === "error") {
-          osc.type = pack === "retro" ? "sawtooth" : "sine";
-          osc.frequency.setValueAtTime(220, now);
-          osc.frequency.setValueAtTime(175, now + 0.12);
-          gain.gain.setValueAtTime(volScale, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-          osc.start(now);
-          osc.stop(now + 0.28);
-        } else {
-          osc.type = pack === "retro" ? "square" : "sine";
-          const fClick = pack === "chime" ? 960 : (pack === "soft" ? 420 : 620);
-          osc.frequency.setValueAtTime(fClick, now);
-          gain.gain.setValueAtTime(volScale * 0.65, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
-          osc.start(now);
-          osc.stop(now + 0.07);
-        }
-      } catch (e) {}
+    function formatThaiShortDate(dateStr) {
+      if (!dateStr) return "";
+      const d = new Date(dateStr);
+      if (isNaN(d.getTime())) return dateStr;
+      return d.toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "2-digit" });
     }
 
     function showToast(msg) {
