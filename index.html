@@ -171,7 +171,7 @@
       background-color: #020617;
       background-size: cover;
       background-position: center;
-      z-index: 99999;
+      z-index: 9900;
       display: none;
       align-items: center;
       justify-content: center;
@@ -1452,9 +1452,22 @@
         </div>
       </div>
       <div id="ui-maint-eta" style="font-size:0.9rem; color:#93c5fd; margin-bottom:24px; font-weight:600;"></div>
-      <button type="button" class="btn btn-white" style="font-size: 0.92rem; padding: 11px 24px;" onclick="handleAuthClick()">
-        🔐 เข้าสู่ระบบสำหรับผู้ดูแลระบบ
-      </button>
+      <div id="maint-login-trigger">
+        <button type="button" class="btn btn-white" style="font-size: 0.92rem; padding: 11px 24px;" onclick="showMaintAdminForm()">
+          🔐 เข้าสู่ระบบสำหรับผู้ดูแลระบบ
+        </button>
+      </div>
+      <div id="maint-login-form" style="display:none; max-width:340px; margin:0 auto; text-align:left; background:rgba(30,41,59,0.92); padding:16px; border-radius:16px; border:1px solid rgba(255,255,255,0.2);">
+        <label style="display:block; font-size:0.82rem; color:#cbd5e1; margin-bottom:6px; font-weight:600;">รหัสผ่านผู้ดูแลระบบ:</label>
+        <div class="password-wrap" style="margin-bottom:10px;">
+          <input type="password" id="maint-admin-pass" placeholder="กรอกรหัสผ่านผู้ดูแลระบบ" style="background:#0f172a; color:#ffffff; border-color:#475569;" onkeydown="if(event.key==='Enter') submitMaintAdminLogin()">
+          <button type="button" class="password-toggle" style="color:#cbd5e1;" onclick="const i=document.getElementById('maint-admin-pass'); i.type=i.type==='password'?'text':'password';">👁️</button>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-outline" style="flex:1; justify-content:center; color:#cbd5e1; border-color:#475569;" onclick="hideMaintAdminForm()">ยกเลิก</button>
+          <button type="button" class="btn" style="flex:2; justify-content:center;" onclick="submitMaintAdminLogin()">เข้าสู่ระบบ</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1851,8 +1864,11 @@
           </div>
         </div>
 
-        <div style="margin-bottom: 12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom: 12px;">
           <input type="text" id="arrears-search" placeholder="🔍 ค้นหาชื่อ, รหัสนักเรียน หรือเลขที่..." style="max-width: 300px;" oninput="renderArrearsPage()">
+          <div id="arrears-filtered-summary" style="font-size:0.86rem; font-weight:700; color:#b45309; background:#fef3c7; padding:6px 14px; border-radius:99px; border:1px solid #fcd34d;">
+            ยอดค้างตามตัวกรอง: 0 ฿
+          </div>
         </div>
 
         <div class="table-responsive">
@@ -1912,7 +1928,7 @@
               <input type="date" id="tx-date">
             </div>
             <div style="display: flex; align-items: flex-end;">
-              <button type="button" class="btn" style="width: 100%; justify-content: center;" onclick="addTransaction()">💾 บันึกรายการ</button>
+              <button type="button" class="btn" style="width: 100%; justify-content: center;" onclick="addTransaction()">💾 บันทึกรายการ</button>
             </div>
           </div>
         </div>
@@ -3646,6 +3662,7 @@
           appState = { ...appState, ...ev.data.payload };
           sanitizeAppState();
           applyAllSettings();
+          if (isAdmin) populateSettingsForm();
           renderAll();
         }
       };
@@ -4145,6 +4162,11 @@
             return;
           }
 
+          if (silent && isAdmin && remoteTs > 0 && localTs > 0 && remoteTs <= localTs) {
+            setSyncStatus("synced", "ระบบพร้อมใช้งาน");
+            return;
+          }
+
           appState.lastModified = remoteTs || Date.now();
           appState.students = data.students.map((st, idx) => ({
             id: st.id || (idx + 1),
@@ -4166,6 +4188,7 @@
           localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
           if (syncChannel) syncChannel.postMessage({ type: "STATE_UPDATED", payload: appState });
           applyAllSettings();
+          if (isAdmin) populateSettingsForm();
           renderAll();
           setSyncStatus("synced", "ระบบพร้อมใช้งาน");
           if (!silent) showToast("✅ ซิงค์ข้อมูลล่าสุดเรียบร้อย");
@@ -4246,6 +4269,8 @@
       appState.settings.activePartId = idNum;
       appState.settings.collectionViewPartId = idNum;
       appState.settings.homeTargetSessionKey = "";
+      const arrSel = document.getElementById("arrears-part-filter");
+      if (arrSel && arrSel.value !== "all") arrSel.value = String(idNum);
       const part = getHomeActivePart();
       addAuditLog("EDIT", `เปลี่ยนพาร์ทหลักเป็น: ${part ? part.title : idNum}`);
       saveData(true);
@@ -4256,12 +4281,15 @@
       const idNum = Number(newPartId);
       if (!idNum) return;
       appState.settings.collectionViewPartId = idNum;
+      const arrSel = document.getElementById("arrears-part-filter");
+      if (arrSel && arrSel.value !== "all") arrSel.value = String(idNum);
       if (isAdmin) {
         appState.settings.activePartId = idNum;
         appState.settings.homeTargetSessionKey = "";
         saveData(true);
       } else {
         renderCollectionTable();
+        renderArrearsPage();
       }
     }
 
@@ -4922,6 +4950,49 @@
     }
 
     // ==================== AUTH ====================
+    function showMaintAdminForm() {
+      playSound("click");
+      const trig = document.getElementById("maint-login-trigger");
+      const form = document.getElementById("maint-login-form");
+      if (trig) trig.style.display = "none";
+      if (form) form.style.display = "block";
+      const inp = document.getElementById("maint-admin-pass");
+      if (inp) { inp.value = ""; setTimeout(() => inp.focus(), 50); }
+    }
+
+    function hideMaintAdminForm() {
+      playSound("click");
+      const trig = document.getElementById("maint-login-trigger");
+      const form = document.getElementById("maint-login-form");
+      if (trig) trig.style.display = "block";
+      if (form) form.style.display = "none";
+    }
+
+    function submitMaintAdminLogin() {
+      const inp = document.getElementById("maint-admin-pass");
+      const entered = (inp ? inp.value : "").trim();
+      if (entered === appState.adminPass) {
+        isAdmin = true;
+        currentRole = "admin";
+        document.body.classList.add("is-admin");
+        const maintEl = document.getElementById("maintenance-overlay");
+        if (maintEl) maintEl.classList.remove("active");
+        const gateEl = document.getElementById("role-gate-overlay");
+        if (gateEl) gateEl.classList.add("hidden");
+        hideMaintAdminForm();
+        populateSettingsForm();
+        addAuditLog("AUTH", "เข้าสู่ระบบผู้ดูแลระบบจากหน้าปิดปรับปรุงสำเร็จ");
+        updateRoleBadgeUI();
+        applyAllSettings();
+        saveData(true);
+        playSound("success");
+        showToast(appState.settings.msgLoginOk || "✅ เข้าสู่ระบบผู้ดูแลระบบสำเร็จ");
+      } else {
+        playSound("error");
+        showToast(appState.settings.msgLoginFail || "❌ รหัสผ่านไม่ถูกต้อง");
+      }
+    }
+
     function handleAuthClick() {
       playSound("click");
       if (isAdmin) {
@@ -4944,6 +5015,8 @@
         isAdmin = true;
         currentRole = "admin";
         document.body.classList.add("is-admin");
+        const maintEl = document.getElementById("maintenance-overlay");
+        if (maintEl) maintEl.classList.remove("active");
         const gate = document.getElementById("role-gate-overlay");
         if (gate) gate.classList.add("hidden");
         closeModal("login-modal");
@@ -4974,7 +5047,14 @@
       const targetSec = document.getElementById("page-" + tabName);
       if (targetSec) targetSec.classList.add("active");
       if (btnEl) btnEl.classList.add("active");
-      if (tabName === "studio") {
+      if (tabName === "home") renderHomeSummary();
+      else if (tabName === "collect") renderCollectionTable();
+      else if (tabName === "arrears") renderArrearsPage();
+      else if (tabName === "ledger") renderLedgerTable();
+      else if (tabName === "members") renderMembersTable();
+      else if (tabName === "patch") renderPatchNotes();
+      else if (tabName === "reports") renderAdminReports();
+      else if (tabName === "studio") {
         renderAuditLogs();
         renderSlipHistoryTable();
       }
@@ -5063,18 +5143,10 @@
       const totalIncome = collectedTotal + extraIncome;
       const balance = totalIncome - expenseTotal;
 
-      const cutoff = getEffectiveCutoffDate();
       let totalArrears = 0;
       appState.students.forEach(st => {
-        appState.parts.forEach(part => {
-          for (let s = 1; s <= part.sessions; s++) {
-            if (isSessionDue(part, s, cutoff)) {
-              const req = getSessionAmount(part, s);
-              const paid = getCellPaidAmount(part, st.id, s);
-              if (paid < req) totalArrears += (req - paid);
-            }
-          }
-        });
+        const res = getStudentArrearsDetails(st.id, "all", "due");
+        totalArrears += res.totalOwed;
       });
 
       return { collectedTotal, extraIncome, totalIncome, expenseTotal, balance, totalArrears };
@@ -5129,7 +5201,8 @@
       if (arrSel) {
         arrSel.innerHTML = `<option value="all">ทุกพาร์ท / ทุกกิจกรรม</option>` +
           appState.parts.map(p => `<option value="${p.id}">${p.title}</option>`).join("");
-        arrSel.value = prevArrVal;
+        const validIds = new Set(["all", ...appState.parts.map(p => String(p.id))]);
+        arrSel.value = validIds.has(String(prevArrVal)) ? String(prevArrVal) : "all";
       }
     }
 
@@ -5379,6 +5452,10 @@
         tr.innerHTML = rowHtml;
         tbody.appendChild(tr);
       });
+      const sumBadge = document.getElementById("arrears-filtered-summary");
+      if (sumBadge) {
+        sumBadge.textContent = `ค้างชำระ ${debtorCount} คน • รวม ${filteredGrandTotal.toLocaleString()} ฿`;
+      }
     }
 
     function onCollectionCellClick(partId, studentId, sessionNum) {
@@ -5510,6 +5587,8 @@
       tbody.innerHTML = "";
 
       const canPay = isAdmin || appState.settings.permShowQr;
+      let filteredGrandTotal = 0;
+      let debtorCount = 0;
 
       appState.students.forEach(st => {
         if (keyword && !st.name.toLowerCase().includes(keyword) &&
@@ -5517,6 +5596,8 @@
             !(st.studentCode && st.studentCode.toLowerCase().includes(keyword))) return;
 
         const { items, totalOwed } = getStudentArrearsDetails(st.id, partFilter, modeFilter);
+        filteredGrandTotal += totalOwed;
+        if (totalOwed > 0) debtorCount++;
         const chipsHtml = items.length === 0
           ? `<span style="color:var(--primary); font-weight:600;">✅ ชำระครบเรียบร้อย ไม่มียอดค้าง</span>`
           : items.map(it => {
@@ -6184,19 +6265,19 @@
       const selectedStuId = Number(stuSel.value);
       const allArrears = getStudentArrearsDetails(selectedStuId, "all", "due");
 
-      let optHtml = `<option value="ALL_DUE">🔥 จ่ายรวมยอดค้างทั้งหมด ${allArrears.totalOwed} ฿</option>`;
+      let optHtml = `<option value="ALL_DUE">🔥 จ่ายรวมยอดค้างทั้งหมด (${allArrears.totalOwed} ฿)</option>`;
       appState.parts.forEach(part => {
         const partArr = getStudentArrearsDetails(selectedStuId, part.id, "due");
-        optHtml += `<optgroup label="${part.title} ค้าง ${partArr.totalOwed} ฿">`;
+        optHtml += `<optgroup label="${part.title} (ค้าง ${partArr.totalOwed} ฿)">`;
         if (partArr.items.length > 0) {
-          optHtml += `<option value="PART_DUE_${part.id}">📌 จ่ายรวมค้างพาร์ทนี้ ${partArr.totalOwed} ฿</option>`;
+          optHtml += `<option value="PART_DUE_${part.id}">📌 จ่ายรวมค้างพาร์ทนี้ (${partArr.totalOwed} ฿)</option>`;
         }
         for (let s = 1; s <= part.sessions; s++) {
           const req = getSessionAmount(part, s);
           const paid = getCellPaidAmount(part, selectedStuId, s);
           const owed = Math.max(0, req - paid);
           const lbl = (part.labels && part.labels[s]) ? part.labels[s] : `สัปดาห์ ${s}`;
-          const statusTxt = owed === 0 ? "จ่ายครบแล้ว" : `ค้าง ${owed} ฿`;
+          const statusTxt = owed === 0 ? "(จ่ายครบแล้ว)" : `(ค้าง ${owed} ฿)`;
           optHtml += `<option value="SINGLE_${part.id}_${s}">${lbl} ${statusTxt}</option>`;
         }
         optHtml += `</optgroup>`;
@@ -6856,6 +6937,10 @@
       appState.settings.heroStickerImage = "";
       appState.settings.logoImage = "";
       appState.settings.maintImage = "";
+      ["cfg-bg-url", "cfg-hero-url", "cfg-logo-url", "cfg-sticker-url", "cfg-maint-url"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+      });
       addAuditLog("EDIT", "ลบรูปภาพตกแต่งทั้งหมด");
       applyAllSettings();
       renderImagePreviews();
