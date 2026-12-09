@@ -162,6 +162,252 @@
       z-index: 850;
     }
 
+
+    /* ==================== ROLE GATE SCREEN (PAGE 1 & PAGE 1.1) ==================== */
+    #role-gate-overlay {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 9800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at top left, rgba(5, 150, 105, 0.22), transparent 55%),
+                  radial-gradient(circle at bottom right, rgba(2, 132, 199, 0.22), transparent 55%),
+                  var(--bg-color);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+    #role-gate-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .gate-card {
+      width: 100%;
+      max-width: 470px;
+      background: var(--card-bg);
+      backdrop-filter: blur(22px);
+      border: 2px solid var(--border-color);
+      border-radius: 28px;
+      padding: 36px 28px;
+      text-align: center;
+      box-shadow: 0 28px 65px -12px rgba(15, 23, 42, 0.22);
+      animation: modalPopIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .gate-logo-box {
+      width: 84px;
+      height: 84px;
+      margin: 0 auto 16px;
+      border-radius: calc(var(--logo-radius) + 6px);
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      font-weight: 700;
+      box-shadow: 0 12px 26px rgba(5, 150, 105, 0.28);
+      overflow: hidden;
+    }
+    .gate-logo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .gate-role-btn {
+      width: 100%;
+      padding: 15px 20px;
+      border-radius: 16px;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      margin-bottom: 12px;
+    }
+    .gate-role-btn.student {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #ffffff;
+      border: none;
+      box-shadow: 0 10px 22px rgba(5, 150, 105, 0.26);
+    }
+    .gate-role-btn.student:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px rgba(5, 150, 105, 0.35);
+    }
+    .gate-role-btn.admin {
+      background: var(--surface-elevated);
+      color: var(--text-main);
+      border: 2px solid var(--border-color);
+    }
+    .gate-role-btn.admin:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      transform: translateY(-2px);
+    }
+
+    /* ==================== TOP-RIGHT VERSION & SYNC STATUS STACK ==================== */
+    .top-right-status-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
+    }
+    .sync-pill-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 12px;
+      border-radius: 99px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid rgba(22, 101, 52, 0.18);
+      transition: all 0.25s ease;
+    }
+    .sync-pill-row.syncing { background: #fef9c3; color: #854d0e; border-color: rgba(133, 77, 14, 0.22); }
+    .sync-pill-row.error { background: #fee2e2; color: #991b1b; border-color: rgba(153, 27, 27, 0.22); }
+    .sync-light-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
+      flex-shrink: 0;
+    }
+    .sync-pill-row.syncing .sync-light-dot { background: #eab308; box-shadow: 0 0 8px #eab308; animation: verPulse 1s infinite; }
+    .sync-pill-row.error .sync-light-dot { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+
+    .top-version-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 11px;
+      border-radius: 99px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: var(--ver-bg);
+      color: var(--ver-text);
+      border: 1.5px solid var(--ver-border);
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+    .top-version-pill:hover { transform: scale(1.04); }
+
+    /* ==================== SETTINGS DROPDOWN ON TOP NAV ==================== */
+    .settings-menu-wrap {
+      position: relative;
+      display: inline-block;
+    }
+    .settings-dropdown-panel {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      min-width: 245px;
+      background: var(--surface-elevated);
+      color: var(--text-main);
+      border: 1.5px solid var(--border-color);
+      border-radius: 16px;
+      padding: 8px;
+      box-shadow: 0 20px 42px rgba(15, 23, 42, 0.22);
+      z-index: 600;
+      display: none;
+      animation: modalPopIn 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .settings-dropdown-panel.open { display: block; }
+    .settings-drop-item {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      padding: 10px 12px;
+      border-radius: 11px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      transition: background 0.15s ease;
+    }
+    .settings-drop-item:hover { background: var(--primary-light); color: var(--primary-dark); }
+    .settings-drop-item.danger { color: #dc2626; }
+    .settings-drop-item.danger:hover { background: #fee2e2; color: #991b1b; }
+    .settings-drop-divider {
+      height: 1px;
+      background: var(--border-color);
+      margin: 6px 4px;
+    }
+
+    /* ==================== BOTTOM-LEFT ROLE BADGE & SOUND DOCK ==================== */
+    #bottom-left-dock {
+      position: fixed;
+      bottom: 14px;
+      left: 14px;
+      z-index: 910;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .role-status-pill {
+      background: var(--card-bg);
+      color: var(--text-main);
+      border: 1.5px solid var(--primary);
+      backdrop-filter: blur(12px);
+      padding: 6px 14px;
+      border-radius: 99px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .role-status-pill.admin-role {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #fbbf24;
+      border-color: #f59e0b;
+    }
+    .dock-sound-btn {
+      background: var(--card-bg);
+      color: var(--text-main);
+      border: 1.5px solid var(--border-color);
+      backdrop-filter: blur(12px);
+      padding: 6px 13px;
+      border-radius: 99px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+    .dock-sound-btn:hover { transform: translateY(-2px); border-color: var(--primary); }
+    #floating-bgm-player {
+      position: static !important;
+    }
+    @media (max-width: 768px) {
+      .top-right-status-stack { flex-direction: row; align-items: center; width: 100%; justify-content: space-between; }
+      #bottom-left-dock { bottom: 10px; left: 10px; gap: 6px; }
+    }
+
     /* ==================== FLOATING VERSION BADGE & AUDIO WIDGET ==================== */
     #floating-version-badge {
       position: fixed;
@@ -1244,15 +1490,63 @@
   <!-- Hidden HTML5 Audio Element for Soundtrack / Background Music -->
   <audio id="bgm-audio-element" loop preload="auto"></audio>
 
-  <!-- ==================== FLOATING MINI BGM PLAYER (BOTTOM-LEFT) ==================== -->
-  <div id="floating-bgm-player" title="เครื่องเล่นเพลงพื้นหลังของห้องเรียน">
-    <span class="bgm-disc" id="ui-bgm-disc">💿</span>
-    <span id="ui-bgm-title" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:130px;">เพลงพื้นหลัง</span>
-    <button type="button" class="btn btn-sm" style="padding:2px 8px; font-size:0.72rem; border-radius:99px;" onclick="toggleBgmPlayback()" id="btn-bgm-playpause">▶️ เล่น</button>
+  <!-- ==================== ROLE GATE SCREEN (PAGE 1 & PAGE 1.1) ==================== -->
+  <div id="role-gate-overlay">
+    <div class="gate-card">
+      <div class="gate-logo-box" id="gate-brand-logo">💰</div>
+      <div style="display:inline-block; background:var(--primary-light); color:var(--primary-dark); padding:4px 14px; border-radius:99px; font-size:0.75rem; font-weight:700; margin-bottom:10px;" id="gate-ver-tag">
+        Class Fund V1.2.5
+      </div>
+      <h2 id="gate-site-title" style="font-size:1.55rem; font-weight:700; color:var(--text-main); margin-bottom:6px;">ระบบจัดการเงินห้องเรียน</h2>
+      <p id="gate-site-subtitle" style="font-size:0.9rem; color:var(--text-muted); margin-bottom:24px;">โปร่งใส ตรวจสอบได้ 24 ชั่วโมง</p>
+
+      <!-- Step 1: Choose Role (Page 1) -->
+      <div id="gate-step-select">
+        <button type="button" class="gate-role-btn student" onclick="enterAsStudent()">
+          🎓 สำหรับนักเรียน (เข้าดูข้อมูลและชำระเงิน)
+        </button>
+        <button type="button" class="gate-role-btn admin" onclick="showGateAdminLogin()">
+          🔐 สำหรับแอดมิน (จัดการระบบและตั้งค่า)
+        </button>
+      </div>
+
+      <!-- Step 1.1: Admin Password Login (Page 1.1) -->
+      <div id="gate-step-admin" style="display:none; text-align:left;">
+        <div style="background:var(--surface-soft); border:1.5px solid var(--border-color); border-radius:18px; padding:18px; margin-bottom:14px;">
+          <div style="font-weight:700; font-size:0.95rem; margin-bottom:10px; color:var(--primary-dark);">🔐 ยืนยันรหัสผ่านผู้ดูแลระบบ (Admin)</div>
+          <div class="form-group" style="margin-bottom:12px;">
+            <label for="gate-admin-pass" style="font-size:0.82rem;">รหัสผ่านแอดมิน:</label>
+            <div class="password-wrap">
+              <input type="password" id="gate-admin-pass" placeholder="กรอกรหัสผ่านผู้ดูแลระบบ" onkeydown="if(event.key==='Enter') submitGateAdminLogin()">
+              <button type="button" class="password-toggle" onclick="toggleGatePasswordVisibility()">👁️</button>
+            </div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-outline" style="flex:1; justify-content:center;" onclick="backToGateSelect()">← ย้อนกลับ</button>
+            <button type="button" class="btn" style="flex:2; justify-content:center;" onclick="submitGateAdminLogin()">เข้าสู่ระบบ Admin</button>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <!-- ==================== FLOATING VERSION BADGE (BOTTOM-RIGHT ALL DEVICES) ==================== -->
-  <div id="floating-version-badge" onclick="switchTab('patch', document.getElementById('nav-tab-patch'))" title="คลิกเพื่อดูรายละเอียดการอัปเดตเวอร์ชัน">
+  <!-- ==================== BOTTOM-LEFT DOCK: ROLE STATUS + SOUND TOGGLE + BGM ==================== -->
+  <div id="bottom-left-dock">
+    <div id="ui-role-badge" class="role-status-pill" title="สถานะสิทธิ์การใช้งานปัจจุบัน">
+      🎓 สถานะ: นักเรียน
+    </div>
+    <button type="button" class="dock-sound-btn" onclick="toggleAudioMute()" id="btn-audio-toggle" title="เปิด/ปิดเสียงทั้งหมด">
+      🔊 เปิดเสียง
+    </button>
+    <div id="floating-bgm-player" title="เครื่องเล่นเพลงพื้นหลังของห้องเรียน">
+      <span class="bgm-disc" id="ui-bgm-disc">💿</span>
+      <span id="ui-bgm-title" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:110px;">เพลงพื้นหลัง</span>
+      <button type="button" class="btn btn-sm" style="padding:2px 8px; font-size:0.72rem; border-radius:99px;" onclick="toggleBgmPlayback()" id="btn-bgm-playpause">▶️ เล่น</button>
+    </div>
+  </div>
+
+  <!-- ==================== FLOATING VERSION BADGE (HIDDEN - MOVED TO TOP RIGHT) ==================== -->
+  <div id="floating-version-badge" style="display:none !important;" onclick="switchTab('patch', document.getElementById('nav-tab-patch'))" title="คลิกเพื่อดูรายละเอียดการอัปเดตเวอร์ชัน">
     <span class="ver-dot" id="ui-ver-dot"></span>
     <span id="ui-floating-version">Class Fund V1.2.5</span>
   </div>
@@ -1300,7 +1594,8 @@
 
   <!-- Top Navbar -->
   <header class="navbar">
-    <div class="brand">
+    <!-- Top-Left: Logo + Room Details (Click to reset back to HOME) -->
+    <div class="brand" onclick="resetToHome()" style="cursor:pointer;" title="คลิกเพื่อกลับหน้าหลัก (HOME)">
       <div class="brand-logo" id="ui-brand-logo">💰</div>
       <div class="brand-text">
         <h1 id="ui-site-title">ระบบจัดการเงินห้องเรียน</h1>
@@ -1308,8 +1603,28 @@
       </div>
     </div>
 
-    <nav class="nav-tabs">
-      <button type="button" class="nav-btn active" data-tab="home" onclick="switchTab('home', this)">🏠 หน้าหลัก</button>
+    <!-- Settings Button (Dropdown) + Category Navigation Tabs -->
+    <nav class="nav-tabs" style="align-items:center;">
+      <div class="settings-menu-wrap" id="settings-menu-wrap">
+        <button type="button" class="nav-btn" style="border:1.5px solid var(--border-color); font-weight:700;" onclick="toggleUserSettingsMenu(event)">
+          ⚙️ ตั้งค่า ▾
+        </button>
+        <div class="settings-dropdown-panel" id="user-settings-dropdown">
+          <button type="button" class="settings-drop-item" onclick="toggleLocalFestivalFx()">
+            <span>🎉 เอฟเฟกต์เทศกาล</span>
+            <span id="menu-festival-state" style="font-size:0.75rem; padding:2px 8px; border-radius:99px; background:var(--primary-light); color:var(--primary-dark);">เปิดอยู่</span>
+          </button>
+          <button type="button" class="settings-drop-item" id="menu-item-report" onclick="closeUserSettingsMenu(); openReportModal();">
+            <span>📩 แจ้งปัญหาถึงแอดมิน</span>
+          </button>
+          <div class="settings-drop-divider"></div>
+          <button type="button" class="settings-drop-item danger" onclick="logoutToRoleGate()">
+            <span>🚪 ออกจากระบบ (เปลี่ยนบทบาท)</span>
+          </button>
+        </div>
+      </div>
+
+      <button type="button" class="nav-btn active" id="nav-tab-home" data-tab="home" onclick="switchTab('home', this)">🏠 หน้าหลัก</button>
       <button type="button" class="nav-btn" id="nav-tab-collect" data-tab="collect" onclick="switchTab('collect', this)">📋 เก็บเงินห้อง</button>
       <button type="button" class="nav-btn" id="nav-tab-arrears" data-tab="arrears" onclick="switchTab('arrears', this)">⚠️ ยอดค้างชำระ</button>
       <button type="button" class="nav-btn" id="nav-tab-ledger" data-tab="ledger" onclick="switchTab('ledger', this)">📒 บัญชีรายรับ-จ่าย</button>
@@ -1318,14 +1633,19 @@
       <button type="button" class="nav-btn admin-only" data-tab="reports" onclick="switchTab('reports', this)">
         📩 กล่องแจ้งปัญหา <span id="nav-report-badge" class="badge-count" style="display:none;">0</span>
       </button>
-      <button type="button" class="nav-btn admin-only" data-tab="studio" onclick="switchTab('studio', this)">⚙️ สตูดิโอ &amp; ตั้งค่า</button>
+      <button type="button" class="nav-btn admin-only" data-tab="studio" onclick="switchTab('studio', this)">🛠️ สตูดิโอแอดมิน</button>
     </nav>
 
-    <div class="nav-actions">
-      <button type="button" class="btn btn-outline btn-sm" id="btn-public-report" onclick="openReportModal()" title="แจ้งปัญหาถึงแอดมินโดยตรง">📩 แจ้งปัญหา</button>
-      <span id="sync-status-badge" class="sync-badge synced" title="สถานะการซิงค์ Google Sheets">🟢 พร้อมใช้งาน</span>
-      <button type="button" class="btn btn-outline btn-sm" onclick="toggleAudioMute()" id="btn-audio-toggle" title="เปิด/ปิดเสียงทั้งหมด">🔊</button>
-      <button type="button" class="btn btn-sm" id="btn-auth" onclick="handleAuthClick()">🔐 เข้าสู่ระบบ Admin</button>
+    <!-- Top-Right: Sync Status Light (Red/Yellow/Green) + Editable Version Badge -->
+    <div class="top-right-status-stack">
+      <div id="sync-status-badge" class="sync-pill-row synced" title="สถานะการซิงค์ Google Sheets">
+        <span class="sync-light-dot"></span>
+        <span id="sync-status-text">พร้อมใช้งาน</span>
+      </div>
+      <div id="top-version-badge" class="top-version-pill" onclick="onTopVersionClick()" title="เวอร์ชันของระบบ (แอดมินคลิกเพื่อแก้ไขได้)">
+        <span>🏷️</span>
+        <span id="ui-top-version-text">Class Fund V1.2.5</span>
+      </div>
     </div>
   </header>
 
@@ -3099,6 +3419,8 @@
     };
 
     let isAdmin = false;
+    let currentRole = null; // null = showing Role Gate (Page 1), 'student' | 'admin'
+    let localFestivalDisabled = false;
     let isPushing = false;
     let pendingPushAgain = false;
     let syncTimer = null;
@@ -3167,6 +3489,156 @@
         else resolve(document.getElementById("glass-dialog-input").value);
       } else {
         resolve(!!confirmed);
+      }
+    }
+
+    // ==================== ROLE GATE (PAGE 1 & 1.1) & SETTINGS MENU ====================
+    function enterAsStudent() {
+      playSound("click");
+      currentRole = "student";
+      isAdmin = false;
+      document.body.classList.remove("is-admin");
+      document.getElementById("role-gate-overlay").classList.add("hidden");
+      updateRoleBadgeUI();
+      applyAllSettings();
+      resetToHome();
+      showToast("🎓 เข้าใช้งานในสิทธิ์นักเรียนเรียบร้อย");
+    }
+
+    function showGateAdminLogin() {
+      playSound("click");
+      document.getElementById("gate-step-select").style.display = "none";
+      document.getElementById("gate-step-admin").style.display = "block";
+      document.getElementById("gate-admin-pass").value = "";
+      setTimeout(() => document.getElementById("gate-admin-pass").focus(), 100);
+    }
+
+    function backToGateSelect() {
+      playSound("click");
+      document.getElementById("gate-step-admin").style.display = "none";
+      document.getElementById("gate-step-select").style.display = "block";
+    }
+
+    function toggleGatePasswordVisibility() {
+      const inp = document.getElementById("gate-admin-pass");
+      inp.type = inp.type === "password" ? "text" : "password";
+    }
+
+    function submitGateAdminLogin() {
+      const entered = document.getElementById("gate-admin-pass").value.trim();
+      if (entered === appState.adminPass) {
+        currentRole = "admin";
+        isAdmin = true;
+        document.body.classList.add("is-admin");
+        document.getElementById("role-gate-overlay").classList.add("hidden");
+        backToGateSelect();
+        populateSettingsForm();
+        addAuditLog("AUTH", "เข้าสู่ระบบผู้ดูแลระบบ (Admin Login) สำเร็จ");
+        updateRoleBadgeUI();
+        applyAllSettings();
+        saveData(true);
+        resetToHome();
+        playSound("success");
+        showToast(appState.settings.msgLoginOk || "✅ เข้าสู่ระบบผู้ดูแลระบบสำเร็จ");
+      } else {
+        playSound("error");
+        showToast(appState.settings.msgLoginFail || "❌ รหัสผ่านไม่ถูกต้อง");
+      }
+    }
+
+    function logoutToRoleGate() {
+      closeUserSettingsMenu();
+      playSound("click");
+      if (isAdmin) {
+        addAuditLog("AUTH", "ออกจากระบบผู้ดูแลระบบกลับสู่หน้าเลือกบทบาท");
+      }
+      isAdmin = false;
+      currentRole = null;
+      document.body.classList.remove("is-admin");
+      backToGateSelect();
+      document.getElementById("role-gate-overlay").classList.remove("hidden");
+      updateRoleBadgeUI();
+      showToast("🚪 ออกจากระบบแล้ว กรุณาเลือกบทบาทผู้ใช้งาน");
+    }
+
+    function resetToHome() {
+      const homeBtn = document.getElementById("nav-tab-home") || document.querySelector(".nav-btn[data-tab='home']");
+      switchTab("home", homeBtn);
+      const searchInp = document.getElementById("home-search");
+      if (searchInp) searchInp.value = "";
+      homeStatusFilter = "all";
+      document.querySelectorAll("#home-status-filters .filter-pill").forEach((b, idx) => {
+        b.classList.toggle("active", idx === 0);
+      });
+      renderHomeSummary();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function updateRoleBadgeUI() {
+      const badge = document.getElementById("ui-role-badge");
+      if (!badge) return;
+      if (isAdmin) {
+        badge.className = "role-status-pill admin-role";
+        badge.innerHTML = "👑 สถานะ: แอดมิน";
+      } else {
+        badge.className = "role-status-pill";
+        badge.innerHTML = "🎓 สถานะ: นักเรียน";
+      }
+    }
+
+    function toggleUserSettingsMenu(e) {
+      if (e) e.stopPropagation();
+      playSound("click");
+      const panel = document.getElementById("user-settings-dropdown");
+      if (panel) panel.classList.toggle("open");
+    }
+
+    function closeUserSettingsMenu() {
+      const panel = document.getElementById("user-settings-dropdown");
+      if (panel) panel.classList.remove("open");
+    }
+
+    document.addEventListener("click", (e) => {
+      const wrap = document.getElementById("settings-menu-wrap");
+      if (wrap && !wrap.contains(e.target)) {
+        closeUserSettingsMenu();
+      }
+    });
+
+    function toggleLocalFestivalFx() {
+      playSound("click");
+      localFestivalDisabled = !localFestivalDisabled;
+      const stateBadge = document.getElementById("menu-festival-state");
+      if (stateBadge) {
+        stateBadge.textContent = localFestivalDisabled ? "ปิดอยู่" : "เปิดอยู่";
+        stateBadge.style.background = localFestivalDisabled ? "#fee2e2" : "var(--primary-light)";
+        stateBadge.style.color = localFestivalDisabled ? "#991b1b" : "var(--primary-dark)";
+      }
+      startFestivalEffect();
+      showToast(localFestivalDisabled ? "🚫 ปิดเอฟเฟกต์เทศกาลบนหน้าจอนี้แล้ว" : "🎉 เปิดเอฟเฟกต์เทศกาลแล้ว");
+    }
+
+    async function onTopVersionClick() {
+      if (!isAdmin) {
+        switchTab("patch", document.getElementById("nav-tab-patch"));
+        return;
+      }
+      const currentVer = appState.settings.verBadgeText || "Class Fund V1.2.5";
+      const newVer = await showGlassPrompt({
+        title: "แก้ไขป้ายเวอร์ชันระบบ (มุมขวาบน)",
+        message: "กำหนดข้อความเวอร์ชันที่จะแสดงให้ทุกคนเห็นที่มุมขวาบน:",
+        defaultValue: currentVer,
+        placeholder: "เช่น Class Fund V1.3.0",
+        icon: "🏷️",
+        confirmText: "บันทึกเวอร์ชัน"
+      });
+      if (newVer && newVer.trim()) {
+        appState.settings.verBadgeText = newVer.trim();
+        addAuditLog("EDIT", `แก้ไขป้ายเวอร์ชันมุมขวาบนเป็น: ${newVer.trim()}`);
+        applyAllSettings();
+        saveData(true);
+        playSound("success");
+        showToast("✅ อัปเดตเวอร์ชันเป็น " + newVer.trim() + " เรียบร้อย!");
       }
     }
 
@@ -3539,8 +4011,15 @@
     // ==================== IMPROVED GOOGLE SHEETS CONCURRENCY QUEUE SYNC ====================
     function setSyncStatus(state, text) {
       const badge = document.getElementById("sync-status-badge");
+      const textEl = document.getElementById("sync-status-text");
       const studioBadge = document.getElementById("studio-sync-status");
-      if (badge) { badge.className = "sync-badge " + state; badge.textContent = text; }
+      const cleanLabel = text.replace(/^[🟢🟡🔴]\s*/, "");
+      if (badge) {
+        badge.className = "sync-pill-row " + state;
+      }
+      if (textEl) {
+        textEl.textContent = cleanLabel;
+      }
       if (studioBadge) { studioBadge.className = "sync-badge " + state; studioBadge.textContent = text; }
     }
 
@@ -6238,20 +6717,21 @@
         root.style.setProperty("--table-text", "#0f172a");
       }
 
-      // Floating Version Badge
-      const verBadge = document.getElementById("floating-version-badge");
-      if (verBadge) {
-        verBadge.style.display = (s.verBadgeVisible !== false) ? "inline-flex" : "none";
-        document.getElementById("ui-floating-version").textContent = s.verBadgeText || "Class Fund V1.2.5";
+      // Top-Right Version Badge & Role Gate Branding
+      const topVerBadge = document.getElementById("top-version-badge");
+      if (topVerBadge) {
+        topVerBadge.style.display = (s.verBadgeVisible !== false) ? "inline-flex" : "none";
+        document.getElementById("ui-top-version-text").textContent = s.verBadgeText || "Class Fund V1.2.5";
         root.style.setProperty("--ver-bg", s.verBadgeBg || "#0f172a");
         root.style.setProperty("--ver-text", s.verBadgeColor || "#ffffff");
         root.style.setProperty("--ver-border", s.verBadgeBorder || "#10b981");
-        const dotEl = document.getElementById("ui-ver-dot");
-        if (dotEl) {
-          dotEl.style.background = s.verBadgeBorder || "#10b981";
-          dotEl.style.boxShadow = `0 0 8px ${s.verBadgeBorder || "#10b981"}`;
-        }
       }
+      const gateVerTag = document.getElementById("gate-ver-tag");
+      if (gateVerTag) gateVerTag.textContent = s.verBadgeText || "Class Fund V1.2.5";
+      const gateTitle = document.getElementById("gate-site-title");
+      if (gateTitle) gateTitle.textContent = s.siteTitle || "ระบบจัดการเงินห้องเรียน";
+      const gateSub = document.getElementById("gate-site-subtitle");
+      if (gateSub) gateSub.textContent = s.siteSubtitle || "โปร่งใส ตรวจสอบได้ 24 ชั่วโมง";
 
       // Floating BGM Player visibility & state
       const bgmPlayerEl = document.getElementById("floating-bgm-player");
@@ -6334,8 +6814,11 @@
       // Logo Image
       root.style.setProperty("--logo-radius", (s.logoRadius ?? 14) + "px");
       const logoBox = document.getElementById("ui-brand-logo");
+      const gateLogoBox = document.getElementById("gate-brand-logo");
       const cleanLogo = normalizeImageUrl(s.logoImage);
-      logoBox.innerHTML = cleanLogo ? `<img src="${cleanLogo}" alt="Logo">` : "💰";
+      const logoHtml = cleanLogo ? `<img src="${cleanLogo}" alt="Logo">` : "💰";
+      logoBox.innerHTML = logoHtml;
+      if (gateLogoBox) gateLogoBox.innerHTML = logoHtml;
 
       // Texts & Marquee
       document.getElementById("ui-site-title").textContent = s.siteTitle;
@@ -6355,7 +6838,8 @@
       // Granular Public Visibility
       document.getElementById("block-stats").style.display = (isAdmin || s.permShowStats !== false) ? "grid" : "none";
       document.getElementById("btn-hero-qr").style.display = (isAdmin || s.permShowQr !== false) ? "inline-flex" : "none";
-      document.getElementById("btn-public-report").style.display = (isAdmin || s.permShowReport !== false) ? "inline-flex" : "none";
+      const menuRep = document.getElementById("menu-item-report");
+      if (menuRep) menuRep.style.display = (isAdmin || s.permShowReport !== false) ? "flex" : "none";
 
       document.getElementById("nav-tab-collect").style.display = (isAdmin || s.permTabCollect !== false) ? "inline-flex" : "none";
       document.getElementById("nav-tab-arrears").style.display = (isAdmin || s.permTabArrears !== false) ? "inline-flex" : "none";
@@ -6373,7 +6857,7 @@
         ? `<img src="${cleanMaintImg}" style="max-height:175px; border-radius:18px; box-shadow:0 12px 30px rgba(0,0,0,0.45);">`
         : `<div style="font-size:4rem;">🚧</div>`;
 
-      if (s.maintenanceEnabled && !isAdmin) maintOverlay.classList.add("active");
+      if (s.maintenanceEnabled && !isAdmin && currentRole !== null) maintOverlay.classList.add("active");
       else maintOverlay.classList.remove("active");
       startMaintenanceCountdownTicker();
       document.body.classList.remove("btn-style-rounded", "btn-style-pill", "btn-style-gradient", "btn-style-sharp");
@@ -6384,7 +6868,7 @@
       else if (s.shadowLevel === "glow") root.style.setProperty("--shadow", `0 12px 34px -6px ${s.primaryColor}44`);
       else root.style.setProperty("--shadow", "0 12px 32px -8px rgba(15, 23, 42, 0.08)");
 
-      const newSig = `${s.festival}|${s.customEmojis}|${s.effectDirection}|${s.effectCount}|${s.effectSpeed}|${s.effectSize}`;
+      const newSig = `${localFestivalDisabled}|${s.festival}|${s.customEmojis}|${s.effectDirection}|${s.effectCount}|${s.effectSpeed}|${s.effectSize}`;
       if (newSig !== currentFestivalSignature) {
         currentFestivalSignature = newSig;
         startFestivalEffect();
@@ -6418,7 +6902,7 @@
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       const s = appState.settings;
-      if (!s.festival || s.festival === "none") return;
+      if (localFestivalDisabled || !s.festival || s.festival === "none") return;
 
       const emojiMap = {
         snow: ["❄️", "❅", "❆"],
@@ -6534,7 +7018,7 @@
     // ==================== AUDIO SFX & BACKGROUND SOUNDTRACK ENGINE ====================
     function toggleAudioMute() {
       isMuted = !isMuted;
-      document.getElementById("btn-audio-toggle").textContent = isMuted ? "🔇" : "🔊";
+      document.getElementById("btn-audio-toggle").textContent = isMuted ? "🔇 ปิดเสียง" : "🔊 เปิดเสียง";
       const audioEl = document.getElementById("bgm-audio-element");
       if (isMuted) {
         if (audioEl) audioEl.pause();
