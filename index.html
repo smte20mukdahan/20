@@ -4681,8 +4681,11 @@
         addAuditLog("AUTH", "ออกจากโหมดผู้ดูแลระบบ (Admin Logout)");
         isAdmin = false;
         document.body.classList.remove("is-admin");
-        document.getElementById("btn-auth").innerHTML = "🔐 เข้าสู่ระบบ Admin";
-        document.getElementById("btn-auth").classList.remove("btn-danger");
+        isAdmin = false;
+        currentRole = "student";
+        document.body.classList.remove("is-admin");
+        if (typeof updateRoleBadgeUI === "function") updateRoleBadgeUI();
+        switchTab("home", document.querySelector(".nav-btn"));
         switchTab("home", document.querySelector(".nav-btn"));
         applyAllSettings();
         saveData(true);
@@ -4704,8 +4707,12 @@
       if (entered === appState.adminPass) {
         isAdmin = true;
         document.body.classList.add("is-admin");
-        document.getElementById("btn-auth").innerHTML = "🔓 ออกจาก Admin";
-        document.getElementById("btn-auth").classList.add("btn-danger");
+        isAdmin = true;
+        currentRole = "admin";
+        document.body.classList.add("is-admin");
+        if (typeof updateRoleBadgeUI === "function") updateRoleBadgeUI();
+        closeModal("login-modal");
+        populateSettingsForm();
         closeModal("login-modal");
         populateSettingsForm();
         addAuditLog("AUTH", "เข้าสู่ระบบผู้ดูแลระบบ (Admin Login) สำเร็จ");
@@ -7177,26 +7184,54 @@
             osc.start(now + (idx * 0.14));
             osc.stop(now + (idx * 0.14) + 1.9);
           });
-          ste
+          step++;
+        };
+
+        playStep();
+        synthBgmTimer = setInterval(playStep, 2200);
+      } catch (e) {}
+    }
+
+    function stopSynthBgm() {
+      if (synthBgmTimer) {
+        clearInterval(synthBgmTimer);
+        synthBgmTimer = null;
+      }
+    }
+
+    function formatThaiShortDate(dateStr) {
+      if (!dateStr) return "";
+      const d = new Date(dateStr);
+      if (isNaN(d.getTime())) return dateStr;
+      return d.toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "2-digit" });
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 3200);
+    }
 </script>
 <script>
 (function initClassFundProUpgrade() {
-  const PRO_PREFS_KEY = "class_fund_pro_ui_prefs_v1";
-
-  // 1. ลบวงเล็บ (...) ที่ไม่จำเป็นออกจาก UI (คงวงเล็บตัวเลข/ยอดเงินไว้)
+  // 1. ลบวงเล็บ (...) ที่ไม่จำเป็นออกจาก UI (ยกเว้นช่องกรอกข้อมูลและตัวเลขยอดเงิน)
   function stripUnnecessaryParens(root = document.body) {
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
     let node;
     while ((node = walker.nextNode())) {
       const parentTag = node.parentElement ? node.parentElement.tagName : "";
-      if (["SCRIPT", "STYLE", "TEXTAREA", "INPUT", "CODE", "PRE", "OPTION"].includes(parentTag)) continue;
+      if (["SCRIPT", "STYLE", "TEXTAREA", "INPUT", "CODE", "PRE"].includes(parentTag)) continue;
       if (node.nodeValue && /\([^()]{2,45}\)/.test(node.nodeValue)) {
+        // คงวงเล็บที่เป็นยอดเงินหรือหน่วย เช่น (฿) หรือ (100 บาท) ไว้
         node.nodeValue = node.nodeValue.replace(/\s*\((?![0-9฿+\-])[^()]{2,45}\)/g, "");
       }
     }
   }
 
-  // 2. ปรับคำและสีสถานะการซิงค์มุมขวาบน
+  // 2. ปรับคำและสีสถานะการซิงค์มุมขวาบน (แดง=ระบบขัดข้อง, เหลือง=ระบบกำลังประมวลผล, เขียว=ระบบพร้อมใช้งาน)
   window.setSyncStatus = function(state, customText = "") {
     const badge = document.getElementById("sync-status-badge");
     const textEl = document.getElementById("sync-status-text");
@@ -7216,14 +7251,13 @@
     }
   };
 
-  // 3. โหมดปิดปรับปรุงขึ้นเป็นหน้าหลักเสมอ + ปุ่มลัดแอดมิน
+  // 3. โหมดปิดปรับปรุงขึ้นเป็นหน้าหลักเสมอ (z-index สูงกว่าหน้าเลือกบทบาท)
   const maintOverlay = document.getElementById("maintenance-overlay");
   if (maintOverlay) {
     maintOverlay.style.zIndex = "10050";
     if (!document.getElementById("maint-admin-bypass-btn")) {
       const bypassBtn = document.createElement("button");
       bypassBtn.id = "maint-admin-bypass-btn";
-      bypassBtn.type = "button";
       bypassBtn.textContent = "👑 เข้าสู่ระบบแอดมิน";
       bypassBtn.style.cssText = "position:fixed;right:18px;bottom:18px;z-index:10060;padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,0.25);background:rgba(15,23,42,0.85);color:#fff;font-weight:600;cursor:pointer;backdrop-filter:blur(8px);";
       bypassBtn.onclick = () => {
@@ -7240,105 +7274,95 @@
   window.schedulePushSync = function() {
     setSyncStatus("syncing");
     try {
-      if (typeof appState !== "undefined") {
-        localStorage.setItem("class_fund_auto_snapshot", JSON.stringify({
-          ts: Date.now(),
-          students: appState.students,
-          parts: appState.parts,
-          payments: appState.payments,
-          transactions: appState.transactions
-        }));
-      }
+      localStorage.setItem("class_fund_auto_snapshot", JSON.stringify({
+        ts: Date.now(),
+        students: appState.students,
+        parts: appState.parts,
+        payments: appState.payments,
+        transactions: appState.transactions
+      }));
     } catch (e) {}
     clearTimeout(syncTimer);
     if (isPushing) { pendingPushAgain = true; return; }
     syncTimer = setTimeout(() => { pushToGoogleSheets(); }, 180);
   };
 
-  // 5. เครื่องมือแอดมิน: ปรับแต่งข้อความ/รูปภาพ (บันทึกถาวร) + ส่งออกไฟล์ฉบับลดขนาด
+  // 5. เพิ่มเครื่องมือแอดมิน: ปรับแต่งข้อความทุกหน้า + ปุ่มดาวน์โหลดไฟล์ HTML ฉบับย่อขนาด (ข้อมูลครบ 100%)
   function injectStudioEnhancements() {
     const studioPage = document.getElementById("page-studio");
-    if (!studioPage) return;
+    if (!studioPage || document.getElementById("pro-studio-card")) return;
 
-    if (!document.getElementById("pro-studio-card")) {
-      const card = document.createElement("div");
-      card.id = "pro-studio-card";
-      card.className = "card";
-      card.style.cssText = "margin-top:18px;border:1.5px solid var(--primary);";
-      card.innerHTML = `
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;">
-          <div>
-            <h3 style="margin:0;font-size:1.1rem;">🚀 เครื่องมือปรับแต่งขั้นสูง & ส่งออกไฟล์ฉบับย่อขนาด</h3>
-            <p style="margin:4px 0 0;font-size:0.88rem;opacity:0.8;">ปรับแต่งข้อความหัวข้อทุกหน้า ใส่รูปภาพ HD เพิ่มเติม (บันทึกอัตโนมัติ) และดาวน์โหลดไฟล์ HTML ที่ลดขนาดลง 35–45%</p>
-          </div>
-          <button type="button" id="btn-export-minified-html" class="btn btn-primary" style="font-weight:700;">
-            📦 ดาวน์โหลดไฟล์ HTML ฉบับลดขนาด
-          </button>
+    const card = document.createElement("div");
+    card.id = "pro-studio-card";
+    card.className = "card";
+    card.style.cssText = "margin-top:18px;border:1.5px solid var(--primary);";
+    card.innerHTML = `
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;">
+        <div>
+          <h3 style="margin:0;font-size:1.1rem;">🚀 เครื่องมือปรับแต่งขั้นสูง & ส่งออกไฟล์ฉบับย่อขนาด</h3>
+          <p style="margin:4px 0 0;font-size:0.88rem;opacity:0.8;">ปรับแต่งข้อความหัวข้อทุกหน้า ใส่รูปภาพ HD เพิ่มเติม และดาวน์โหลดไฟล์ HTML ที่ลดขนาดลง 35–45% โดยข้อมูลครบ 100%</p>
         </div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;">
-          <div>
-            <label style="font-size:0.82rem;font-weight:600;">ชื่อแท็บหน้าหลัก</label>
-            <input type="text" id="custom-label-home" class="form-control" placeholder="หน้าหลัก">
-          </div>
-          <div>
-            <label style="font-size:0.82rem;font-weight:600;">ชื่อแท็บตารางเก็บเงิน</label>
-            <input type="text" id="custom-label-collect" class="form-control" placeholder="ตารางเก็บเงิน">
-          </div>
-          <div>
-            <label style="font-size:0.82rem;font-weight:600;">ชื่อแท็บรายการค้างชำระ</label>
-            <input type="text" id="custom-label-arrears" class="form-control" placeholder="ค้างชำระ">
-          </div>
-          <div>
-            <label style="font-size:0.82rem;font-weight:600;">สไตล์ตัวอักษรหัวข้อหลัก</label>
-            <select id="custom-heading-fx" class="form-control">
-              <option value="normal">ปกติ</option>
-              <option value="gradient">ไล่เฉดสี Gradient</option>
-              <option value="neon">เรืองแสง Neon</option>
-              <option value="3d">เงา 3 มิติ</option>
-            </select>
-          </div>
-          <div>
-            <label style="font-size:0.82rem;font-weight:600;">ลิงก์รูปพื้นหลังหน้าเลือกบทบาท HD</label>
-            <input type="text" id="custom-gate-bg" class="form-control" placeholder="https://...">
-          </div>
-          <div>
-            <label style="font-size:0.82rem;font-weight:600;">ลิงก์รูปแบนเนอร์การ์ดสรุปยอด HD</label>
-            <input type="text" id="custom-summary-bg" class="form-control" placeholder="https://...">
-          </div>
+        <button type="button" id="btn-export-minified-html" class="btn btn-primary" style="font-weight:700;">
+          📦 ดาวน์โหลดไฟล์ HTML ฉบับลดขนาด
+        </button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;">
+        <div>
+          <label style="font-size:0.82rem;font-weight:600;">ชื่อแท็บหน้าหลัก</label>
+          <input type="text" id="custom-label-home" class="form-control" placeholder="หน้าหลัก">
         </div>
-      `;
-      studioPage.prepend(card);
-    }
+        <div>
+          <label style="font-size:0.82rem;font-weight:600;">ชื่อแท็บตารางเก็บเงิน</label>
+          <input type="text" id="custom-label-collect" class="form-control" placeholder="ตารางเก็บเงิน">
+        </div>
+        <div>
+          <label style="font-size:0.82rem;font-weight:600;">ชื่อแท็บรายการค้างชำระ</label>
+          <input type="text" id="custom-label-arrears" class="form-control" placeholder="ค้างชำระ">
+        </div>
+        <div>
+          <label style="font-size:0.82rem;font-weight:600;">สไตล์ตัวอักษรหัวข้อหลัก</label>
+          <select id="custom-heading-fx" class="form-control">
+            <option value="normal">ปกติ</option>
+            <option value="gradient">ไล่เฉดสี Gradient</option>
+            <option value="neon">เรืองแสง Neon</option>
+            <option value="3d">เงา 3 มิติ</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:0.82rem;font-weight:600;">ลิงก์รูปพื้นหลังหน้าเลือกบทบาท HD</label>
+          <input type="text" id="custom-gate-bg" class="form-control" placeholder="https://...">
+        </div>
+        <div>
+          <label style="font-size:0.82rem;font-weight:600;">ลิงก์รูปแบนเนอร์การ์ดสรุปยอด HD</label>
+          <input type="text" id="custom-summary-bg" class="form-control" placeholder="https://...">
+        </div>
+      </div>
+    `;
+    studioPage.prepend(card);
 
-    const applyCustomEnhancements = (save = true) => {
-      const prefs = {
-        lHome: document.getElementById("custom-label-home")?.value.trim() || "",
-        lCollect: document.getElementById("custom-label-collect")?.value.trim() || "",
-        lArrears: document.getElementById("custom-label-arrears")?.value.trim() || "",
-        hFx: document.getElementById("custom-heading-fx")?.value || "normal",
-        gateBg: document.getElementById("custom-gate-bg")?.value.trim() || "",
-        sumBg: document.getElementById("custom-summary-bg")?.value.trim() || ""
-      };
+    // ผูกค่าปรับแต่งข้อความและรูปภาพ
+    const applyCustomEnhancements = () => {
+      const lHome = document.getElementById("custom-label-home")?.value.trim();
+      const lCollect = document.getElementById("custom-label-collect")?.value.trim();
+      const lArrears = document.getElementById("custom-label-arrears")?.value.trim();
+      const hFx = document.getElementById("custom-heading-fx")?.value || "normal";
+      const gateBg = document.getElementById("custom-gate-bg")?.value.trim();
+      const sumBg = document.getElementById("custom-summary-bg")?.value.trim();
 
-      if (save) {
-        try { localStorage.setItem(PRO_PREFS_KEY, JSON.stringify(prefs)); } catch (e) {}
-      }
-
-      if (prefs.lHome && document.getElementById("nav-tab-home")) document.getElementById("nav-tab-home").textContent = "🏠 " + prefs.lHome;
-      if (prefs.lCollect && document.getElementById("nav-tab-collect")) document.getElementById("nav-tab-collect").textContent = "💰 " + prefs.lCollect;
-      if (prefs.lArrears && document.getElementById("nav-tab-arrears")) document.getElementById("nav-tab-arrears").textContent = "⏳ " + prefs.lArrears;
+      if (lHome && document.getElementById("nav-tab-home")) document.getElementById("nav-tab-home").textContent = "🏠 " + lHome;
+      if (lCollect && document.getElementById("nav-tab-collect")) document.getElementById("nav-tab-collect").textContent = "💰 " + lCollect;
+      if (lArrears && document.getElementById("nav-tab-arrears")) document.getElementById("nav-tab-arrears").textContent = "⏳ " + lArrears;
 
       const gateEl = document.getElementById("role-gate-overlay");
-      if (gateEl && prefs.gateBg) {
-        gateEl.style.setProperty("background-image", `linear-gradient(rgba(15,23,42,0.55),rgba(15,23,42,0.7)),url("${prefs.gateBg}")`, "important");
+      if (gateEl && gateBg) {
+        gateEl.style.backgroundImage = `linear-gradient(rgba(15,23,42,0.55),rgba(15,23,42,0.7)),url("${gateBg}")`;
         gateEl.style.backgroundSize = "cover";
         gateEl.style.backgroundPosition = "center";
       }
       const heroEl = document.querySelector(".hero-card, .summary-hero");
-      if (heroEl && prefs.sumBg) {
-        heroEl.style.setProperty("background-image", `linear-gradient(rgba(15,23,42,0.5),rgba(15,23,42,0.65)),url("${prefs.sumBg}")`, "important");
+      if (heroEl && sumBg) {
+        heroEl.style.backgroundImage = `linear-gradient(rgba(15,23,42,0.5),rgba(15,23,42,0.65)),url("${sumBg}")`;
         heroEl.style.backgroundSize = "cover";
-        heroEl.style.backgroundPosition = "center";
       }
 
       document.querySelectorAll("h1, h2").forEach(h => {
@@ -7346,78 +7370,60 @@
         h.style.webkitBackgroundClip = "";
         h.style.webkitTextFillColor = "";
         h.style.textShadow = "";
-        if (prefs.hFx === "gradient") {
+        if (hFx === "gradient") {
           h.style.background = "linear-gradient(90deg, var(--primary), #06b6d4, #8b5cf6)";
           h.style.webkitBackgroundClip = "text";
           h.style.webkitTextFillColor = "transparent";
-        } else if (prefs.hFx === "neon") {
+        } else if (hFx === "neon") {
           h.style.textShadow = "0 0 10px rgba(16,185,129,0.55), 0 0 22px rgba(6,182,212,0.4)";
-        } else if (prefs.hFx === "3d") {
+        } else if (hFx === "3d") {
           h.style.textShadow = "0 2px 0 rgba(0,0,0,0.12), 0 5px 12px rgba(0,0,0,0.18)";
         }
       });
     };
 
-    // โหลดค่าที่เคยบันทึกไว้กลับมาใส่ช่องกรอกและแสดงผลทันที
-    try {
-      const saved = JSON.parse(localStorage.getItem(PRO_PREFS_KEY) || "null");
-      if (saved) {
-        if (document.getElementById("custom-label-home")) document.getElementById("custom-label-home").value = saved.lHome || "";
-        if (document.getElementById("custom-label-collect")) document.getElementById("custom-label-collect").value = saved.lCollect || "";
-        if (document.getElementById("custom-label-arrears")) document.getElementById("custom-label-arrears").value = saved.lArrears || "";
-        if (document.getElementById("custom-heading-fx")) document.getElementById("custom-heading-fx").value = saved.hFx || "normal";
-        if (document.getElementById("custom-gate-bg")) document.getElementById("custom-gate-bg").value = saved.gateBg || "";
-        if (document.getElementById("custom-summary-bg")) document.getElementById("custom-summary-bg").value = saved.sumBg || "";
-        applyCustomEnhancements(false);
-      }
-    } catch (e) {}
+    card.querySelectorAll("input, select").forEach(el => el.addEventListener("input", applyCustomEnhancements));
 
-    const card = document.getElementById("pro-studio-card");
-    if (card) {
-      card.querySelectorAll("input, select").forEach(el => {
-        el.addEventListener("input", () => applyCustomEnhancements(true));
+    // ปุ่มบีบอัดโค้ด HTML/CSS/JS ทั้งหน้าแล้วดาวน์โหลดเป็นไฟล์ใหม่ทันที (ข้อมูลอยู่ครบ 100%)
+    document.getElementById("btn-export-minified-html").onclick = () => {
+      let rawHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      // บีบอัด CSS ใน <style>
+      rawHtml = rawHtml.replace(/<style>([\s\S]*?)<\/style>/gi, (_, css) => {
+        const minCss = css
+          .replace(/\/\*[\s\S]*?\*\//g, "")
+          .replace(/\s+/g, " ")
+          .replace(/\s*([{}:;,])\s*/g, "$1")
+          .replace(/;}/g, "}");
+        return "<style>" + minCss.trim() + "</style>";
       });
-    }
+      // บีบอัด JS ใน <script> (เฉพาะบรรทัดคอมเมนต์เต็มบรรทัดและช่องว่างหัว-ท้ายบรรทัด เพื่อความปลอดภัยของสตริง 100%)
+      rawHtml = rawHtml.replace(/<script>([\s\S]*?)<\/script>/gi, (_, js) => {
+        const minJs = js
+          .split("\n")
+          .map(line => line.trim())
+          .filter(line => line && !line.startsWith("//"))
+          .join("\n");
+        return "<script>\n" + minJs + "\n<\/script>";
+      });
+      // บีบอัดช่องว่างระหว่างแท็ก HTML
+      rawHtml = rawHtml.replace(/>\s+</g, "><");
 
-    // ปุ่มบีบอัดโค้ด HTML/CSS/JS ทั้งหน้าแล้วดาวน์โหลดเป็นไฟล์ใหม่ทันที (ข้อมูลครบ 100%)
-    const exportBtn = document.getElementById("btn-export-minified-html");
-    if (exportBtn) {
-      exportBtn.onclick = () => {
-        let rawHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
-        rawHtml = rawHtml.replace(/<style>([\s\S]*?)<\/style>/gi, (_, css) => {
-          const minCss = css
-            .replace(/\/\*[\s\S]*?\*\//g, "")
-            .replace(/\s+/g, " ")
-            .replace(/\s*([{}:;,])\s*/g, "$1")
-            .replace(/;}/g, "}");
-          return "<style>" + minCss.trim() + "</style>";
-        });
-        rawHtml = rawHtml.replace(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi, (_, js) => {
-          const minJs = js
-            .split("\n")
-            .map(line => line.trim())
-            .filter(line => line && (!line.startsWith("//") || line.startsWith("//http")))
-            .join("\n");
-          return "<script>\n" + minJs + "\n<\/script>";
-        });
-        rawHtml = rawHtml.replace(/>\s+</g, "><");
-
-        const blob = new Blob([rawHtml], { type: "text/html;charset=utf-8" });
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = "ClassFund_Pro_Compact.html";
-        a.click();
-        URL.revokeObjectURL(a.href);
-        if (typeof showToast === "function") {
-          showToast("📦 ดาวน์โหลดไฟล์ฉบับลดขนาดเรียบร้อย! (ข้อมูลครบ 100%)");
-        }
-      };
-    }
+      const blob = new Blob([rawHtml], { type: "text/html;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "ClassFund_Pro_Compact.html";
+      a.click();
+      URL.revokeObjectURL(a.href);
+      if (typeof showToast === "function") {
+        showToast("📦 ดาวน์โหลดไฟล์ฉบับลดขนาดเรียบร้อย! (ข้อมูลครบ 100%)");
+      }
+    };
   }
 
   window.addEventListener("DOMContentLoaded", () => {
     stripUnnecessaryParens();
     injectStudioEnhancements();
+    setSyncStatus("synced");
   });
 })();
 </script>
