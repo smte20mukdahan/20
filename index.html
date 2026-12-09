@@ -3668,6 +3668,19 @@
       };
     }
 
+    window.addEventListener("storage", (ev) => {
+      if (ev.key === STORAGE_KEY && ev.newValue) {
+        try {
+          const parsed = JSON.parse(ev.newValue);
+          appState = { ...appState, ...parsed, gasUrl: EMBEDDED_GAS_URL };
+          sanitizeAppState();
+          applyAllSettings();
+          if (isAdmin) populateSettingsForm();
+          renderAll();
+        } catch (e) {}
+      }
+    });
+
     // ==================== MAINTENANCE COUNTDOWN & AUTO-OPEN (PRIORITY 2) ====================
     let maintTickerId = null;
     function setMaintQuickCountdown(minutes) {
@@ -3761,6 +3774,7 @@
         appState.students = JSON.parse(JSON.stringify(DEFAULT_STUDENTS));
       }
       if (!appState.payments || typeof appState.payments !== "object") appState.payments = {};
+      if (!appState.paymentUpdatedAt || typeof appState.paymentUpdatedAt !== "object") appState.paymentUpdatedAt = {};
       if (!appState.verifiedSlips || typeof appState.verifiedSlips !== "object") appState.verifiedSlips = {};
       if (!Array.isArray(appState.issueReports)) appState.issueReports = [];
       if (!Array.isArray(appState.auditLogs)) appState.auditLogs = [];
@@ -4092,6 +4106,49 @@
       return jsonStr;
     }
 
+    let lastLocalPushAt = 0;
+
+    function mergePaymentsState(remotePayments = {}, localPayments = {}, remoteUpdatedMap = {}, localUpdatedMap = {}) {
+      const merged = { ...remotePayments };
+      const mergedTimestamps = { ...remoteUpdatedMap };
+      const allKeys = new Set([...Object.keys(remotePayments || {}), ...Object.keys(localPayments || {})]);
+
+      allKeys.forEach((key) => {
+        const rTs = Number(remoteUpdatedMap[key] || 0);
+        const lTs = Number(localUpdatedMap[key] || 0);
+        const hasLocal = Object.prototype.hasOwnProperty.call(localPayments, key);
+        const hasRemote = Object.prototype.hasOwnProperty.call(remotePayments, key);
+
+        if (lTs > rTs) {
+          if (hasLocal && localPayments[key] !== null && localPayments[key] !== false && localPayments[key] !== 0) {
+            merged[key] = localPayments[key];
+          } else {
+            delete merged[key];
+          }
+          mergedTimestamps[key] = lTs;
+        } else if (rTs > lTs) {
+          if (hasRemote && remotePayments[key] !== null && remotePayments[key] !== false && remotePayments[key] !== 0) {
+            merged[key] = remotePayments[key];
+          } else {
+            delete merged[key];
+          }
+          mergedTimestamps[key] = rTs;
+        } else {
+          const rVal = remotePayments[key];
+          const lVal = localPayments[key];
+          if (rVal === true || lVal === true) {
+            merged[key] = true;
+          } else if (typeof rVal === "number" || typeof lVal === "number") {
+            const maxNum = Math.max(Number(rVal) || 0, Number(lVal) || 0);
+            if (maxNum > 0) merged[key] = maxNum;
+            else delete merged[key];
+          }
+        }
+      });
+
+      return { merged, mergedTimestamps };
+    }
+
     async function pushToGoogleSheets(retryCount = 0) {
       if (!appState.gasUrl) return;
       isPushing = true;
@@ -4099,11 +4156,14 @@
       setSyncStatus("syncing", "ระบบกำลังประมวลผล");
 
       try {
+        const nowTs = Date.now();
+        appState.lastModified = nowTs;
         const payload = {
-          lastModified: appState.lastModified || Date.now(),
+          lastModified: nowTs,
           students: appState.students,
           parts: appState.parts,
           payments: appState.payments,
+          paymentUpdatedAt: appState.paymentUpdatedAt || {},
           verifiedSlips: appState.verifiedSlips,
           issueReports: appState.issueReports,
           auditLogs: appState.auditLogs,
@@ -4120,6 +4180,8 @@
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: safeBody
         });
+        lastLocalPushAt = Date.now();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
         setSyncStatus("synced", "ระบบพร้อมใช้งาน");
       } catch (err) {
         if (retryCount < 2) {
@@ -4134,7 +4196,7 @@
             pendingPushAgain = false;
             pushToGoogleSheets(0);
           }
-        }, 300);
+        }, 350);
       }
     }
 
@@ -4142,11 +4204,12 @@
       if (!appState.gasUrl || isPushing || pendingPushAgain) return;
       if (!silent) setSyncStatus("syncing", "ระบบกำลังประมวลผล");
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 7500);
+      const timeoutId = setTimeout(() => controller.abort(), 8500);
 
       try {
         const res = await fetch(appState.gasUrl + "?t=" + Date.now(), {
           redirect: "follow",
+          cache: "no-store",
           signal: controller.signal
         });
         clearTimeout(timeoutId);
@@ -4157,32 +4220,44 @@
         if (data && Array.isArray(data.students) && data.students.length > 0) {
           const remoteTs = Number(data.lastModified || 0);
           const localTs = Number(appState.lastModified || 0);
-          if (silent && localTs > 0 && remoteTs > 0 && (localTs - remoteTs) > 1500) {
+          const justPushedLocally = (Date.now() - lastLocalPushAt) < 3500;
+
+          if (silent && justPushedLocally && localTs > remoteTs) {
             setSyncStatus("synced", "ระบบพร้อมใช้งาน");
             return;
           }
 
-          if (silent && isAdmin && remoteTs > 0 && localTs > 0 && remoteTs <= localTs) {
-            setSyncStatus("synced", "ระบบพร้อมใช้งาน");
-            return;
+          const { merged: mergedPayments, mergedTimestamps } = mergePaymentsState(
+            data.payments || {},
+            appState.payments || {},
+            data.paymentUpdatedAt || {},
+            appState.paymentUpdatedAt || {}
+          );
+
+          const mergedSlips = { ...(appState.verifiedSlips || {}), ...(data.verifiedSlips || {}) };
+          const shouldAdoptRemoteCore = !silent || remoteTs >= localTs || localTs === 0;
+
+          if (shouldAdoptRemoteCore) {
+            appState.lastModified = Math.max(remoteTs, localTs) || Date.now();
+            appState.students = data.students.map((st, idx) => ({
+              id: st.id || (idx + 1),
+              no: st.no || (idx + 1),
+              studentCode: st.studentCode !== undefined ? st.studentCode : "",
+              name: st.name || `นักเรียนคนที่ ${idx + 1}`
+            }));
+            appState.parts = data.parts || appState.parts;
+            appState.issueReports = data.issueReports || appState.issueReports || [];
+            appState.auditLogs = data.auditLogs || appState.auditLogs || [];
+            appState.transactions = data.transactions || appState.transactions;
+            if (data.patchNotes) appState.patchNotes = data.patchNotes;
+            if (data.settings) appState.settings = { ...appState.settings, ...data.settings };
+            if (data.adminPass) appState.adminPass = data.adminPass;
           }
 
-          appState.lastModified = remoteTs || Date.now();
-          appState.students = data.students.map((st, idx) => ({
-            id: st.id || (idx + 1),
-            no: st.no || (idx + 1),
-            studentCode: st.studentCode !== undefined ? st.studentCode : "",
-            name: st.name || `นักเรียนคนที่ ${idx + 1}`
-          }));
-          appState.parts = data.parts || appState.parts;
-          appState.payments = data.payments || {};
-          appState.verifiedSlips = data.verifiedSlips || appState.verifiedSlips || {};
-          appState.issueReports = data.issueReports || appState.issueReports || [];
-          appState.auditLogs = data.auditLogs || appState.auditLogs || [];
-          appState.transactions = data.transactions || appState.transactions;
-          if (data.patchNotes) appState.patchNotes = data.patchNotes;
-          if (data.settings) appState.settings = { ...appState.settings, ...data.settings };
-          if (data.adminPass) appState.adminPass = data.adminPass;
+          const prevPaymentsJson = JSON.stringify(appState.payments || {});
+          appState.payments = mergedPayments;
+          appState.paymentUpdatedAt = mergedTimestamps;
+          appState.verifiedSlips = mergedSlips;
 
           sanitizeAppState();
           localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
@@ -4191,6 +4266,12 @@
           if (isAdmin) populateSettingsForm();
           renderAll();
           setSyncStatus("synced", "ระบบพร้อมใช้งาน");
+
+          const remotePaymentsJson = JSON.stringify(data.payments || {});
+          if (JSON.stringify(mergedPayments) !== remotePaymentsJson && prevPaymentsJson !== remotePaymentsJson) {
+            schedulePushSync();
+          }
+
           if (!silent) showToast("✅ ซิงค์ข้อมูลล่าสุดเรียบร้อย");
         } else {
           setSyncStatus("synced", "ระบบพร้อมใช้งาน");
@@ -5021,11 +5102,14 @@
         if (gate) gate.classList.add("hidden");
         closeModal("login-modal");
         populateSettingsForm();
-        addAuditLog("AUTH", "เข้าสู่ระบบผู้ดูแลระบบสำเร็จ");
         updateRoleBadgeUI();
         applyAllSettings();
-        saveData(true);
         playSound("success");
+        // ดึงข้อมูลล่าสุดจาก Cloud ก่อน เพื่อป้องกันการเอาข้อมูลเริ่มต้นในเครื่องใหม่ไปทับยอดชำระบน Cloud
+        pullFromGoogleSheets(true).then(() => {
+          addAuditLog("AUTH", "เข้าสู่ระบบผู้ดูแลระบบสำเร็จ");
+          saveData(true);
+        });
         showToast(appState.settings.msgLoginOk || "✅ เข้าสู่ระบบผู้ดูแลระบบสำเร็จ");
       } else {
         playSound("error");
@@ -5470,11 +5554,14 @@
 
       if (collectClickMode === "full") {
         playSound("click");
+        if (!appState.paymentUpdatedAt) appState.paymentUpdatedAt = {};
         if (currentPaid >= required && required > 0) {
           delete appState.payments[key];
+          appState.paymentUpdatedAt[key] = Date.now();
           addAuditLog("PAYMENT", `ยกเลิกติ๊กจ่าย ${st.name} ${part.title} ครั้งที่ ${sessionNum}`);
         } else {
           appState.payments[key] = true;
+          appState.paymentUpdatedAt[key] = Date.now();
           addAuditLog("PAYMENT", `ติ๊กจ่ายครบ ${st.name} ${part.title} ครั้งที่ ${sessionNum} ${required} ฿`);
         }
         saveData(true);
@@ -5507,6 +5594,7 @@
     function savePartialPaymentValue(amountVal) {
       const key = document.getElementById("partial-pay-key").value;
       const required = Number(document.getElementById("partial-pay-required").value || 0);
+      if (!appState.paymentUpdatedAt) appState.paymentUpdatedAt = {};
       if (amountVal <= 0) {
         delete appState.payments[key];
       } else if (amountVal >= required) {
@@ -5514,6 +5602,7 @@
       } else {
         appState.payments[key] = amountVal;
       }
+      appState.paymentUpdatedAt[key] = Date.now();
       addAuditLog("PAYMENT", `อัปเดตยอดจ่ายบางส่วน ${amountVal} / ${required} ฿`);
       closeModal("partial-pay-modal");
       saveData(true);
@@ -5533,11 +5622,14 @@
       });
       if (!ok) return;
 
+      if (!appState.paymentUpdatedAt) appState.paymentUpdatedAt = {};
+      const batchTs = Date.now();
       appState.students.forEach(st => {
         for (let s = 1; s <= part.sessions; s++) {
           const key = `${part.id}_${st.id}_${s}`;
           if (setPaid) appState.payments[key] = true;
           else delete appState.payments[key];
+          appState.paymentUpdatedAt[key] = batchTs;
         }
       });
       addAuditLog("PAYMENT", `${setPaid ? "ติ๊กจ่ายครบทั้งพาร์ท" : "ล้างการติ๊กทั้งพาร์ท"}: ${part.title}`);
@@ -6532,9 +6624,11 @@
             if (owed <= 0) return;
 
             const payNow = Math.min(remainingPool, owed);
+            if (!appState.paymentUpdatedAt) appState.paymentUpdatedAt = {};
             const newTotal = curPaid + payNow;
             const key = `${part.id}_${studentId}_${s}`;
             appState.payments[key] = newTotal >= req ? true : newTotal;
+            appState.paymentUpdatedAt[key] = Date.now();
             remainingPool -= payNow;
             const lbl = (part.labels && part.labels[s]) ? part.labels[s] : `ว.${s}`;
             settledLabels.push(`${lbl} (${payNow}฿)`);
