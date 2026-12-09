@@ -3511,12 +3511,14 @@
         document.getElementById("role-gate-overlay").classList.add("hidden");
         backToGateSelect();
         populateSettingsForm();
-        addAuditLog("AUTH", "เข้าสู่ระบบผู้ดูแลระบบสำเร็จ");
         updateRoleBadgeUI();
         applyAllSettings();
-        saveData(true);
         resetToHome();
         playSound("success");
+        pullFromGoogleSheets(true).then(() => {
+          addAuditLog("AUTH", "เข้าสู่ระบบผู้ดูแลระบบสำเร็จ");
+          saveData(true);
+        });
         showToast(appState.settings.msgLoginOk || "✅ เข้าสู่ระบบผู้ดูแลระบบสำเร็จ");
       } else {
         playSound("error");
@@ -5062,11 +5064,13 @@
         if (gateEl) gateEl.classList.add("hidden");
         hideMaintAdminForm();
         populateSettingsForm();
-        addAuditLog("AUTH", "เข้าสู่ระบบผู้ดูแลระบบจากหน้าปิดปรับปรุงสำเร็จ");
         updateRoleBadgeUI();
         applyAllSettings();
-        saveData(true);
         playSound("success");
+        pullFromGoogleSheets(true).then(() => {
+          addAuditLog("AUTH", "เข้าสู่ระบบผู้ดูแลระบบจากหน้าปิดปรับปรุงสำเร็จ");
+          saveData(true);
+        });
         showToast(appState.settings.msgLoginOk || "✅ เข้าสู่ระบบผู้ดูแลระบบสำเร็จ");
       } else {
         playSound("error");
@@ -5430,8 +5434,9 @@
 
         const showCode = isAdmin || appState.settings.permShowContact;
         const codeText = (showCode && st.studentCode) ? `<div style="font-size:0.73rem; color:var(--text-muted);">รหัส: ${st.studentCode}</div>` : "";
-        const payBtn = (owed > 0 && (isAdmin || appState.settings.permShowQr))
-          ? `<button type="button" class="btn btn-sm" style="padding:4px 10px; font-size:0.75rem;" onclick="openQrForSpecificSession(${st.id}, ${targetPart.id}, ${targetS}, ${owed})">📱 สแกนจ่าย ${owed} ฿</button>`
+        const showQrAllowed = isAdmin || (appState.settings.permShowQr !== false && appState.settings.permShowQr !== "false");
+        const payBtn = (owed > 0 && showQrAllowed)
+          ? `<button type="button" class="btn btn-sm" style="padding:4px 10px; font-size:0.75rem; margin-top:2px;" onclick="openQrForSpecificSession(${st.id}, ${targetPart.id}, ${targetS}, ${owed})">📱 สแกนจ่าย ${owed} ฿</button>`
           : "";
 
         const card = document.createElement("div");
@@ -5678,7 +5683,7 @@
       if (!tbody) return;
       tbody.innerHTML = "";
 
-      const canPay = isAdmin || appState.settings.permShowQr;
+      const canPay = isAdmin || (appState.settings.permShowQr !== false && appState.settings.permShowQr !== "false");
       let filteredGrandTotal = 0;
       let debtorCount = 0;
 
@@ -6430,7 +6435,7 @@
     }
 
     function openQrModal() {
-      if (!isAdmin && !appState.settings.permShowQr) {
+      if (!isAdmin && (appState.settings.permShowQr === false || appState.settings.permShowQr === "false")) {
         showToast("🔒 แอดมินปิดระบบสแกนจ่ายชั่วคราว");
         return;
       }
@@ -6444,7 +6449,7 @@
     }
 
     function openQrForArrears(studentId, partFilter, totalOwed) {
-      if (!isAdmin && !appState.settings.permShowQr) return;
+      if (!isAdmin && (appState.settings.permShowQr === false || appState.settings.permShowQr === "false")) return;
       playSound("click");
       document.getElementById("qr-modal-title").textContent = "📱 สแกนจ่ายรวมยอดค้าง & ส่งสลิป";
       document.getElementById("slip-file-input").value = "";
@@ -6458,7 +6463,7 @@
     }
 
     function openQrForSpecificSession(studentId, partId, sessionNum, owedAmt) {
-      if (!isAdmin && !appState.settings.permShowQr) return;
+      if (!isAdmin && (appState.settings.permShowQr === false || appState.settings.permShowQr === "false")) return;
       playSound("click");
       document.getElementById("qr-modal-title").textContent = "📱 สแกนจ่ายประจำสัปดาห์ & ส่งสลิป";
       document.getElementById("slip-file-input").value = "";
@@ -7218,7 +7223,7 @@
       if (s.uiAnimMode === "neon-pulse") document.body.classList.add("anim-card-hover", "anim-neon-pulse");
 
       document.getElementById("block-stats").style.display = (isAdmin || s.permShowStats) ? "grid" : "none";
-      document.getElementById("btn-hero-qr").style.display = (isAdmin || s.permShowQr) ? "inline-flex" : "none";
+      document.getElementById("btn-hero-qr").style.display = (isAdmin || (s.permShowQr !== false && s.permShowQr !== "false")) ? "inline-flex" : "none";
       if (document.getElementById("menu-item-report")) {
         document.getElementById("menu-item-report").style.display = (isAdmin || s.permShowReport) ? "flex" : "none";
       }
