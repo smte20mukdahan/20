@@ -1375,7 +1375,7 @@
   <canvas id="festival-canvas"></canvas>
 
   <!-- Hidden HTML5 Audio Element -->
-  <audio id="bgm-audio-element" loop preload="none"></audio>
+  <audio id="bgm-audio-element" loop preload="auto" playsinline></audio>
 
   <!-- ==================== 1. LANDING / GATE PAGE (NO "GOD MODE" TEXT) ==================== -->
   <div id="entry-gate-overlay" class="active">
@@ -2375,16 +2375,16 @@
             <div class="grid-2">
               <div class="form-group">
                 <label>เปิดใช้งานเพลงพื้นหลัง</label>
-                <select id="cfg-bgm-enabled">
+                <select id="cfg-bgm-enabled" onchange="onLiveBgmSettingChange()">
                   <option value="false">ปิดเครื่องเล่นเพลงพื้นหลัง</option>
                   <option value="true">🎵 เปิดเครื่องเล่นเพลงพื้นหลัง</option>
                 </select>
               </div>
               <div class="form-group">
-                <label>เล่นอัตโนมัติเมื่อแตะหน้าจอ</label>
-                <select id="cfg-bgm-autoplay">
+                <label>เล่นอัตโนมัติเมื่อเข้าเว็บ / แตะหน้าจอ</label>
+                <select id="cfg-bgm-autoplay" onchange="onLiveBgmSettingChange()">
                   <option value="false">รอให้ผู้ใช้กดปุ่มเล่นเอง</option>
-                  <option value="true">เล่นอัตโนมัติทันทีที่แตะหน้าจอ</option>
+                  <option value="true">เล่นอัตโนมัติทันที</option>
                 </select>
               </div>
             </div>
@@ -3315,6 +3315,7 @@
     }
 
     // ==================== AUDIO UNLOCKER ON FIRST GESTURE ====================
+    let bgmUserPaused = false;
     function unlockAudioEngine() {
       if (!audioCtx) {
         const AudioContext = window.AudioContext || window.webkitAudioContext;
@@ -3324,12 +3325,12 @@
         audioCtx.resume().catch(() => {});
       }
       audioUnlocked = true;
-      if (appState.settings.bgmEnabled && appState.settings.bgmAutoplay && !isBgmPlaying && !isMuted) {
-        startBgmPlayback();
+      if (appState.settings.bgmEnabled && appState.settings.bgmAutoplay && !isBgmPlaying && !isMuted && !bgmUserPaused) {
+        startBgmPlayback(true);
       }
     }
-    ["pointerdown", "touchstart", "keydown"].forEach(evt => {
-      document.addEventListener(evt, unlockAudioEngine, { once: true, passive: true });
+    ["pointerdown", "touchstart", "click", "keydown"].forEach(evt => {
+      document.addEventListener(evt, unlockAudioEngine, { passive: true });
     });
 
     // ==================== LOW-SPEC MODE ====================
@@ -3748,7 +3749,7 @@
         if (appState.gasUrl && !isPushing && !isPulling && !pendingPushAgain && document.visibilityState === "visible") {
           pullFromGoogleSheets(true);
         }
-      }, 12000);
+      }, 10000);
 
       startMaintenanceCountdownTicker();
 
@@ -4060,7 +4061,7 @@
       isPulling = true;
       if (!silent) setSyncStatus("syncing", "ระบบกำลังประมวลผล");
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 20000);
+      const timeoutId = setTimeout(() => controller.abort(), 16000);
 
       try {
         const res = await fetch(appState.gasUrl + "?t=" + Date.now(), {
@@ -4243,6 +4244,19 @@
       }
     }
 
+    function onLiveBgmSettingChange() {
+      const enabled = document.getElementById("cfg-bgm-enabled")?.value === "true";
+      const autoplay = document.getElementById("cfg-bgm-autoplay")?.value === "true";
+      const bgmPlayer = document.getElementById("floating-bgm-player");
+      if (bgmPlayer) bgmPlayer.classList.toggle("visible", enabled);
+      if (enabled && autoplay && !isMuted) {
+        bgmUserPaused = false;
+        startBgmPlayback(false);
+      } else if (!enabled && isBgmPlaying) {
+        pauseBgmPlayback(false);
+      }
+    }
+
     function onBgmSourceTypeChange() {
       const srcType = document.getElementById("cfg-bgm-source-type").value;
       const wrap = document.getElementById("bgm-url-input-wrap");
@@ -4269,7 +4283,8 @@
       let step = 0;
       const playStep = () => {
         if (isMuted || !isBgmPlaying) return;
-        const vol = Math.max(0.01, Math.min(0.25, ((Number(appState.settings.bgmVolume) || 35) / 100) * 0.16));
+        const rawVol = document.getElementById('cfg-bgm-volume')?.value || appState.settings.bgmVolume || 35;
+        const vol = Math.max(0.01, Math.min(0.25, (Number(rawVol) / 100) * 0.16));
         const freq = seq[step % seq.length];
         step++;
         const now = audioCtx.currentTime;
@@ -4289,30 +4304,74 @@
       synthBgmTimer = setInterval(playStep, mode === "synth_musicbox" ? 950 : 1350);
     }
 
-    function startBgmPlayback() {
-      unlockAudioEngine();
+    function normalizeAudioUrl(url) {
+      if (!url || typeof url !== "string") return "";
+      const trimmed = url.trim();
+      const driveFileMatch = trimmed.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (driveFileMatch && driveFileMatch[1]) return `https://docs.google.com/uc?export=download&id=${driveFileMatch[1]}`;
+      const driveOpenMatch = trimmed.match(/drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/);
+      if (driveOpenMatch && driveOpenMatch[1]) return `https://docs.google.com/uc?export=download&id=${driveOpenMatch[1]}`;
+      return trimmed;
+    }
+
+    function startBgmPlayback(isAuto = false) {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
       const s = appState.settings;
       const audioEl = document.getElementById("bgm-audio-element");
-      const srcType = document.getElementById("cfg-bgm-source-type")?.value || s.bgmSourceType || "url";
-      const url = document.getElementById("cfg-bgm-url")?.value.trim() || s.bgmUrl || "";
-      const vol = Math.max(0.02, Math.min(1, (Number(document.getElementById("cfg-bgm-volume")?.value || s.bgmVolume || 35)) / 100));
-
-      isBgmPlaying = true;
-      updateBgmWidgetUI(true);
+      const studioActive = document.getElementById("page-studio")?.classList.contains("active");
+      const srcType = (studioActive && document.getElementById("cfg-bgm-source-type")?.value) || s.bgmSourceType || "synth_lofi";
+      const rawUrl = (studioActive && document.getElementById("cfg-bgm-url")?.value.trim()) || s.bgmUrl || "";
+      const url = normalizeAudioUrl(rawUrl);
+      const rawVol = (studioActive && document.getElementById("cfg-bgm-volume")?.value) || s.bgmVolume || 35;
+      const vol = Math.max(0.02, Math.min(1, Number(rawVol) / 100));
 
       if (srcType === "url" && url) {
         stopSynthBgm();
-        if (audioEl.src !== url) audioEl.src = url;
+        if (audioEl.getAttribute("data-current-url") !== url) {
+          audioEl.src = url;
+          audioEl.setAttribute("data-current-url", url);
+          audioEl.load();
+        }
         audioEl.volume = vol;
         audioEl.muted = isMuted;
-        audioEl.play().catch(() => { isBgmPlaying = false; updateBgmWidgetUI(false); });
+        const playPromise = audioEl.play();
+        if (playPromise !== undefined) {
+          playPromise.then(() => {
+            isBgmPlaying = true;
+            bgmUserPaused = false;
+            updateBgmWidgetUI(true);
+          }).catch(() => {
+            isBgmPlaying = false;
+            updateBgmWidgetUI(false);
+            if (!isAuto) showToast("⚠️ เบราว์เซอร์บล็อกการเล่นเสียง หรือลิงก์ไฟล์เสียงไม่รองรับ");
+          });
+        } else {
+          isBgmPlaying = true;
+          bgmUserPaused = false;
+          updateBgmWidgetUI(true);
+        }
       } else {
         if (audioEl) audioEl.pause();
+        if (audioCtx && audioCtx.state === "suspended") {
+          isBgmPlaying = false;
+          updateBgmWidgetUI(false);
+          return;
+        }
+        isBgmPlaying = true;
+        bgmUserPaused = false;
+        updateBgmWidgetUI(true);
         startSynthBgm(srcType === "synth_musicbox" ? "synth_musicbox" : "synth_lofi");
       }
     }
 
-    function pauseBgmPlayback() {
+    function pauseBgmPlayback(manual = false) {
+      if (manual) bgmUserPaused = true;
       isBgmPlaying = false;
       updateBgmWidgetUI(false);
       stopSynthBgm();
@@ -4321,8 +4380,12 @@
     }
 
     function toggleBgmPlayback() {
-      if (isBgmPlaying) pauseBgmPlayback();
-      else { if (isMuted) toggleAudioMute(); startBgmPlayback(); }
+      if (isBgmPlaying) pauseBgmPlayback(true);
+      else {
+        bgmUserPaused = false;
+        if (isMuted) toggleAudioMute();
+        startBgmPlayback(false);
+      }
     }
 
     function updateBgmWidgetUI(playing) {
@@ -5989,14 +6052,10 @@
     // ==================== ISSUE REPORTS & PATCH NOTES ====================
     function openReportModal() {
       if (appState.settings.permShowReport === false && !isAdmin) return showToast("🔒 ผู้ดูแลระบบปิดระบบแจ้งปัญหาชั่วคราว");
-      const modal = document.getElementById("report-modal");
-      modal.querySelectorAll(".admin-only, .admin-block").forEach(el => {
-        el.style.display = "none";
-      });
       document.getElementById("rep-sender").value = "";
       document.getElementById("rep-detail").value = "";
       document.getElementById("rep-image-input").value = "";
-      modal.classList.add("open");
+      document.getElementById("report-modal").classList.add("open");
     }
 
     function submitIssueReport() {
@@ -6491,7 +6550,11 @@
         document.getElementById("cfg-new-password").value = "";
       }
 
+      bgmUserPaused = false;
       applyAllSettings();
+      if (s.bgmEnabled && s.bgmAutoplay && !isMuted) {
+        startBgmPlayback(false);
+      }
       saveData(true);
       playSound("success");
       showToast("✅ บันทึกการตั้งค่าทั้งหมดและอัปเดตทุกเครื่องเรียบร้อย!");
@@ -6592,10 +6655,12 @@
         if (s.bgmEnabled) {
           bgmPlayer.classList.add("visible");
           document.getElementById("ui-bgm-title").textContent = s.bgmTitle || "เพลงพื้นหลัง";
-          if (s.bgmAutoplay && !isBgmPlaying && !isMuted && audioUnlocked) startBgmPlayback();
+          if (s.bgmAutoplay && !isBgmPlaying && !isMuted && !bgmUserPaused) {
+            startBgmPlayback(true);
+          }
         } else {
           bgmPlayer.classList.remove("visible");
-          if (isBgmPlaying) pauseBgmPlayback();
+          if (isBgmPlaying) pauseBgmPlayback(false);
         }
       }
 
