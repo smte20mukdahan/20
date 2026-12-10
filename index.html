@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ระบบจัดการเงินห้องเรียน - Class Fund V1.4.2</title>
+  <title>ระบบจัดการเงินห้องเรียน - Class Fund V1.4.3</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Charm:wght@400;700&family=Itim&family=Kanit:wght@300;400;500;600;700&family=Mali:wght@400;600;700&family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -1360,10 +1360,115 @@
       body.print-with-formal .export-clean-title-strip { display: none !important; }
     }
 
+    /* Smooth Scrollbar & Touch Scrolling for Category Tabs */
+    .nav-tabs {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      -webkit-overflow-scrolling: touch;
+      scroll-behavior: smooth;
+    }
+    .nav-tabs::-webkit-scrollbar { display: none; }
+
+    /* Responsive Device Layout Classes */
+    body.device-mobile .container { padding-bottom: 112px; }
+    body.device-mobile .navbar { padding: 8px 10px; gap: 8px; }
+    body.device-mobile .brand-logo { width: 40px; height: 40px; font-size: 1.15rem; }
+    body.device-mobile .brand-text h1 { font-size: 1rem; }
+    body.device-mobile .brand-text p { font-size: 0.72rem; }
+    body.device-mobile .navbar-category-row {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+      padding-top: 8px;
+    }
+    body.device-mobile .nav-tabs {
+      width: 100%;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      padding: 2px 4px 4px 2px;
+      mask-image: linear-gradient(to right, black 92%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to right, black 92%, transparent 100%);
+    }
+    body.device-mobile .nav-btn {
+      flex-shrink: 0;
+      padding: 7px 13px;
+      font-size: 0.82rem;
+    }
+    body.device-mobile .category-right-actions {
+      width: 100%;
+      justify-content: flex-end;
+      padding-top: 4px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.25);
+    }
+    body.device-mobile #bottom-left-hud {
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      justify-content: space-between;
+      background: var(--nav-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      padding: 6px 10px;
+      border-radius: 99px;
+      border: 1px solid var(--border-color);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+    }
+    body.device-mobile #bottom-role-pill {
+      box-shadow: none;
+      padding: 5px 10px;
+      font-size: 0.74rem;
+    }
+    body.device-mobile .hud-circle-btn {
+      width: 34px;
+      height: 34px;
+      font-size: 0.94rem;
+      box-shadow: none;
+    }
+    body.device-mobile #floating-bgm-player {
+      bottom: 64px;
+      left: 10px;
+      max-width: calc(100vw - 20px);
+    }
+
     @media (max-width: 768px) {
-      .navbar { padding: 10px 12px; }
-      .nav-tabs { flex-wrap: nowrap; overflow-x: auto; }
+      .navbar { padding: 8px 10px; gap: 8px; }
+      .navbar-category-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+      .nav-tabs {
+        width: 100%;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 4px;
+      }
       .nav-btn { flex-shrink: 0; }
+      .category-right-actions {
+        width: 100%;
+        justify-content: flex-end;
+        padding-top: 4px;
+        border-top: 1px dashed rgba(148, 163, 184, 0.25);
+      }
+      .container { padding: 0 12px 112px; }
+      #bottom-left-hud {
+        left: 10px;
+        right: 10px;
+        bottom: 10px;
+        justify-content: space-between;
+        background: var(--nav-bg);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        padding: 6px 10px;
+        border-radius: 99px;
+        border: 1px solid var(--border-color);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+      }
+      #bottom-role-pill { box-shadow: none; padding: 5px 10px; font-size: 0.74rem; }
+      .hud-circle-btn { width: 34px; height: 34px; font-size: 0.94rem; box-shadow: none; }
+      #floating-bgm-player { bottom: 64px; left: 10px; }
+      .hero-banner { padding: 20px 16px; }
+      .card { padding: 16px 14px; }
       .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
       .grid-2, .grid-3, .fun-widgets-grid { grid-template-columns: 1fr; }
     }
@@ -1375,7 +1480,7 @@
   <canvas id="festival-canvas"></canvas>
 
   <!-- Hidden HTML5 Audio Element -->
-  <audio id="bgm-audio-element" loop preload="none"></audio>
+  <audio id="bgm-audio-element" loop preload="auto" playsinline></audio>
 
   <!-- ==================== 1. LANDING / GATE PAGE (NO "GOD MODE" TEXT) ==================== -->
   <div id="entry-gate-overlay" class="active">
@@ -1384,7 +1489,7 @@
       <div id="entry-step-main">
         <div class="entry-logo-circle" id="entry-logo-main">💰</div>
         <h2 class="entry-title-text" id="entry-site-title-main">ระบบจัดการเงินห้องเรียน</h2>
-        <p class="entry-subtitle-text" id="entry-site-subtitle-main">โปร่งใส ตรวจสอบได้ 24 ชั่วโมง • อัปเดตข้อมูลแบบเรียลไทม์ V1.4.2</p>
+        <p class="entry-subtitle-text" id="entry-site-subtitle-main">โปร่งใส ตรวจสอบได้ 24 ชั่วโมง • อัปเดตข้อมูลแบบเรียลไทม์ V1.4.3</p>
 
         <button type="button" class="btn-entry-student" id="btn-entry-student-main" onclick="enterAsStudent()">
           🎓 เข้าสู่ระบบสำหรับนักเรียน / สมาชิก
@@ -1491,7 +1596,7 @@
         </span>
         <div id="top-version-pill" class="top-version-pill" onclick="switchTab('patch', document.getElementById('nav-tab-patch'))" title="เวอร์ชันระบบ (คลิกเพื่อดูรายละเอียดการอัปเดต)">
           <span class="ver-dot" id="ui-ver-dot"></span>
-          <span id="ui-top-version-text">Class Fund V1.4.2</span>
+          <span id="ui-top-version-text">Class Fund V1.4.3</span>
         </div>
       </div>
     </div>
@@ -1526,7 +1631,7 @@
 
   <!-- Marquee Banner -->
   <div class="marquee-wrap" id="ui-marquee-wrap">
-    <div class="marquee-text" id="ui-marquee-text">📢 ยินดีต้อนรับสู่ระบบจัดการเงินห้องเรียน V1.4.2 อัปเดตข้อมูลแบบเรียลไทม์ สแกนจ่ายและตรวจสลิปอัตโนมัติแม่นยำยิ่งขึ้น!</div>
+    <div class="marquee-text" id="ui-marquee-text">📢 ยินดีต้อนรับสู่ระบบจัดการเงินห้องเรียน V1.4.3 อัปเดตข้อมูลแบบเรียลไทม์ สแกนจ่ายและตรวจสลิปอัตโนมัติแม่นยำยิ่งขึ้น!</div>
   </div>
 
   <main class="container">
@@ -1537,7 +1642,7 @@
         <div class="hero-bg-layer" id="ui-hero-bg-layer"></div>
         <div id="hero-fx-layer"></div>
         <div>
-          <span id="ui-hero-badge" style="background: rgba(255,255,255,0.24); padding: 5px 14px; border-radius: 99px; font-size: 0.78rem; font-weight: 700; backdrop-filter: blur(6px);">CLASS FUND V1.4.2</span>
+          <span id="ui-hero-badge" style="background: rgba(255,255,255,0.24); padding: 5px 14px; border-radius: 99px; font-size: 0.78rem; font-weight: 700; backdrop-filter: blur(6px);">CLASS FUND V1.4.3</span>
           <h2 id="ui-hero-title" style="font-size: 1.6rem; margin: 10px 0 4px;">สรุปภาพรวมการเก็บเงินห้องเรียน</h2>
           <p id="ui-hero-desc" style="opacity: 0.95; font-size: 0.92rem;">สแกนจ่าย QR Code พร้อมระบบตรวจสอบสลิปอัจฉริยะ ตัดยอดค้างทันทีและซิงค์ข้อมูลทุกเครื่อง</p>
         </div>
@@ -2311,7 +2416,7 @@
                 </div>
                 <div class="form-group">
                   <label>ข้อความเวอร์ชัน</label>
-                  <input type="text" id="cfg-ver-text" value="Class Fund V1.4.2">
+                  <input type="text" id="cfg-ver-text" value="Class Fund V1.4.3">
                 </div>
               </div>
             </div>
@@ -2375,16 +2480,16 @@
             <div class="grid-2">
               <div class="form-group">
                 <label>เปิดใช้งานเพลงพื้นหลัง</label>
-                <select id="cfg-bgm-enabled">
+                <select id="cfg-bgm-enabled" onchange="onLiveBgmSettingChange()">
                   <option value="false">ปิดเครื่องเล่นเพลงพื้นหลัง</option>
                   <option value="true">🎵 เปิดเครื่องเล่นเพลงพื้นหลัง</option>
                 </select>
               </div>
               <div class="form-group">
-                <label>เงื่อนไขการเริ่มเล่นเพลงพื้นหลัง</label>
-                <select id="cfg-bgm-autoplay">
-                  <option value="false">กดปุ่มเล่นเอง (Manual Play)</option>
-                  <option value="true">เล่นอัตโนมัติเมื่อเข้าสู่หน้าหลัก (หลังผ่านหน้าต้อนรับ)</option>
+                <label>เล่นอัตโนมัติเมื่อเข้าเว็บ / แตะหน้าจอ</label>
+                <select id="cfg-bgm-autoplay" onchange="onLiveBgmSettingChange()">
+                  <option value="false">รอให้ผู้ใช้กดปุ่มเล่นเอง</option>
+                  <option value="true">เล่นอัตโนมัติทันที</option>
                 </select>
               </div>
             </div>
@@ -3047,7 +3152,7 @@
       </div>
       <input type="hidden" id="edit-patch-id">
       <div class="grid-3">
-        <div class="form-group"><label>เวอร์ชันระบบ</label><input type="text" id="edit-patch-version" placeholder="V1.4.2"></div>
+        <div class="form-group"><label>เวอร์ชันระบบ</label><input type="text" id="edit-patch-version" placeholder="V1.4.3"></div>
         <div class="form-group"><label>ป้ายหมวดหมู่ (Tag)</label><input type="text" id="edit-patch-tag" placeholder="MAJOR UPDATE"></div>
         <div class="form-group"><label>วันที่อัปเดต</label><input type="date" id="edit-patch-date"></div>
       </div>
@@ -3088,7 +3193,7 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    // ==================== EMBEDDED DATABASE & CONSTANTS (V1.4.2) ====================
+    // ==================== EMBEDDED DATABASE & CONSTANTS (V1.4.3) ====================
     const EMBEDDED_GAS_URL = "https://script.google.com/macros/s/AKfycbzT0JDF67JozwwZunqgRirfaHGoHgJwLejeGb3huAD1dwcJ6SuGO2BNfUPp1cN8dyu2TA/exec";
     const DEFAULT_ADMIN_PASS = "33896060853";
     const STORAGE_KEY = "class_fund_v14_0_realtime";
@@ -3115,11 +3220,23 @@
 
     const DEFAULT_PATCHES = [
       {
+        id: 2,
+        version: "V1.4.3",
+        tag: "MOBILE & SYNC UPGRADE",
+        date: "2026-12-10",
+        heading: "อัปเดต V1.4.3: ปรับหน้าจออัตโนมัติตามอุปกรณ์ (Responsive UI), แยกแถบหมวดหมู่ไม่ให้เครื่องมือเสริมบังบนมือถือ และเร่งความเร็วซิงค์ทุกเครื่องทุก 4 วินาที",
+        accentColor: "#0284c7",
+        bgColor: "#f0f9ff",
+        textColor: "#0f172a",
+        bannerImage: "",
+        body: "1. ระบบตรวจจับขนาดหน้าจอและประเภทอุปกรณ์อัตโนมัติ (มือถือ / แท็บเล็ต / คอมพิวเตอร์) พร้อมจัดวางองค์ประกอบให้พอดีกับหน้าจอทันที\n2. แก้ไขปัญหาแถบหมวดหมู่บนมือถือ: แยกปุ่มเครื่องมือเสริมและปุ่มแจ้งปัญหาลงแถวล่าง ทำให้เลื่อนดูแถบหมวดหมู่ได้เต็มหน้าจอและลื่นไหลไม่โดนบัง\n3. ปรับแถบเครื่องมือด้านล่าง (HUD) บนมือถือให้จัดชิดขอบพอดีไม่ทับซ้อนเนื้อหา\n4. อัปเกรดระบบซิงค์ข้อมูลข้ามอุปกรณ์ให้ทำงานเร็วขึ้นเป็นทุก 4 วินาที พร้อมซิงค์ทันทีเมื่อสลับกลับมาเปิดหน้าจอหรือเชื่อมต่ออินเทอร์เน็ต"
+      },
+      {
         id: 1,
-        version: "V1.4.2",
+        version: "V1.4.3",
         tag: "MAJOR UPGRADE",
         date: "2026-12-10",
-        heading: "อัปเดต V1.4.2: ยกระดับภาษาไทยให้เป็นธรรมชาติ, สแกนสลิปอัจฉริยะหลายระดับความชัด, รูปภาพความคมชัดสูง HD และกิจกรรมเสริมในห้อง",
+        heading: "อัปเดต V1.4.3: ยกระดับภาษาไทยให้เป็นธรรมชาติ, สแกนสลิปอัจฉริยะหลายระดับความชัด, รูปภาพความคมชัดสูง HD และกิจกรรมเสริมในห้อง",
         accentColor: "#059669",
         bgColor: "#ecfdf5",
         textColor: "#0f172a",
@@ -3160,10 +3277,10 @@
         signName3: "",
         siteTitle: "ระบบจัดการเงินห้องเรียน",
         siteSubtitle: "โปร่งใส ตรวจสอบได้ 24 ชั่วโมง",
-        heroBadge: "CLASS FUND V1.4.2",
+        heroBadge: "CLASS FUND V1.4.3",
         heroTitle: "สรุปภาพรวมการเก็บเงินห้องเรียน",
         heroDesc: "สแกนจ่าย QR Code พร้อมระบบตรวจสอบสลิปอัจฉริยะ ตัดยอดค้างทันทีและซิงค์ข้อมูลทุกเครื่อง",
-        marqueeText: "📢 ยินดีต้อนรับสู่ระบบจัดการเงินห้องเรียน V1.4.2 อัปเดตข้อมูลแบบเรียลไทม์ สแกนจ่ายและตรวจสลิปอัตโนมัติแม่นยำยิ่งขึ้น!",
+        marqueeText: "📢 ยินดีต้อนรับสู่ระบบจัดการเงินห้องเรียน V1.4.3 อัปเดตข้อมูลแบบเรียลไทม์ สแกนจ่ายและตรวจสลิปอัตโนมัติแม่นยำยิ่งขึ้น!",
         marqueeBg: "#064e3b",
         marqueeColor: "#ffffff",
         marqueeSpeed: 18,
@@ -3220,7 +3337,7 @@
         maintBgVideo: "",
         gateEnabled: true,
         gateTitle: "ระบบจัดการเงินห้องเรียน",
-        gateWelcome: "โปร่งใส ตรวจสอบได้ 24 ชั่วโมง • อัปเดตข้อมูลแบบเรียลไทม์ V1.4.2",
+        gateWelcome: "โปร่งใส ตรวจสอบได้ 24 ชั่วโมง • อัปเดตข้อมูลแบบเรียลไทม์ V1.4.3",
         gateBtnText: "🎓 เข้าสู่ระบบสำหรับนักเรียน / สมาชิก",
         gateBgImage: "",
         gateBgVideo: "",
@@ -3236,7 +3353,7 @@
         permShowContact: true,
         permShowReport: true,
         verBadgeVisible: true,
-        verBadgeText: "Class Fund V1.4.2",
+        verBadgeText: "Class Fund V1.4.3",
         sfxEnabled: true,
         sfxPack: "modern",
         sfxVolume: 70,
@@ -3262,7 +3379,6 @@
     let audioUnlocked = false;
     let isMuted = false;
     let isBgmPlaying = false;
-    let bgmUserPaused = false;
     let synthBgmTimer = null;
     let homeStatusFilter = "all";
     let collectClickMode = "full";
@@ -3316,6 +3432,7 @@
     }
 
     // ==================== AUDIO UNLOCKER ON FIRST GESTURE ====================
+    let bgmUserPaused = false;
     function unlockAudioEngine() {
       if (!audioCtx) {
         const AudioContext = window.AudioContext || window.webkitAudioContext;
@@ -3325,13 +3442,12 @@
         audioCtx.resume().catch(() => {});
       }
       audioUnlocked = true;
-      const isHomeAfterGate = hasEnteredApp && document.getElementById("page-home")?.classList.contains("active");
-      if (appState.settings.bgmEnabled && appState.settings.bgmAutoplay && isHomeAfterGate && !isBgmPlaying && !isMuted && !bgmUserPaused) {
-        startBgmPlayback();
+      if (appState.settings.bgmEnabled && appState.settings.bgmAutoplay && !isBgmPlaying && !isMuted && !bgmUserPaused) {
+        startBgmPlayback(true);
       }
     }
-    ["pointerdown", "touchstart", "keydown"].forEach(evt => {
-      document.addEventListener(evt, unlockAudioEngine, { once: true, passive: true });
+    ["pointerdown", "touchstart", "click", "keydown"].forEach(evt => {
+      document.addEventListener(evt, unlockAudioEngine, { passive: true });
     });
 
     // ==================== LOW-SPEC MODE ====================
@@ -3405,12 +3521,8 @@
       document.body.classList.remove("is-admin");
       updateEntryGateUI();
       updateRoleHudDisplay();
-      bgmUserPaused = false;
       switchTab("home", document.querySelector('.nav-btn[data-tab="home"]'));
       applyAllSettings();
-      if (appState.settings.bgmEnabled && appState.settings.bgmAutoplay && !isBgmPlaying && !isMuted) {
-        startBgmPlayback();
-      }
       showToast("🎓 ยินดีต้อนรับเข้าสู่ระบบจัดการเงินห้องเรียน");
     }
 
@@ -3463,12 +3575,8 @@
       updateRoleHudDisplay();
       populateSettingsForm();
       switchTab("home", document.querySelector('.nav-btn[data-tab="home"]'));
-      bgmUserPaused = false;
       addAuditLog("AUTH", "เข้าสู่ระบบผู้ดูแลระบบสำเร็จ");
       applyAllSettings();
-      if (appState.settings.bgmEnabled && appState.settings.bgmAutoplay && !isBgmPlaying && !isMuted) {
-        startBgmPlayback();
-      }
       saveData(true);
       playSound("success");
       showToast("✅ เข้าสู่ระบบผู้ดูแลระบบเรียบร้อยแล้ว");
@@ -3537,8 +3645,6 @@
       }
       isAdmin = false;
       hasEnteredApp = false;
-      bgmUserPaused = false;
-      if (isBgmPlaying) pauseBgmPlayback();
       document.body.classList.remove("is-admin");
       closeModal("user-settings-modal");
       closeModal("login-modal");
@@ -3743,8 +3849,24 @@
       else resolve(!!confirmed);
     }
 
-    // ==================== INITIALIZATION & REAL-TIME LISTENER ====================
+    // ==================== ADAPTIVE DEVICE LAYOUT DETECTOR ====================
+    function detectAndApplyDeviceLayout() {
+      const w = window.innerWidth;
+      const ua = navigator.userAgent || "";
+      const isMobile = w <= 768 || /Android|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+      const isTablet = !isMobile && (w <= 1024 || /iPad|Tablet/i.test(ua));
+      document.body.classList.remove("device-mobile", "device-tablet", "device-desktop");
+      if (isMobile) document.body.classList.add("device-mobile");
+      else if (isTablet) document.body.classList.add("device-tablet");
+      else document.body.classList.add("device-desktop");
+    }
+    window.addEventListener("resize", detectAndApplyDeviceLayout);
+    window.addEventListener("orientationchange", () => setTimeout(detectAndApplyDeviceLayout, 150));
+
+    // ==================== INITIALIZATION & MULTI-DEVICE REAL-TIME SYNC ====================
+    let lastKnownServerHash = "";
     window.addEventListener("DOMContentLoaded", () => {
+      detectAndApplyDeviceLayout();
       loadFromCache();
       loadDevicePrefs();
       applyLowSpecClass();
@@ -3756,11 +3878,12 @@
 
       pullFromGoogleSheets(true);
 
+      // Faster 4-second adaptive background sync across all devices
       setInterval(() => {
         if (appState.gasUrl && !isPushing && !isPulling && !pendingPushAgain && document.visibilityState === "visible") {
           pullFromGoogleSheets(true);
         }
-      }, 10000);
+      }, 4000);
 
       startMaintenanceCountdownTicker();
 
@@ -3768,6 +3891,21 @@
         if (document.visibilityState === "visible" && appState.gasUrl && !isPushing) {
           pullFromGoogleSheets(true);
         }
+      });
+
+      window.addEventListener("focus", () => {
+        if (appState.gasUrl && !isPushing && !isPulling) {
+          pullFromGoogleSheets(true);
+        }
+      });
+
+      window.addEventListener("online", () => {
+        setSyncStatus("syncing", "กำลังเชื่อมต่อข้อมูลใหม่...");
+        pullFromGoogleSheets(false);
+      });
+
+      window.addEventListener("offline", () => {
+        setSyncStatus("error", "ออฟไลน์ (ไม่มีอินเทอร์เน็ต)");
       });
     });
 
@@ -3782,6 +3920,20 @@
         }
       };
     }
+
+    window.addEventListener("storage", (ev) => {
+      if (ev.key === STORAGE_KEY && ev.newValue) {
+        try {
+          const parsed = JSON.parse(ev.newValue);
+          if (parsed && Number(parsed.lastModified || 0) > Number(appState.lastModified || 0)) {
+            appState = { ...appState, ...parsed };
+            sanitizeAppState();
+            applyAllSettings();
+            renderAll();
+          }
+        } catch (e) {}
+      }
+    });
 
     // ==================== MAINTENANCE COUNTDOWN ====================
     let maintTickerId = null;
@@ -3902,7 +4054,7 @@
       setSyncStatus("syncing", "ระบบกำลังประมวลผล");
       clearTimeout(syncTimer);
       if (isPushing) { pendingPushAgain = true; return; }
-      syncTimer = setTimeout(() => pushToGoogleSheets(), 300);
+      syncTimer = setTimeout(() => pushToGoogleSheets(), 150);
     }
 
     function normalizeImageUrl(url) {
@@ -4092,13 +4244,16 @@
         if (data && Array.isArray(data.students) && data.students.length > 0) {
           const remoteTs = Number(data.lastModified || 0);
           const localTs = Number(appState.lastModified || 0);
+          const remoteSig = `${remoteTs}_${Object.keys(data.payments || {}).length}_${(data.transactions || []).length}_${(data.issueReports || []).length}_${JSON.stringify(data.poll || {})}`;
 
-          if (silent && localTs > 0 && remoteTs > 0 && remoteTs <= localTs) {
+          // Always accept newer remote state, or if local has never synced with server yet
+          if (silent && lastKnownServerHash === remoteSig && localTs > 0 && remoteTs <= localTs) {
             setSyncStatus("synced", "ระบบพร้อมใช้งาน");
             return;
           }
 
-          appState.lastModified = remoteTs || Date.now();
+          lastKnownServerHash = remoteSig;
+          appState.lastModified = Math.max(remoteTs, Date.now());
           appState.students = data.students;
           appState.parts = data.parts || appState.parts;
           appState.payments = data.payments || {};
@@ -4255,6 +4410,19 @@
       }
     }
 
+    function onLiveBgmSettingChange() {
+      const enabled = document.getElementById("cfg-bgm-enabled")?.value === "true";
+      const autoplay = document.getElementById("cfg-bgm-autoplay")?.value === "true";
+      const bgmPlayer = document.getElementById("floating-bgm-player");
+      if (bgmPlayer) bgmPlayer.classList.toggle("visible", enabled);
+      if (enabled && autoplay && !isMuted) {
+        bgmUserPaused = false;
+        startBgmPlayback(false);
+      } else if (!enabled && isBgmPlaying) {
+        pauseBgmPlayback(false);
+      }
+    }
+
     function onBgmSourceTypeChange() {
       const srcType = document.getElementById("cfg-bgm-source-type").value;
       const wrap = document.getElementById("bgm-url-input-wrap");
@@ -4281,7 +4449,8 @@
       let step = 0;
       const playStep = () => {
         if (isMuted || !isBgmPlaying) return;
-        const vol = Math.max(0.01, Math.min(0.25, ((Number(appState.settings.bgmVolume) || 35) / 100) * 0.16));
+        const rawVol = document.getElementById('cfg-bgm-volume')?.value || appState.settings.bgmVolume || 35;
+        const vol = Math.max(0.01, Math.min(0.25, (Number(rawVol) / 100) * 0.16));
         const freq = seq[step % seq.length];
         step++;
         const now = audioCtx.currentTime;
@@ -4301,30 +4470,74 @@
       synthBgmTimer = setInterval(playStep, mode === "synth_musicbox" ? 950 : 1350);
     }
 
-    function startBgmPlayback() {
-      unlockAudioEngine();
+    function normalizeAudioUrl(url) {
+      if (!url || typeof url !== "string") return "";
+      const trimmed = url.trim();
+      const driveFileMatch = trimmed.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (driveFileMatch && driveFileMatch[1]) return `https://docs.google.com/uc?export=download&id=${driveFileMatch[1]}`;
+      const driveOpenMatch = trimmed.match(/drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/);
+      if (driveOpenMatch && driveOpenMatch[1]) return `https://docs.google.com/uc?export=download&id=${driveOpenMatch[1]}`;
+      return trimmed;
+    }
+
+    function startBgmPlayback(isAuto = false) {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
       const s = appState.settings;
       const audioEl = document.getElementById("bgm-audio-element");
-      const srcType = document.getElementById("cfg-bgm-source-type")?.value || s.bgmSourceType || "url";
-      const url = document.getElementById("cfg-bgm-url")?.value.trim() || s.bgmUrl || "";
-      const vol = Math.max(0.02, Math.min(1, (Number(document.getElementById("cfg-bgm-volume")?.value || s.bgmVolume || 35)) / 100));
-
-      isBgmPlaying = true;
-      updateBgmWidgetUI(true);
+      const studioActive = document.getElementById("page-studio")?.classList.contains("active");
+      const srcType = (studioActive && document.getElementById("cfg-bgm-source-type")?.value) || s.bgmSourceType || "synth_lofi";
+      const rawUrl = (studioActive && document.getElementById("cfg-bgm-url")?.value.trim()) || s.bgmUrl || "";
+      const url = normalizeAudioUrl(rawUrl);
+      const rawVol = (studioActive && document.getElementById("cfg-bgm-volume")?.value) || s.bgmVolume || 35;
+      const vol = Math.max(0.02, Math.min(1, Number(rawVol) / 100));
 
       if (srcType === "url" && url) {
         stopSynthBgm();
-        if (audioEl.src !== url) audioEl.src = url;
+        if (audioEl.getAttribute("data-current-url") !== url) {
+          audioEl.src = url;
+          audioEl.setAttribute("data-current-url", url);
+          audioEl.load();
+        }
         audioEl.volume = vol;
         audioEl.muted = isMuted;
-        audioEl.play().catch(() => { isBgmPlaying = false; updateBgmWidgetUI(false); });
+        const playPromise = audioEl.play();
+        if (playPromise !== undefined) {
+          playPromise.then(() => {
+            isBgmPlaying = true;
+            bgmUserPaused = false;
+            updateBgmWidgetUI(true);
+          }).catch(() => {
+            isBgmPlaying = false;
+            updateBgmWidgetUI(false);
+            if (!isAuto) showToast("⚠️ เบราว์เซอร์บล็อกการเล่นเสียง หรือลิงก์ไฟล์เสียงไม่รองรับ");
+          });
+        } else {
+          isBgmPlaying = true;
+          bgmUserPaused = false;
+          updateBgmWidgetUI(true);
+        }
       } else {
         if (audioEl) audioEl.pause();
+        if (audioCtx && audioCtx.state === "suspended") {
+          isBgmPlaying = false;
+          updateBgmWidgetUI(false);
+          return;
+        }
+        isBgmPlaying = true;
+        bgmUserPaused = false;
+        updateBgmWidgetUI(true);
         startSynthBgm(srcType === "synth_musicbox" ? "synth_musicbox" : "synth_lofi");
       }
     }
 
-    function pauseBgmPlayback() {
+    function pauseBgmPlayback(manual = false) {
+      if (manual) bgmUserPaused = true;
       isBgmPlaying = false;
       updateBgmWidgetUI(false);
       stopSynthBgm();
@@ -4333,13 +4546,11 @@
     }
 
     function toggleBgmPlayback() {
-      if (isBgmPlaying) {
-        bgmUserPaused = true;
-        pauseBgmPlayback();
-      } else {
+      if (isBgmPlaying) pauseBgmPlayback(true);
+      else {
         bgmUserPaused = false;
         if (isMuted) toggleAudioMute();
-        startBgmPlayback();
+        startBgmPlayback(false);
       }
     }
 
@@ -4374,9 +4585,6 @@
       document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.remove("active"));
       const target = document.getElementById("page-" + tabId);
       if (target) target.classList.add("active");
-      if (tabId === "home" && hasEnteredApp && appState.settings.bgmEnabled && appState.settings.bgmAutoplay && !isBgmPlaying && !isMuted && !bgmUserPaused) {
-        startBgmPlayback();
-      }
 
       const matchedBtn = btnEl || document.querySelector(`.nav-btn[data-tab="${tabId}"]`);
       if (matchedBtn) matchedBtn.classList.add("active");
@@ -6347,7 +6555,7 @@
       setVal("cfg-gate-bg-video", s.gateBgVideo || "");
 
       setVal("cfg-ver-visible", String(s.verBadgeVisible !== false));
-      setVal("cfg-ver-text", s.verBadgeText || "Class Fund V1.4.2");
+      setVal("cfg-ver-text", s.verBadgeText || "Class Fund V1.4.3");
       setVal("cfg-site-title", s.siteTitle || "");
       setVal("cfg-site-subtitle", s.siteSubtitle || "");
       setVal("cfg-hero-badge", s.heroBadge || "");
@@ -6435,7 +6643,7 @@
       s.gateBgVideo = (getVal("cfg-gate-bg-video") || "").trim();
 
       s.verBadgeVisible = getVal("cfg-ver-visible") === "true";
-      s.verBadgeText = getVal("cfg-ver-text")?.trim() || "Class Fund V1.4.2";
+      s.verBadgeText = getVal("cfg-ver-text")?.trim() || "Class Fund V1.4.3";
       s.siteTitle = getVal("cfg-site-title")?.trim() || s.siteTitle;
       s.siteSubtitle = getVal("cfg-site-subtitle")?.trim() || "";
       s.heroBadge = getVal("cfg-hero-badge")?.trim() || "";
@@ -6508,7 +6716,11 @@
         document.getElementById("cfg-new-password").value = "";
       }
 
+      bgmUserPaused = false;
       applyAllSettings();
+      if (s.bgmEnabled && s.bgmAutoplay && !isMuted) {
+        startBgmPlayback(false);
+      }
       saveData(true);
       playSound("success");
       showToast("✅ บันทึกการตั้งค่าทั้งหมดและอัปเดตทุกเครื่องเรียบร้อย!");
@@ -6601,21 +6813,20 @@
       const topVerPill = document.getElementById("top-version-pill");
       if (topVerPill) {
         topVerPill.style.display = (s.verBadgeVisible !== false) ? "inline-flex" : "none";
-        document.getElementById("ui-top-version-text").textContent = s.verBadgeText || "Class Fund V1.4.2";
+        document.getElementById("ui-top-version-text").textContent = s.verBadgeText || "Class Fund V1.4.3";
       }
 
       const bgmPlayer = document.getElementById("floating-bgm-player");
       if (bgmPlayer) {
-        if (s.bgmEnabled && hasEnteredApp) {
+        if (s.bgmEnabled) {
           bgmPlayer.classList.add("visible");
           document.getElementById("ui-bgm-title").textContent = s.bgmTitle || "เพลงพื้นหลัง";
-          const isHomeAfterGate = document.getElementById("page-home")?.classList.contains("active");
-          if (s.bgmAutoplay && isHomeAfterGate && !isBgmPlaying && !isMuted && !bgmUserPaused) {
-            startBgmPlayback();
+          if (s.bgmAutoplay && !isBgmPlaying && !isMuted && !bgmUserPaused) {
+            startBgmPlayback(true);
           }
         } else {
           bgmPlayer.classList.remove("visible");
-          if (isBgmPlaying) pauseBgmPlayback();
+          if (isBgmPlaying) pauseBgmPlayback(false);
         }
       }
 
