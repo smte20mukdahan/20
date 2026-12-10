@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ระบบจัดการเงินห้องเรียน - Class Fund V1.4.0</title>
+  <title>ระบบจัดการเงินห้องเรียน - Class Fund V1.4.2</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Charm:wght@400;700&family=Itim&family=Kanit:wght@300;400;500;600;700&family=Mali:wght@400;600;700&family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -1284,6 +1284,7 @@
     }
     .export-snapshot-mode .no-print,
     .export-snapshot-mode .no-export,
+    .export-snapshot-mode .admin-only,
     .export-snapshot-mode button,
     .export-snapshot-mode input,
     .export-snapshot-mode select,
@@ -1337,7 +1338,7 @@
       }
       .navbar, .marquee-wrap, #system-error-alert-banner, #bottom-left-hud, #floating-bgm-player, #screen-aura-frame,
       #festival-canvas, #global-aurora-layer, #entry-gate-overlay, #maintenance-overlay,
-      .modal-backdrop, .toast, .no-print, .no-export, .hero-banner, .active-part-bar, .stats-grid, .fun-widgets-grid {
+      .modal-backdrop, .toast, .no-print, .no-export, .admin-only, .hero-banner, .active-part-bar, .stats-grid, .fun-widgets-grid {
         display: none !important;
       }
       .container { max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
@@ -1383,7 +1384,7 @@
       <div id="entry-step-main">
         <div class="entry-logo-circle" id="entry-logo-main">💰</div>
         <h2 class="entry-title-text" id="entry-site-title-main">ระบบจัดการเงินห้องเรียน</h2>
-        <p class="entry-subtitle-text" id="entry-site-subtitle-main">โปร่งใส ตรวจสอบได้ 24 ชั่วโมง • อัปเดตข้อมูลแบบเรียลไทม์ V1.4.0</p>
+        <p class="entry-subtitle-text" id="entry-site-subtitle-main">โปร่งใส ตรวจสอบได้ 24 ชั่วโมง • อัปเดตข้อมูลแบบเรียลไทม์ V1.4.2</p>
 
         <button type="button" class="btn-entry-student" id="btn-entry-student-main" onclick="enterAsStudent()">
           🎓 เข้าสู่ระบบสำหรับนักเรียน / สมาชิก
@@ -1434,8 +1435,9 @@
 
   <!-- ==================== FULL-SCREEN MAINTENANCE MODE ==================== -->
   <div id="maintenance-overlay">
+    <video id="maint-video-bg" class="gate-video-bg" autoplay loop muted playsinline style="display:none;"></video>
     <div class="maint-card">
-      <div style="font-size: 4rem; margin-bottom: 14px;">🚧</div>
+      <div class="entry-logo-circle" id="ui-maint-logo" style="margin-bottom: 16px;">🚧</div>
       <span style="display:inline-block; background:rgba(251, 191, 36, 0.22); color:#fbbf24; border:1px solid rgba(251, 191, 36, 0.55); padding:4px 16px; border-radius:99px; font-size:0.78rem; font-weight:700; margin-bottom:12px;">
         SYSTEM MAINTENANCE
       </span>
@@ -1489,7 +1491,7 @@
         </span>
         <div id="top-version-pill" class="top-version-pill" onclick="switchTab('patch', document.getElementById('nav-tab-patch'))" title="เวอร์ชันระบบ (คลิกเพื่อดูรายละเอียดการอัปเดต)">
           <span class="ver-dot" id="ui-ver-dot"></span>
-          <span id="ui-top-version-text">Class Fund V1.4.0</span>
+          <span id="ui-top-version-text">Class Fund V1.4.2</span>
         </div>
       </div>
     </div>
@@ -1524,7 +1526,7 @@
 
   <!-- Marquee Banner -->
   <div class="marquee-wrap" id="ui-marquee-wrap">
-    <div class="marquee-text" id="ui-marquee-text">📢 ยินดีต้อนรับสู่ระบบจัดการเงินห้องเรียน V1.4.0 อัปเดตข้อมูลแบบเรียลไทม์ สแกนจ่ายและตรวจสลิปอัตโนมัติแม่นยำยิ่งขึ้น!</div>
+    <div class="marquee-text" id="ui-marquee-text">📢 ยินดีต้อนรับสู่ระบบจัดการเงินห้องเรียน V1.4.2 อัปเดตข้อมูลแบบเรียลไทม์ สแกนจ่ายและตรวจสลิปอัตโนมัติแม่นยำยิ่งขึ้น!</div>
   </div>
 
   <main class="container">
@@ -1535,7 +1537,7 @@
         <div class="hero-bg-layer" id="ui-hero-bg-layer"></div>
         <div id="hero-fx-layer"></div>
         <div>
-          <span id="ui-hero-badge" style="background: rgba(255,255,255,0.24); padding: 5px 14px; border-radius: 99px; font-size: 0.78rem; font-weight: 700; backdrop-filter: blur(6px);">CLASS FUND V1.4.0</span>
+          <span id="ui-hero-badge" style="background: rgba(255,255,255,0.24); padding: 5px 14px; border-radius: 99px; font-size: 0.78rem; font-weight: 700; backdrop-filter: blur(6px);">CLASS FUND V1.4.2</span>
           <h2 id="ui-hero-title" style="font-size: 1.6rem; margin: 10px 0 4px;">สรุปภาพรวมการเก็บเงินห้องเรียน</h2>
           <p id="ui-hero-desc" style="opacity: 0.95; font-size: 0.92rem;">สแกนจ่าย QR Code พร้อมระบบตรวจสอบสลิปอัจฉริยะ ตัดยอดค้างทันทีและซิงค์ข้อมูลทุกเครื่อง</p>
         </div>
@@ -1583,25 +1585,35 @@
           </div>
         </div>
 
-        <!-- NEW FUN & ENGAGING CLASSROOM WIDGETS (LEADERBOARD + POLL + SAVINGS GOAL) -->
-        <div class="fun-widgets-grid" id="block-fun-widgets">
-          <div class="card" style="margin-bottom:0;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-              <h3 style="font-size:1.05rem;">🏆 อันดับสายเปย์ประจำห้อง (Top Contributors)</h3>
-              <span style="font-size:0.74rem; color:var(--primary); font-weight:700;">จ่ายตรงเวลา</span>
+        <!-- SEPARATED WIDGET 1: TOP CONTRIBUTORS LEADERBOARD -->
+        <div class="card" id="block-leaderboard" style="margin-bottom: 20px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+            <h3 style="font-size:1.08rem;">🏆 อันดับสายเปย์ประจำห้อง (Top Contributors)</h3>
+            <span style="font-size:0.76rem; background:var(--primary-light); color:var(--primary-dark); padding:4px 12px; border-radius:99px; font-weight:700;">⭐ ยอดชำระสะสมสูงสุด</span>
+          </div>
+          <div id="home-leaderboard-list"></div>
+        </div>
+
+        <!-- SEPARATED WIDGET 2: CLASSROOM POLL WITH PROMINENT VOTE CALLOUT BANNER -->
+        <div class="card" id="block-poll" style="margin-bottom: 20px; border: 2px solid var(--accent); position: relative; overflow: hidden;">
+          <div id="poll-prominent-announcement" style="background: linear-gradient(135deg, var(--primary), var(--accent)); color: #ffffff; padding: 12px 16px; border-radius: 14px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; box-shadow: 0 8px 20px -6px rgba(2, 132, 199, 0.45);">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span style="font-size: 1.55rem; line-height:1;">📣</span>
+              <div>
+                <div style="font-size: 0.74rem; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; opacity: 0.92;">ประกาศเชิญชวนร่วมโหวตด่วน! • CLASSROOM POLL</div>
+                <div style="font-size: 0.96rem; font-weight: 700;">เปิดโหวตแล้ว! ขอเชิญเพื่อนๆ ทุกคนกดเลือกโพลแสดงความคิดเห็นด้านล่างได้เลย</div>
+              </div>
             </div>
-            <div id="home-leaderboard-list"></div>
+            <span id="poll-vote-status-pill" style="background: rgba(255,255,255,0.22); backdrop-filter: blur(6px); padding: 5px 12px; border-radius: 99px; font-size: 0.78rem; font-weight: 700;">👉 แตะตัวเลือกเพื่อโหวต</span>
           </div>
 
-          <div class="card" style="margin-bottom:0;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-              <h3 style="font-size:1.05rem;">🗳️ โพลสำรวจความคิดเห็นห้องเรียน</h3>
-              <button type="button" class="btn btn-outline btn-sm admin-only" onclick="openPollEditorModal()">✏️ แก้ไขโพล</button>
-            </div>
-            <p id="home-poll-question" style="font-size:0.86rem; font-weight:600; color:var(--text-muted); margin-bottom:10px;">กิจกรรมต่อไปของห้องเรา อยากนำเงินกองกลางไปทำอะไรดี?</p>
-            <div id="home-poll-options"></div>
-            <div id="home-poll-total" style="font-size:0.75rem; color:var(--text-muted); text-align:right; margin-top:4px;">ผู้ร่วมโหวตทั้งหมด 0 คน</div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+            <h3 style="font-size:1.08rem;">🗳️ โพลสำรวจความคิดเห็นห้องเรียน</h3>
+            <button type="button" class="btn btn-outline btn-sm admin-only" onclick="openPollEditorModal()">✏️ แก้ไขโพล</button>
           </div>
+          <p id="home-poll-question" style="font-size:0.94rem; font-weight:700; color:var(--text-main); margin-bottom:12px;">กิจกรรมต่อไปของห้องเรา อยากนำเงินกองกลางไปทำอะไรดี?</p>
+          <div id="home-poll-options"></div>
+          <div id="home-poll-total" style="font-size:0.78rem; color:var(--text-muted); text-align:right; margin-top:6px; font-weight:600;">ผู้ร่วมโหวตทั้งหมด 0 เสียง</div>
         </div>
 
         <div id="block-summary" class="card">
@@ -2299,7 +2311,7 @@
                 </div>
                 <div class="form-group">
                   <label>ข้อความเวอร์ชัน</label>
-                  <input type="text" id="cfg-ver-text" value="Class Fund V1.4.0">
+                  <input type="text" id="cfg-ver-text" value="Class Fund V1.4.2">
                 </div>
               </div>
             </div>
@@ -2522,8 +2534,15 @@
                 </select>
               </div>
               <div class="perm-row">
-                <span>🏆 แสดงอันดับสายเปย์ &amp; โพลสำรวจหน้าหลัก</span>
-                <select id="perm-show-fun" style="width:auto; padding:4px 8px; font-size:0.8rem;">
+                <span>🏆 แสดงอันดับสายเปย์ประจำห้อง (Top Contributors)</span>
+                <select id="perm-show-leaderboard" style="width:auto; padding:4px 8px; font-size:0.8rem;">
+                  <option value="true">เปิดแสดง</option>
+                  <option value="false">ปิดซ่อน</option>
+                </select>
+              </div>
+              <div class="perm-row">
+                <span>🗳️ แสดงโพลสำรวจความคิดเห็น (พร้อมป้ายประกาศเด่น)</span>
+                <select id="perm-show-poll" style="width:auto; padding:4px 8px; font-size:0.8rem;">
                   <option value="true">เปิดแสดง</option>
                   <option value="false">ปิดซ่อน</option>
                 </select>
@@ -2582,7 +2601,10 @@
           </div>
 
           <div class="card" style="border: 2px solid #f59e0b;">
-            <h3 style="margin-bottom: 12px; color: #d97706;">🚧 โหมดปิดปรับปรุงระบบ (Maintenance Mode)</h3>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+              <h3 style="color: #d97706;">🚧 โหมดปิดปรับปรุงระบบ (Maintenance Mode)</h3>
+              <button type="button" class="btn btn-outline btn-sm" onclick="previewMaintenanceOverlay()">👁️ ทดสอบดูหน้าปิดปรับปรุง</button>
+            </div>
             <div class="form-group">
               <label>สถานะเว็บไซต์</label>
               <select id="cfg-maint-enabled">
@@ -2610,7 +2632,26 @@
               <label>ข้อความแจ้งเตือนตอนปิดปรับปรุง</label>
               <textarea id="cfg-maint-msg" rows="2"></textarea>
             </div>
-            <button type="button" class="btn btn-warning" onclick="saveSettings()">💾 บันทึกโหมดปิดปรับปรุง</button>
+            <div class="grid-2">
+              <div class="form-group">
+                <label>🏫 รูปโลโก้หน้าปิดปรับปรุง (HD หรือ Cloud URL)</label>
+                <input type="file" accept="image/*" onchange="handleHighResImageUpload(event, 'maintLogoImage', 512, 0.94)">
+                <input type="url" id="cfg-maint-logo-url" placeholder="https://example.com/logo.png" style="margin-top:6px; font-size:0.8rem;" onchange="applyDirectImageUrl('maintLogoImage', this.value)">
+              </div>
+              <div class="form-group">
+                <label>🖼️ รูปพื้นหลังหน้าปิดปรับปรุง (HD หรือ Cloud URL)</label>
+                <input type="file" accept="image/*" onchange="handleHighResImageUpload(event, 'maintBgImage', 1600, 0.9)">
+                <input type="url" id="cfg-maint-bg-url" placeholder="https://example.com/maint-bg.jpg" style="margin-top:6px; font-size:0.8rem;" onchange="applyDirectImageUrl('maintBgImage', this.value)">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>🎬 ลิงก์วิดีโอพื้นหลังหน้าปิดปรับปรุง (MP4/WebM URL - ไม่บังคับ)</label>
+              <input type="url" id="cfg-maint-bg-video" placeholder="https://example.com/maint-loop.mp4" style="font-size:0.8rem;">
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-warning" onclick="saveSettings()">💾 บันทึกโหมดปิดปรับปรุง</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="clearMaintImages()">🗑️ ลบรูปหน้าปิดปรับปรุง</button>
+            </div>
           </div>
         </div>
       </div>
@@ -3006,7 +3047,7 @@
       </div>
       <input type="hidden" id="edit-patch-id">
       <div class="grid-3">
-        <div class="form-group"><label>เวอร์ชันระบบ</label><input type="text" id="edit-patch-version" placeholder="V1.4.0"></div>
+        <div class="form-group"><label>เวอร์ชันระบบ</label><input type="text" id="edit-patch-version" placeholder="V1.4.2"></div>
         <div class="form-group"><label>ป้ายหมวดหมู่ (Tag)</label><input type="text" id="edit-patch-tag" placeholder="MAJOR UPDATE"></div>
         <div class="form-group"><label>วันที่อัปเดต</label><input type="date" id="edit-patch-date"></div>
       </div>
@@ -3047,7 +3088,7 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    // ==================== EMBEDDED DATABASE & CONSTANTS (V1.4.0) ====================
+    // ==================== EMBEDDED DATABASE & CONSTANTS (V1.4.2) ====================
     const EMBEDDED_GAS_URL = "https://script.google.com/macros/s/AKfycbzT0JDF67JozwwZunqgRirfaHGoHgJwLejeGb3huAD1dwcJ6SuGO2BNfUPp1cN8dyu2TA/exec";
     const DEFAULT_ADMIN_PASS = "33896060853";
     const STORAGE_KEY = "class_fund_v14_0_realtime";
@@ -3075,10 +3116,10 @@
     const DEFAULT_PATCHES = [
       {
         id: 1,
-        version: "V1.4.0",
+        version: "V1.4.2",
         tag: "MAJOR UPGRADE",
         date: "2026-12-10",
-        heading: "อัปเดต V1.4.0: ยกระดับภาษาไทยให้เป็นธรรมชาติ, สแกนสลิปอัจฉริยะหลายระดับความชัด, รูปภาพความคมชัดสูง HD และกิจกรรมเสริมในห้อง",
+        heading: "อัปเดต V1.4.2: ยกระดับภาษาไทยให้เป็นธรรมชาติ, สแกนสลิปอัจฉริยะหลายระดับความชัด, รูปภาพความคมชัดสูง HD และกิจกรรมเสริมในห้อง",
         accentColor: "#059669",
         bgColor: "#ecfdf5",
         textColor: "#0f172a",
@@ -3119,10 +3160,10 @@
         signName3: "",
         siteTitle: "ระบบจัดการเงินห้องเรียน",
         siteSubtitle: "โปร่งใส ตรวจสอบได้ 24 ชั่วโมง",
-        heroBadge: "CLASS FUND V1.4.0",
+        heroBadge: "CLASS FUND V1.4.2",
         heroTitle: "สรุปภาพรวมการเก็บเงินห้องเรียน",
         heroDesc: "สแกนจ่าย QR Code พร้อมระบบตรวจสอบสลิปอัจฉริยะ ตัดยอดค้างทันทีและซิงค์ข้อมูลทุกเครื่อง",
-        marqueeText: "📢 ยินดีต้อนรับสู่ระบบจัดการเงินห้องเรียน V1.4.0 อัปเดตข้อมูลแบบเรียลไทม์ สแกนจ่ายและตรวจสลิปอัตโนมัติแม่นยำยิ่งขึ้น!",
+        marqueeText: "📢 ยินดีต้อนรับสู่ระบบจัดการเงินห้องเรียน V1.4.2 อัปเดตข้อมูลแบบเรียลไทม์ สแกนจ่ายและตรวจสลิปอัตโนมัติแม่นยำยิ่งขึ้น!",
         marqueeBg: "#064e3b",
         marqueeColor: "#ffffff",
         marqueeSpeed: 18,
@@ -3174,13 +3215,18 @@
         maintenanceTitle: "เว็บไซต์ปิดปรับปรุงชั่วคราว",
         maintenanceMsg: "ขณะนี้ผู้ดูแลระบบกำลังอัปเดตข้อมูลยอดเงินและปรับปรุงระบบ กรุณากลับมาตรวจสอบใหม่อีกครั้งในภายหลัง",
         maintenanceEndTime: "",
+        maintLogoImage: "",
+        maintBgImage: "",
+        maintBgVideo: "",
         gateEnabled: true,
         gateTitle: "ระบบจัดการเงินห้องเรียน",
-        gateWelcome: "โปร่งใส ตรวจสอบได้ 24 ชั่วโมง • อัปเดตข้อมูลแบบเรียลไทม์ V1.4.0",
+        gateWelcome: "โปร่งใส ตรวจสอบได้ 24 ชั่วโมง • อัปเดตข้อมูลแบบเรียลไทม์ V1.4.2",
         gateBtnText: "🎓 เข้าสู่ระบบสำหรับนักเรียน / สมาชิก",
         gateBgImage: "",
         gateBgVideo: "",
         permShowStats: true,
+        permShowLeaderboard: true,
+        permShowPoll: true,
         permShowFun: true,
         permShowQr: true,
         permTabCollect: true,
@@ -3190,7 +3236,7 @@
         permShowContact: true,
         permShowReport: true,
         verBadgeVisible: true,
-        verBadgeText: "Class Fund V1.4.0",
+        verBadgeText: "Class Fund V1.4.2",
         sfxEnabled: true,
         sfxPack: "modern",
         sfxVolume: 70,
@@ -3207,6 +3253,8 @@
     let hasEnteredApp = false;
     let isAdmin = false;
     let isPushing = false;
+    let isPulling = false;
+    let consecutivePullFailures = 0;
     let pendingPushAgain = false;
     let syncTimer = null;
     let toastTimer = null;
@@ -3561,6 +3609,10 @@
       if (optsEl && Array.isArray(poll.options)) {
         const totalVotes = poll.options.reduce((s, o) => s + (Number(o.votes) || 0), 0);
         if (totEl) totEl.textContent = `ผู้ร่วมโหวตทั้งหมด ${totalVotes} เสียง`;
+        const statusPill = document.getElementById("poll-vote-status-pill");
+        if (statusPill) {
+          statusPill.textContent = devicePrefs.votedPollOptionId !== null ? "✅ คุณร่วมโหวตแล้ว (เปลี่ยนใจกดเลือกใหม่ได้)" : "👉 แตะตัวเลือกเพื่อโหวตเลย!";
+        }
         optsEl.innerHTML = poll.options.map(opt => {
           const v = Number(opt.votes) || 0;
           const pct = totalVotes > 0 ? Math.round((v / totalVotes) * 100) : 0;
@@ -3693,10 +3745,10 @@
       pullFromGoogleSheets(true);
 
       setInterval(() => {
-        if (appState.gasUrl && !isPushing && !pendingPushAgain && document.visibilityState === "visible") {
+        if (appState.gasUrl && !isPushing && !isPulling && !pendingPushAgain && document.visibilityState === "visible") {
           pullFromGoogleSheets(true);
         }
-      }, 4500);
+      }, 12000);
 
       startMaintenanceCountdownTicker();
 
@@ -3884,7 +3936,7 @@
 
     async function fitPayloadUnderLimit(payload) {
       const SAFE_CHAR_LIMIT = 48500;
-      const imgKeys = ["bgImage", "heroBgImage", "gateBgImage", "qrImage", "logoImage"];
+      const imgKeys = ["bgImage", "heroBgImage", "gateBgImage", "qrImage", "logoImage", "maintLogoImage", "maintBgImage"];
       if (payload.settings) {
         imgKeys.forEach(k => {
           if (payload.settings[k]) payload.settings[k] = normalizeImageUrl(payload.settings[k]);
@@ -3904,7 +3956,7 @@
         if (jsonStr.length <= SAFE_CHAR_LIMIT) break;
         for (const k of imgKeys) {
           if (payload.settings && payload.settings[k] && payload.settings[k].startsWith("data:")) {
-            const dim = k === "logoImage" ? Math.min(256, tier.dim) : tier.dim;
+            const dim = (k === "logoImage" || k === "maintLogoImage") ? Math.min(256, tier.dim) : tier.dim;
             payload.settings[k] = await recompressDataUrlSync(payload.settings[k], dim, tier.q);
           }
         }
@@ -4000,23 +4052,30 @@
     }
 
     async function pullFromGoogleSheets(silent = false) {
-      if (!appState.gasUrl || isPushing || pendingPushAgain) return;
+      if (!appState.gasUrl || isPushing || isPulling || pendingPushAgain) return;
+      if (typeof navigator !== "undefined" && navigator.onLine === false) {
+        if (!silent) setSyncStatus("error", "ไม่มีการเชื่อมต่ออินเทอร์เน็ต");
+        return;
+      }
+      isPulling = true;
       if (!silent) setSyncStatus("syncing", "ระบบกำลังประมวลผล");
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 8000);
+      const timeoutId = setTimeout(() => controller.abort(), 20000);
 
       try {
         const res = await fetch(appState.gasUrl + "?t=" + Date.now(), {
           redirect: "follow",
+          cache: "no-store",
           signal: controller.signal
         });
         clearTimeout(timeoutId);
         if (!res.ok) throw new Error("HTTP Error " + res.status);
         const rawText = await res.text();
         if (!rawText || rawText.trim().startsWith("<")) {
-          throw new Error("GAS returned HTML instead of JSON (Check deployment permissions)");
+          throw new Error("GAS returned HTML instead of JSON");
         }
         const data = JSON.parse(rawText);
+        consecutivePullFailures = 0;
 
         if (data && Array.isArray(data.students) && data.students.length > 0) {
           const remoteTs = Number(data.lastModified || 0);
@@ -4055,11 +4114,16 @@
         }
       } catch (err) {
         clearTimeout(timeoutId);
-        setSyncStatus("error", "ระบบขัดข้อง");
-        if (!silent) {
-          playSound("error");
-          showToast("🚨 แจ้งเตือน: ขณะนี้ระบบขัดข้อง ไม่สามารถเชื่อมต่อฐานข้อมูลได้");
+        consecutivePullFailures++;
+        if (!silent || consecutivePullFailures >= 3) {
+          setSyncStatus("error", "ระบบขัดข้อง");
+          if (!silent) {
+            playSound("error");
+            showToast("🚨 แจ้งเตือน: ขณะนี้ระบบขัดข้อง ไม่สามารถเชื่อมต่อฐานข้อมูลได้");
+          }
         }
+      } finally {
+        isPulling = false;
       }
     }
 
@@ -5925,10 +5989,14 @@
     // ==================== ISSUE REPORTS & PATCH NOTES ====================
     function openReportModal() {
       if (appState.settings.permShowReport === false && !isAdmin) return showToast("🔒 ผู้ดูแลระบบปิดระบบแจ้งปัญหาชั่วคราว");
+      const modal = document.getElementById("report-modal");
+      modal.querySelectorAll(".admin-only, .admin-block").forEach(el => {
+        el.style.display = "none";
+      });
       document.getElementById("rep-sender").value = "";
       document.getElementById("rep-detail").value = "";
       document.getElementById("rep-image-input").value = "";
-      document.getElementById("report-modal").classList.add("open");
+      modal.classList.add("open");
     }
 
     function submitIssueReport() {
@@ -6182,6 +6250,12 @@
           if (targetKey === "gateBgImage") {
             const inp = document.getElementById("cfg-gate-bg-image");
             if (inp) inp.value = crispData;
+          } else if (targetKey === "maintLogoImage") {
+            const inp = document.getElementById("cfg-maint-logo-url");
+            if (inp) inp.value = crispData;
+          } else if (targetKey === "maintBgImage") {
+            const inp = document.getElementById("cfg-maint-bg-url");
+            if (inp) inp.value = crispData;
           }
           applyAllSettings();
           saveData(true);
@@ -6207,8 +6281,34 @@
       appState.settings.gateBgImage = "";
       appState.settings.gateBgVideo = "";
       appState.settings.logoImage = "";
+      appState.settings.maintLogoImage = "";
+      appState.settings.maintBgImage = "";
+      appState.settings.maintBgVideo = "";
       applyAllSettings();
       saveData(true);
+    }
+
+    function clearMaintImages() {
+      appState.settings.maintLogoImage = "";
+      appState.settings.maintBgImage = "";
+      appState.settings.maintBgVideo = "";
+      const lInp = document.getElementById("cfg-maint-logo-url");
+      const bInp = document.getElementById("cfg-maint-bg-url");
+      const vInp = document.getElementById("cfg-maint-bg-video");
+      if (lInp) lInp.value = "";
+      if (bInp) bInp.value = "";
+      if (vInp) vInp.value = "";
+      applyAllSettings();
+      saveData(true);
+      showToast("🗑️ ลบรูปหน้าปิดปรับปรุงเรียบร้อย");
+    }
+
+    function previewMaintenanceOverlay() {
+      const maintOverlay = document.getElementById("maintenance-overlay");
+      if (!maintOverlay) return;
+      document.body.classList.remove("is-admin");
+      maintOverlay.classList.add("active");
+      showToast("👁️ กำลังแสดงตัวอย่างหน้าปิดปรับปรุง (กดปุ่มเข้าสู่ระบบแอดมินด้านล่างเพื่อกลับ)");
     }
 
     function populateSettingsForm() {
@@ -6230,7 +6330,7 @@
       setVal("cfg-gate-bg-video", s.gateBgVideo || "");
 
       setVal("cfg-ver-visible", String(s.verBadgeVisible !== false));
-      setVal("cfg-ver-text", s.verBadgeText || "Class Fund V1.4.0");
+      setVal("cfg-ver-text", s.verBadgeText || "Class Fund V1.4.2");
       setVal("cfg-site-title", s.siteTitle || "");
       setVal("cfg-site-subtitle", s.siteSubtitle || "");
       setVal("cfg-hero-badge", s.heroBadge || "");
@@ -6282,9 +6382,13 @@
       setVal("cfg-maint-title", s.maintenanceTitle || "");
       setVal("cfg-maint-msg", s.maintenanceMsg || "");
       setVal("cfg-maint-end-time", s.maintenanceEndTime || "");
+      setVal("cfg-maint-logo-url", s.maintLogoImage || "");
+      setVal("cfg-maint-bg-url", s.maintBgImage || "");
+      setVal("cfg-maint-bg-video", s.maintBgVideo || "");
 
       setVal("perm-show-stats", String(s.permShowStats !== false));
-      setVal("perm-show-fun", String(s.permShowFun !== false));
+      setVal("perm-show-leaderboard", String(s.permShowLeaderboard !== false && s.permShowFun !== false));
+      setVal("perm-show-poll", String(s.permShowPoll !== false && s.permShowFun !== false));
       setVal("perm-show-qr", String(s.permShowQr !== false));
       setVal("perm-tab-collect", String(s.permTabCollect !== false));
       setVal("perm-tab-arrears", String(s.permTabArrears !== false));
@@ -6314,7 +6418,7 @@
       s.gateBgVideo = (getVal("cfg-gate-bg-video") || "").trim();
 
       s.verBadgeVisible = getVal("cfg-ver-visible") === "true";
-      s.verBadgeText = getVal("cfg-ver-text")?.trim() || "Class Fund V1.4.0";
+      s.verBadgeText = getVal("cfg-ver-text")?.trim() || "Class Fund V1.4.2";
       s.siteTitle = getVal("cfg-site-title")?.trim() || s.siteTitle;
       s.siteSubtitle = getVal("cfg-site-subtitle")?.trim() || "";
       s.heroBadge = getVal("cfg-hero-badge")?.trim() || "";
@@ -6365,9 +6469,14 @@
       s.maintenanceTitle = getVal("cfg-maint-title")?.trim() || "";
       s.maintenanceMsg = getVal("cfg-maint-msg")?.trim() || "";
       s.maintenanceEndTime = getVal("cfg-maint-end-time") || "";
+      s.maintLogoImage = normalizeImageUrl(getVal("cfg-maint-logo-url") || "");
+      s.maintBgImage = normalizeImageUrl(getVal("cfg-maint-bg-url") || "");
+      s.maintBgVideo = (getVal("cfg-maint-bg-video") || "").trim();
 
       s.permShowStats = getVal("perm-show-stats") === "true";
-      s.permShowFun = getVal("perm-show-fun") === "true";
+      s.permShowLeaderboard = getVal("perm-show-leaderboard") === "true";
+      s.permShowPoll = getVal("perm-show-poll") === "true";
+      s.permShowFun = s.permShowLeaderboard || s.permShowPoll;
       s.permShowQr = getVal("perm-show-qr") === "true";
       s.permTabCollect = getVal("perm-tab-collect") === "true";
       s.permTabArrears = getVal("perm-tab-arrears") === "true";
@@ -6475,7 +6584,7 @@
       const topVerPill = document.getElementById("top-version-pill");
       if (topVerPill) {
         topVerPill.style.display = (s.verBadgeVisible !== false) ? "inline-flex" : "none";
-        document.getElementById("ui-top-version-text").textContent = s.verBadgeText || "Class Fund V1.4.0";
+        document.getElementById("ui-top-version-text").textContent = s.verBadgeText || "Class Fund V1.4.2";
       }
 
       const bgmPlayer = document.getElementById("floating-bgm-player");
@@ -6509,12 +6618,34 @@
       document.getElementById("ui-maint-title").textContent = s.maintenanceTitle;
       document.getElementById("ui-maint-msg").textContent = s.maintenanceMsg;
       const maintOverlay = document.getElementById("maintenance-overlay");
+      const maintLogoEl = document.getElementById("ui-maint-logo");
+      const cleanMaintLogo = normalizeImageUrl(s.maintLogoImage || s.logoImage);
+      if (maintLogoEl) {
+        maintLogoEl.innerHTML = cleanMaintLogo ? `<img src="${cleanMaintLogo}" alt="Maintenance Logo">` : "🚧";
+      }
+      const cleanMaintBg = normalizeImageUrl(s.maintBgImage);
+      if (maintOverlay) {
+        maintOverlay.style.backgroundImage = cleanMaintBg ? `url("${cleanMaintBg}")` : "none";
+      }
+      const maintVid = document.getElementById("maint-video-bg");
+      if (maintVid) {
+        if (s.maintBgVideo && !devicePrefs.lowSpec) {
+          if (maintVid.src !== s.maintBgVideo) maintVid.src = s.maintBgVideo;
+          maintVid.style.display = "block";
+        } else {
+          maintVid.style.display = "none";
+          maintVid.pause();
+        }
+      }
       if (s.maintenanceEnabled && !isAdmin) maintOverlay.classList.add("active");
       else maintOverlay.classList.remove("active");
 
       const toggleDisplay = (id, show) => { const el = document.getElementById(id); if (el) el.style.display = show ? "" : "none"; };
+      const showLeaderboard = (s.permShowLeaderboard !== false && s.permShowFun !== false) || isAdmin;
+      const showPoll = (s.permShowPoll !== false && s.permShowFun !== false) || isAdmin;
       toggleDisplay("block-stats", s.permShowStats !== false || isAdmin);
-      toggleDisplay("block-fun-widgets", s.permShowFun !== false || isAdmin);
+      toggleDisplay("block-leaderboard", showLeaderboard);
+      toggleDisplay("block-poll", showPoll);
       toggleDisplay("btn-hero-qr", s.permShowQr !== false || isAdmin);
       toggleDisplay("nav-tab-collect", s.permTabCollect !== false || isAdmin);
       toggleDisplay("nav-tab-arrears", s.permTabArrears !== false || isAdmin);
