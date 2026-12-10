@@ -3684,7 +3684,7 @@
       loadFromCache();
       loadDevicePrefs();
       applyLowSpecClass();
-      appState.gasUrl = EMBEDDED_GAS_URL;
+      if (!appState.gasUrl) appState.gasUrl = EMBEDDED_GAS_URL;
       sanitizeAppState();
       updateRoleHudDisplay();
       applyAllSettings();
@@ -3814,7 +3814,7 @@
           appState = {
             ...appState,
             ...parsed,
-            gasUrl: EMBEDDED_GAS_URL,
+            gasUrl: (parsed.gasUrl && parsed.gasUrl.trim()) ? parsed.gasUrl.trim() : EMBEDDED_GAS_URL,
             settings: { ...appState.settings, ...(parsed.settings || {}) }
           };
         }
@@ -3883,7 +3883,7 @@
     }
 
     async function fitPayloadUnderLimit(payload) {
-      const SAFE_CHAR_LIMIT = 49500;
+      const SAFE_CHAR_LIMIT = 48500;
       const imgKeys = ["bgImage", "heroBgImage", "gateBgImage", "qrImage", "logoImage"];
       if (payload.settings) {
         imgKeys.forEach(k => {
@@ -3893,19 +3893,51 @@
       let jsonStr = JSON.stringify(payload);
       if (jsonStr.length <= SAFE_CHAR_LIMIT) return jsonStr;
 
-      const tiers = [{ dim: 1080, q: 0.82 }, { dim: 800, q: 0.72 }, { dim: 560, q: 0.62 }];
+      // Tiered compression for settings images, issueReports images, and patchNotes bannerImage
+      const tiers = [
+        { dim: 960, q: 0.78 },
+        { dim: 640, q: 0.65 },
+        { dim: 420, q: 0.50 },
+        { dim: 280, q: 0.40 }
+      ];
       for (const tier of tiers) {
         if (jsonStr.length <= SAFE_CHAR_LIMIT) break;
         for (const k of imgKeys) {
           if (payload.settings && payload.settings[k] && payload.settings[k].startsWith("data:")) {
-            const dim = k === "logoImage" ? 256 : tier.dim;
+            const dim = k === "logoImage" ? Math.min(256, tier.dim) : tier.dim;
             payload.settings[k] = await recompressDataUrlSync(payload.settings[k], dim, tier.q);
+          }
+        }
+        if (Array.isArray(payload.issueReports)) {
+          for (const rep of payload.issueReports) {
+            if (rep.image && rep.image.startsWith("data:")) {
+              rep.image = await recompressDataUrlSync(rep.image, Math.min(500, tier.dim), tier.q);
+            }
+          }
+        }
+        if (Array.isArray(payload.patchNotes)) {
+          for (const pn of payload.patchNotes) {
+            if (pn.bannerImage && pn.bannerImage.startsWith("data:")) {
+              pn.bannerImage = await recompressDataUrlSync(pn.bannerImage, Math.min(600, tier.dim), tier.q);
+            }
           }
         }
         jsonStr = JSON.stringify(payload);
       }
       if (jsonStr.length > SAFE_CHAR_LIMIT && Array.isArray(payload.auditLogs)) {
-        payload.auditLogs = payload.auditLogs.slice(0, 30);
+        payload.auditLogs = payload.auditLogs.slice(0, 20);
+        jsonStr = JSON.stringify(payload);
+      }
+      // Emergency fallback: strip large base64 strings if still exceeding Google Sheets 50k cell limit
+      if (jsonStr.length > SAFE_CHAR_LIMIT) {
+        if (Array.isArray(payload.issueReports)) {
+          payload.issueReports.forEach(r => { if (r.image && r.image.startsWith("data:")) r.image = ""; });
+        }
+        for (const k of imgKeys) {
+          if (payload.settings && payload.settings[k] && payload.settings[k].startsWith("data:")) {
+            payload.settings[k] = "";
+          }
+        }
         jsonStr = JSON.stringify(payload);
       }
       return jsonStr;
@@ -3933,13 +3965,24 @@
           adminPass: appState.adminPass
         };
         const safeBody = await fitPayloadUnderLimit(payload);
-        await fetch(appState.gasUrl, {
+        const res = await fetch(appState.gasUrl, {
           method: "POST",
-          mode: "no-cors",
-          keepalive: true,
+          redirect: "follow",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: safeBody
         });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const respText = await res.text();
+        try {
+          const parsedResp = JSON.parse(respText);
+          if (parsedResp && parsedResp.status === "error") {
+            throw new Error(parsedResp.message || "GAS Script Error");
+          }
+        } catch (parseErr) {
+          if (respText.includes("Exception") || respText.includes("Error") || respText.includes("<!DOCTYPE html>")) {
+            throw new Error("GAS Permission or Script Error");
+          }
+        }
         setSyncStatus("synced", "ระบบพร้อมใช้งาน");
       } catch (err) {
         if (retryCount < 2) {
@@ -3970,6 +4013,9 @@
         clearTimeout(timeoutId);
         if (!res.ok) throw new Error("HTTP Error " + res.status);
         const rawText = await res.text();
+        if (!rawText || rawText.trim().startsWith("<")) {
+          throw new Error("GAS returned HTML instead of JSON (Check deployment permissions)");
+        }
         const data = JSON.parse(rawText);
 
         if (data && Array.isArray(data.students) && data.students.length > 0) {
@@ -4048,7 +4094,7 @@
         try {
           const imported = JSON.parse(e.target.result);
           if (imported && imported.students) {
-            appState = { ...appState, ...imported, gasUrl: EMBEDDED_GAS_URL };
+            appState = { ...appState, ...imported, gasUrl: (imported.gasUrl && imported.gasUrl.trim()) ? imported.gasUrl.trim() : EMBEDDED_GAS_URL };
             sanitizeAppState();
             saveData(true);
             applyAllSettings();
@@ -4907,6 +4953,11 @@
       const cutoff = getEffectiveCutoffDate();
       const showQrBtn = appState.settings.permShowQr !== false;
 
+      const cutoffInput = document.getElementById("admin-arrears-cutoff");
+      if (cutoffInput && document.activeElement !== cutoffInput) {
+        cutoffInput.value = appState.settings.arrearsCutoffDate || cutoff;
+      }
+
       const badge = document.getElementById("latest-collection-badge");
       if (badge) badge.textContent = `📅 กำหนดชำระล่าสุด: ${formatThaiDate(cutoff)}`;
 
@@ -5549,6 +5600,8 @@
     }
 
     function renderLedgerTable() {
+      const txDateInp = document.getElementById("tx-date");
+      if (txDateInp && !txDateInp.value) txDateInp.value = getTodayIso();
       let collectionIncome = 0;
       appState.parts.forEach(part => {
         const count = Number(part.sessions) || 1;
@@ -6345,6 +6398,10 @@
       root.style.setProperty("--primary-dark", s.primaryColor || "#047857");
       root.style.setProperty("--accent", s.accentColor || "#0284c7");
       root.style.setProperty("--font-family", s.fontFamily || "'Prompt', sans-serif");
+      root.style.setProperty("--font-scale", ((Number(s.fontScale) || 100) / 100).toString());
+      root.style.setProperty("--radius", `${Number(s.borderRadius) || 18}px`);
+      root.style.setProperty("--glass-blur", `${Number(s.glassBlur) || 14}px`);
+      root.style.setProperty("--bg-overlay", String(s.bgOverlay !== undefined ? s.bgOverlay : 0.84));
       root.style.setProperty("--marquee-speed", `${s.marqueeSpeed || 18}s`);
 
       if (isDark) {
