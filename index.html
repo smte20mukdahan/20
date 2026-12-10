@@ -728,6 +728,50 @@
       display: none;
     }
     .hero-video-bg.active { display: block; }
+
+    /* ==================== ADAPTIVE VIDEO BACKGROUND ==================== */
+    .gate-video-bg,
+    .hero-video-bg {
+      object-fit: cover;
+      object-position: center center;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .gate-video-bg {
+      width: 100vw;
+      height: 100dvh;
+    }
+
+    body.device-desktop .hero-video-bg {
+      object-position: center 45%;
+    }
+
+    body.device-tablet .hero-video-bg {
+      object-position: center center;
+    }
+
+    body.device-mobile .gate-video-bg {
+      object-position: center top;
+      opacity: 0.65;
+    }
+
+    body.device-mobile .hero-banner.has-video {
+      min-height: 220px;
+    }
+
+    body.device-mobile .hero-video-bg {
+      object-position: center center;
+    }
+
+    @media (max-width: 900px) and (orientation: landscape) {
+      .gate-video-bg {
+        height: 100vh;
+        object-position: center center;
+      }
+      .hero-banner.has-video {
+        min-height: 170px;
+      }
+    }
     .hero-bg-layer {
       position: absolute;
       inset: -8px;
@@ -2376,7 +2420,16 @@
 
             <div class="form-group surface-panel" style="background:var(--surface-soft); padding:10px; border-radius:10px; border:1px solid var(--border-color);">
               <label>🎬 แบนเนอร์หัวเว็บเคลื่อนไหว (วิดีโอวนลูป MP4/WebM หรือภาพนิ่ง HD)</label>
-              <input type="url" id="cfg-hero-video-url" placeholder="วางลิงก์วิดีโอวนลูปสำหรับแบนเนอร์ (https://.../banner.mp4)" style="margin-bottom:6px; font-size:0.8rem;">
+              <input type="url" id="cfg-hero-video-url" placeholder="ลิงก์วิดีโอหลัก / คอมพิวเตอร์แนวนอน (https://.../banner.mp4)" style="margin-bottom:6px; font-size:0.8rem;">
+              <input type="url" id="cfg-hero-video-mobile-url" placeholder="ลิงก์วิดีโอสำหรับมือถือแนวตั้ง (ไม่บังคับ - ถ้าว่างจะใช้ตัวหลักปรับขนาดให้อัตโนมัติ)" style="margin-bottom:6px; font-size:0.8rem;">
+              <div style="margin-bottom:8px;">
+                <label style="font-size:0.78rem; color:var(--text-muted);">📐 จุดโฟกัสวิดีโอบนหน้าจอมือถือ:</label>
+                <select id="cfg-video-focal-point" style="font-size:0.82rem; margin-top:2px;">
+                  <option value="center center">กึ่งกลางภาพพอดี (Center)</option>
+                  <option value="center top">เน้นส่วนบนของวิดีโอ (Top)</option>
+                  <option value="center bottom">เน้นส่วนล่างของวิดีโอ (Bottom)</option>
+                </select>
+              </div>
               <input type="file" accept="image/*" onchange="handleHighResImageUpload(event, 'heroBgImage', 1600, 0.92)">
               <input type="url" id="cfg-hero-url" placeholder="หรือวางลิงก์ Cloud URL รูปแบนเนอร์ (https://...)" style="margin-top:6px; font-size:0.8rem;" onchange="applyDirectImageUrl('heroBgImage', this.value)">
               <div style="margin-top:8px;">
@@ -3306,6 +3359,8 @@
         bgContrast: 100,
         heroBgImage: "",
         heroVideoUrl: "",
+        heroVideoMobileUrl: "",
+        videoFocalPoint: "center center",
         heroFx: "shimmer",
         heroOpacity: 100,
         heroOverlay: 38,
@@ -3849,7 +3904,53 @@
       else resolve(!!confirmed);
     }
 
-    // ==================== ADAPTIVE DEVICE LAYOUT DETECTOR ====================
+    // ==================== ADAPTIVE DEVICE LAYOUT & VIDEO DETECTOR ====================
+    function getAdaptiveVideoSource(desktopUrl, mobileUrl) {
+      const isMobileScreen = document.body.classList.contains("device-mobile") || window.innerWidth <= 768;
+      const isPortrait = window.innerHeight > window.innerWidth;
+      if ((isMobileScreen || isPortrait) && mobileUrl && mobileUrl.trim() !== "") {
+        return mobileUrl.trim();
+      }
+      return (desktopUrl || "").trim();
+    }
+
+    function syncAdaptiveVideos() {
+      if (typeof appState === "undefined" || !appState.settings) return;
+      const s = appState.settings;
+      const focal = s.videoFocalPoint || "center center";
+
+      const heroVid = document.getElementById("ui-hero-video");
+      const heroEl = document.getElementById("ui-hero-banner");
+      const activeHeroSrc = getAdaptiveVideoSource(s.heroVideoUrl, s.heroVideoMobileUrl);
+
+      if (heroVid && heroEl) {
+        if (activeHeroSrc && !devicePrefs.lowSpec) {
+          if (heroVid.getAttribute("data-src") !== activeHeroSrc) {
+            heroVid.src = activeHeroSrc;
+            heroVid.setAttribute("data-src", activeHeroSrc);
+            heroVid.load();
+          }
+          heroVid.style.objectPosition = focal;
+          heroVid.classList.add("active");
+          heroEl.classList.add("has-video");
+          heroVid.play().catch(() => {});
+        } else {
+          heroVid.classList.remove("active");
+          heroEl.classList.remove("has-video");
+          heroVid.pause();
+        }
+      }
+
+      const gateVid = document.getElementById("gate-video-bg");
+      if (gateVid && s.gateBgVideo && !devicePrefs.lowSpec) {
+        gateVid.style.objectPosition = focal;
+      }
+      const maintVid = document.getElementById("maint-video-bg");
+      if (maintVid && s.maintBgVideo && !devicePrefs.lowSpec) {
+        maintVid.style.objectPosition = focal;
+      }
+    }
+
     function detectAndApplyDeviceLayout() {
       const w = window.innerWidth;
       const ua = navigator.userAgent || "";
@@ -3859,6 +3960,7 @@
       if (isMobile) document.body.classList.add("device-mobile");
       else if (isTablet) document.body.classList.add("device-tablet");
       else document.body.classList.add("device-desktop");
+      syncAdaptiveVideos();
     }
     window.addEventListener("resize", detectAndApplyDeviceLayout);
     window.addEventListener("orientationchange", () => setTimeout(detectAndApplyDeviceLayout, 150));
@@ -6503,6 +6605,7 @@
       appState.settings.bgImage = "";
       appState.settings.heroBgImage = "";
       appState.settings.heroVideoUrl = "";
+      appState.settings.heroVideoMobileUrl = "";
       appState.settings.gateBgImage = "";
       appState.settings.gateBgVideo = "";
       appState.settings.logoImage = "";
@@ -6574,6 +6677,8 @@
       setVal("cfg-nav-style", s.navStyle || "sticky");
       setVal("cfg-font-family", s.fontFamily || "'Prompt', sans-serif");
       setVal("cfg-hero-video-url", s.heroVideoUrl || "");
+      setVal("cfg-hero-video-mobile-url", s.heroVideoMobileUrl || "");
+      setVal("cfg-video-focal-point", s.videoFocalPoint || "center center");
       setVal("cfg-hero-fx", s.heroFx || "shimmer");
 
       setVal("cfg-sfx-enabled", String(s.sfxEnabled !== false));
@@ -6662,6 +6767,8 @@
       s.navStyle = getVal("cfg-nav-style") || "sticky";
       s.fontFamily = getVal("cfg-font-family");
       s.heroVideoUrl = (getVal("cfg-hero-video-url") || "").trim();
+      s.heroVideoMobileUrl = (getVal("cfg-hero-video-mobile-url") || "").trim();
+      s.videoFocalPoint = getVal("cfg-video-focal-point") || "center center";
       s.heroFx = getVal("cfg-hero-fx") || "shimmer";
 
       s.sfxEnabled = getVal("cfg-sfx-enabled") === "true";
@@ -6784,15 +6891,7 @@
         heroEl.classList.remove("fx-shimmer", "fx-aurora", "fx-pulse-glow", "fx-gradient-flow");
         if (s.heroFx && s.heroFx !== "none" && !devicePrefs.lowSpec) heroEl.classList.add("fx-" + s.heroFx);
       }
-      if (heroVid) {
-        if (s.heroVideoUrl && !devicePrefs.lowSpec) {
-          if (heroVid.src !== s.heroVideoUrl) heroVid.src = s.heroVideoUrl;
-          heroVid.classList.add("active");
-        } else {
-          heroVid.classList.remove("active");
-          heroVid.pause();
-        }
-      }
+      syncAdaptiveVideos();
 
       const auroraLayer = document.getElementById("global-aurora-layer");
       if (auroraLayer) {
