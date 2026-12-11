@@ -6405,10 +6405,11 @@
       };
 
       if (fileInput.files && fileInput.files[0]) {
+        showToast("⏳ กำลังอัปโหลดรูปภาพเข้า Google Drive...");
         const reader = new FileReader();
         reader.onload = e => {
           const img = new Image();
-          img.onload = () => {
+          img.onload = async () => {
             let w = img.width, h = img.height;
             if (w > 960 || h > 960) {
               if (w > h) { h = Math.round((h * 960) / w); w = 960; }
@@ -6420,7 +6421,9 @@
             ctx.imageSmoothingEnabled = true;
             ctx.imageSmoothingQuality = "high";
             ctx.drawImage(img, 0, 0, w, h);
-            finalize(encodeHighQualityImage(c, 0.88));
+            const crispData = encodeHighQualityImage(c, 0.88);
+            const driveUrl = await uploadImageToDrive(crispData, "report");
+            finalize(driveUrl || crispData);
           };
           img.src = e.target.result;
         };
@@ -6533,10 +6536,11 @@
     function handlePatchBannerUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
+      showToast("⏳ กำลังอัปโหลดแบนเนอร์เข้า Google Drive...");
       const reader = new FileReader();
       reader.onload = e => {
         const img = new Image();
-        img.onload = () => {
+        img.onload = async () => {
           let w = img.width, h = img.height;
           if (w > 1280 || h > 1280) {
             if (w > h) { h = Math.round((h * 1280) / w); w = 1280; }
@@ -6548,8 +6552,10 @@
           ctx.imageSmoothingEnabled = true;
           ctx.imageSmoothingQuality = "high";
           ctx.drawImage(img, 0, 0, w, h);
-          document.getElementById("edit-patch-image").value = encodeHighQualityImage(c, 0.9);
-          showToast("✅ อัปโหลดแบนเนอร์ความคมชัดสูงเรียบร้อย");
+          const crispData = encodeHighQualityImage(c, 0.9);
+          const driveUrl = await uploadImageToDrive(crispData, "patchBanner");
+          document.getElementById("edit-patch-image").value = driveUrl || crispData;
+          showToast(driveUrl ? "✅ อัปโหลดแบนเนอร์เข้า Google Drive เรียบร้อย" : "⚠️ อัปโหลดเข้า Drive ไม่สำเร็จ (ใช้ไฟล์ในเครื่องชั่วคราว)");
         };
         img.src = e.target.result;
       };
@@ -6613,13 +6619,39 @@
       saveSettings();
     }
 
+    async function uploadImageToDrive(base64Data, fileNamePrefix = "img") {
+      if (!appState.gasUrl) return null;
+      try {
+        const res = await fetch(appState.gasUrl, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "uploadImage",
+            fileName: fileNamePrefix,
+            base64Data: base64Data
+          })
+        });
+        const result = await res.json();
+        if (result && result.status === "success" && result.url) {
+          return result.url;
+        }
+        throw new Error((result && result.message) || "Upload failed");
+      } catch (err) {
+        console.error("Drive Upload Error:", err);
+        return null;
+      }
+    }
+
     function handleHighResImageUpload(event, targetKey, maxDim = 1600, quality = 0.92) {
       const file = event.target.files[0];
       if (!file) return;
+      showToast("⏳ กำลังอัปโหลดรูปภาพเข้า Google Drive อัตโนมัติ...");
+      setSyncStatus("syncing", "กำลังอัปโหลดรูป...");
       const reader = new FileReader();
       reader.onload = function (e) {
         const img = new Image();
-        img.onload = function () {
+        img.onload = async function () {
           let w = img.width, h = img.height;
           if (w > maxDim || h > maxDim) {
             if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
@@ -6632,21 +6664,31 @@
           ctx.imageSmoothingQuality = "high";
           ctx.drawImage(img, 0, 0, w, h);
           const crispData = encodeHighQualityImage(canvas, quality);
-          appState.settings[targetKey] = crispData;
-          if (targetKey === "gateBgImage") {
-            const inp = document.getElementById("cfg-gate-bg-image");
-            if (inp) inp.value = crispData;
-          } else if (targetKey === "maintLogoImage") {
-            const inp = document.getElementById("cfg-maint-logo-url");
-            if (inp) inp.value = crispData;
-          } else if (targetKey === "maintBgImage") {
-            const inp = document.getElementById("cfg-maint-bg-url");
-            if (inp) inp.value = crispData;
-          }
+
+          const driveUrl = await uploadImageToDrive(crispData, targetKey);
+          const finalImageValue = driveUrl || crispData;
+          appState.settings[targetKey] = finalImageValue;
+
+          const inputMap = {
+            qrImage: "cfg-qr-url",
+            gateBgImage: "cfg-gate-bg-image",
+            bgImage: "cfg-bg-url",
+            heroBgImage: "cfg-hero-url",
+            logoImage: "cfg-logo-url",
+            maintLogoImage: "cfg-maint-logo-url",
+            maintBgImage: "cfg-maint-bg-url"
+          };
+          const inp = document.getElementById(inputMap[targetKey]);
+          if (inp) inp.value = finalImageValue;
+
           applyAllSettings();
           saveData(true);
           playSound("success");
-          showToast(`✅ อัปโหลดรูปภาพความคมชัดสูง (${w}×${h}px) เรียบร้อย!`);
+          if (driveUrl) {
+            showToast(`✅ อัปโหลดเข้า Google Drive สำเร็จ! (${w}×${h}px)`);
+          } else {
+            showToast("⚠️ อัปโหลดเข้า Drive ไม่สำเร็จ (กรุณาเช็กการ Deploy New Version ใน Apps Script)");
+          }
         };
         img.src = e.target.result;
       };
@@ -6767,6 +6809,10 @@
       setVal("cfg-qr-mode", s.qrMode || "promptpay");
       setVal("cfg-qr-account", s.qrAccount || "");
       setVal("cfg-qr-name", s.qrName || "");
+      setVal("cfg-qr-url", s.qrImage || "");
+      setVal("cfg-bg-url", s.bgImage || "");
+      setVal("cfg-hero-url", s.heroBgImage || "");
+      setVal("cfg-logo-url", s.logoImage || "");
 
       setVal("cfg-maint-enabled", String(!!s.maintenanceEnabled));
       setVal("cfg-maint-title", s.maintenanceTitle || "");
