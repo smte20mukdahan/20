@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ระบบจัดการเงินห้องเรียน - Class Fund V1.4.3</title>
+  <title>ระบบจัดการเงินห้องเรียน - Class Fund V1.2.6</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Charm:wght@400;700&family=Itim&family=Kanit:wght@300;400;500;600;700&family=Mali:wght@400;600;700&family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -110,27 +110,129 @@
       z-index: -2;
     }
 
-    /* Aurora Layer */
+    /* ==================== FOREGROUND REALISTIC AURORA & SCREEN FX (V1.2.6) ==================== */
     #global-aurora-layer {
+      position: fixed;
+      inset: -14%;
+      pointer-events: none;
+      z-index: 860; /* อยู่ด้านหน้า UI แต่กดทะลุได้ 100% */
+      display: none;
+      mix-blend-mode: screen;
+      opacity: var(--aurora-opacity, 0.52);
+      transition: opacity 2.6s ease-in-out;
+      background:
+        linear-gradient(112deg, transparent 12%, var(--aurora-c1, rgba(16, 185, 129, 0.45)) 30%, transparent 46%),
+        linear-gradient(124deg, transparent 35%, var(--aurora-c2, rgba(6, 182, 212, 0.42)) 52%, transparent 68%),
+        linear-gradient(106deg, transparent 54%, var(--aurora-c3, rgba(139, 92, 246, 0.38)) 72%, transparent 88%),
+        radial-gradient(ellipse 90% 35% at 50% 10%, var(--aurora-c1, rgba(16, 185, 129, 0.25)), transparent 70%);
+      background-size: 220% 220%;
+      filter: blur(26px) saturate(1.4);
+      animation: auroraRibbonFlow var(--aurora-speed, 16s) ease-in-out infinite alternate;
+    }
+    #global-aurora-layer.active { display: block; }
+    #global-aurora-layer.aurora-hidden-phase { opacity: 0 !important; }
+    @keyframes auroraRibbonFlow {
+      0% { transform: translate3d(-4%, -2%, 0) skewX(-7deg) scaleY(0.94); background-position: 0% 15%; }
+      50% { transform: translate3d(3%, 2%, 0) skewX(6deg) scaleY(1.08); background-position: 65% 55%; }
+      100% { transform: translate3d(-2%, -1%, 0) skewX(-4deg) scaleY(0.98); background-position: 100% 25%; }
+    }
+
+    /* Extra Screen Ambient Effects (Starfield / Bokeh / Cyber Grid) */
+    #screen-ambient-fx {
       position: fixed;
       inset: 0;
       pointer-events: none;
-      z-index: -1;
+      z-index: 855;
       display: none;
-      opacity: var(--aurora-opacity);
-      background:
-        radial-gradient(ellipse 80% 50% at 20% 15%, var(--aurora-c1), transparent 65%),
-        radial-gradient(ellipse 70% 55% at 80% 25%, var(--aurora-c2), transparent 65%),
-        radial-gradient(ellipse 90% 50% at 50% 85%, var(--aurora-c3), transparent 70%);
-      filter: blur(36px);
-      animation: auroraFloat var(--aurora-speed) ease-in-out infinite alternate;
     }
-    #global-aurora-layer.active { display: block; }
-    @keyframes auroraFloat {
-      0% { transform: translateY(-4%) scale(1) rotate(-2deg); }
-      50% { transform: translateY(3%) scale(1.06) rotate(2deg); }
-      100% { transform: translateY(-2%) scale(1.02) rotate(-1deg); }
+    #screen-ambient-fx.active { display: block; }
+    #screen-ambient-fx.fx-stars {
+      background-image:
+        radial-gradient(2px 2px at 15% 25%, rgba(255,255,255,0.85), transparent),
+        radial-gradient(2px 2px at 45% 15%, rgba(167,243,208,0.85), transparent),
+        radial-gradient(2.5px 2.5px at 78% 35%, rgba(186,230,253,0.9), transparent),
+        radial-gradient(1.5px 1.5px at 28% 68%, rgba(255,255,255,0.8), transparent),
+        radial-gradient(2px 2px at 85% 75%, rgba(221,214,254,0.85), transparent),
+        radial-gradient(2px 2px at 60% 52%, rgba(255,255,255,0.75), transparent);
+      background-size: 320px 320px;
+      animation: starTwinkle 4s ease-in-out infinite alternate;
     }
+    #screen-ambient-fx.fx-bokeh {
+      background-image:
+        radial-gradient(circle 48px at 18% 22%, rgba(16,185,129,0.16), transparent 70%),
+        radial-gradient(circle 64px at 82% 30%, rgba(14,165,233,0.16), transparent 70%),
+        radial-gradient(circle 52px at 35% 78%, rgba(139,92,246,0.16), transparent 70%),
+        radial-gradient(circle 72px at 72% 72%, rgba(244,114,182,0.14), transparent 70%);
+      animation: bokehDrift 12s ease-in-out infinite alternate;
+    }
+    #screen-ambient-fx.fx-cybergrid {
+      background-image:
+        linear-gradient(to right, rgba(6, 182, 212, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(6, 182, 212, 0.08) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: radial-gradient(ellipse at center, black 40%, transparent 90%);
+      -webkit-mask-image: radial-gradient(ellipse at center, black 40%, transparent 90%);
+    }
+    @keyframes starTwinkle { 0% { opacity: 0.35; } 100% { opacity: 0.95; } }
+    @keyframes bokehDrift { 0% { transform: translateY(0) scale(1); } 100% { transform: translateY(-18px) scale(1.05); } }
+
+    /* Background Clarity Controls */
+    body::before {
+      opacity: var(--bg-clarity, 1) !important;
+      filter: blur(var(--bg-blur, 0px)) brightness(var(--bg-brightness, 1)) !important;
+      background-size: var(--bg-size-mode, cover) !important;
+      transition: opacity 0.3s ease, filter 0.3s ease;
+    }
+    #ui-hero-bg-layer {
+      opacity: var(--hero-clarity, 1) !important;
+      filter: blur(var(--hero-blur, 0px)) brightness(var(--hero-brightness, 1)) !important;
+      transition: opacity 0.3s ease, filter 0.3s ease;
+    }
+
+    /* Smart Stacked Notification System */
+    #smart-toast-container {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 99999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 365px;
+      width: calc(100vw - 32px);
+      pointer-events: none;
+    }
+    .smart-toast-item {
+      pointer-events: auto;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: #f8fafc;
+      border-radius: 14px;
+      padding: 12px 14px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.32);
+      border-left: 5px solid #10b981;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      animation: toastSlideIn 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    .smart-toast-item.info { border-left-color: #0ea5e9; }
+    .smart-toast-item.warn { border-left-color: #f59e0b; }
+    .smart-toast-item.error { border-left-color: #ef4444; }
+    .smart-toast-progress {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.5);
+      width: 100%;
+      animation: toastShrink linear forwards;
+    }
+    @keyframes toastSlideIn { from { opacity: 0; transform: translateX(32px) scale(0.96); } to { opacity: 1; transform: translateX(0) scale(1); } }
+    @keyframes toastShrink { from { width: 100%; } to { width: 0%; } }
 
     #screen-aura-frame {
       position: fixed;
@@ -1520,6 +1622,7 @@
 </head>
 <body class="anim-card-hover">
   <div id="global-aurora-layer"></div>
+  <div id="screen-ambient-fx"></div>
   <div id="screen-aura-frame"></div>
   <canvas id="festival-canvas"></canvas>
 
@@ -1533,7 +1636,7 @@
       <div id="entry-step-main">
         <div class="entry-logo-circle" id="entry-logo-main">💰</div>
         <h2 class="entry-title-text" id="entry-site-title-main">ระบบจัดการเงินห้องเรียน</h2>
-        <p class="entry-subtitle-text" id="entry-site-subtitle-main">โปร่งใส ตรวจสอบได้ 24 ชั่วโมง • อัปเดตข้อมูลแบบเรียลไทม์ V1.4.3</p>
+        <p class="entry-subtitle-text" id="entry-site-subtitle-main">โปร่งใส ตรวจสอบได้ 24 ชั่วโมง • อัปเดตข้อมูลแบบเรียลไทม์ V1.2.6</p>
 
         <button type="button" class="btn-entry-student" id="btn-entry-student-main" onclick="enterAsStudent()">
           🎓 เข้าสู่ระบบสำหรับนักเรียน / สมาชิก
@@ -1640,7 +1743,7 @@
         </span>
         <div id="top-version-pill" class="top-version-pill" onclick="switchTab('patch', document.getElementById('nav-tab-patch'))" title="เวอร์ชันระบบ (คลิกเพื่อดูรายละเอียดการอัปเดต)">
           <span class="ver-dot" id="ui-ver-dot"></span>
-          <span id="ui-top-version-text">Class Fund V1.4.3</span>
+          <span id="ui-top-version-text">Class Fund V1.2.6</span>
         </div>
       </div>
     </div>
@@ -1675,7 +1778,7 @@
 
   <!-- Marquee Banner -->
   <div class="marquee-wrap" id="ui-marquee-wrap">
-    <div class="marquee-text" id="ui-marquee-text">📢 ยินดีต้อนรับสู่ระบบจัดการเงินห้องเรียน V1.4.3 อัปเดตข้อมูลแบบเรียลไทม์ สแกนจ่ายและตรวจสลิปอัตโนมัติแม่นยำยิ่งขึ้น!</div>
+    <div class="marquee-text" id="ui-marquee-text">📢 ยินดีต้อนรับสู่ระบบจัดการเงินห้องเรียน V1.2.6 อัปเดตข้อมูลแบบเรียลไทม์ สแกนจ่ายและตรวจสลิปอัตโนมัติแม่นยำยิ่งขึ้น!</div>
   </div>
 
   <main class="container">
@@ -1686,7 +1789,7 @@
         <div class="hero-bg-layer" id="ui-hero-bg-layer"></div>
         <div id="hero-fx-layer"></div>
         <div>
-          <span id="ui-hero-badge" style="background: rgba(255,255,255,0.24); padding: 5px 14px; border-radius: 99px; font-size: 0.78rem; font-weight: 700; backdrop-filter: blur(6px);">CLASS FUND V1.4.3</span>
+          <span id="ui-hero-badge" style="background: rgba(255,255,255,0.24); padding: 5px 14px; border-radius: 99px; font-size: 0.78rem; font-weight: 700; backdrop-filter: blur(6px);">CLASS FUND V1.2.6</span>
           <h2 id="ui-hero-title" style="font-size: 1.6rem; margin: 10px 0 4px;">สรุปภาพรวมการเก็บเงินห้องเรียน</h2>
           <p id="ui-hero-desc" style="opacity: 0.95; font-size: 0.92rem;">สแกนจ่าย QR Code พร้อมระบบตรวจสอบสลิปอัจฉริยะ ตัดยอดค้างทันทีและซิงค์ข้อมูลทุกเครื่อง</p>
         </div>
@@ -1763,6 +1866,38 @@
           <p id="home-poll-question" style="font-size:0.94rem; font-weight:700; color:var(--text-main); margin-bottom:12px;">กิจกรรมต่อไปของห้องเรา อยากนำเงินกองกลางไปทำอะไรดี?</p>
           <div id="home-poll-options"></div>
           <div id="home-poll-total" style="font-size:0.78rem; color:var(--text-muted); text-align:right; margin-top:6px; font-weight:600;">ผู้ร่วมโหวตทั้งหมด 0 เสียง</div>
+        </div>
+
+        <!-- NEW WIDGET 3: CLASSROOM SAVINGS GOAL TRACKER (ADMIN TOGGLEABLE) -->
+        <div class="card" id="block-goal-tracker" style="margin-bottom: 20px; border: 2px solid var(--primary);">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <h3 style="font-size:1.08rem;">🎯 เป้าหมายเงินกองกลางห้องเรียน (Class Savings Goal)</h3>
+            <button type="button" class="btn btn-outline btn-sm admin-only" onclick="editClassGoalPrompt()">✏️ ตั้งเป้าหมายใหม่</button>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; font-size:0.9rem; font-weight:700; margin-bottom:8px;">
+            <span id="goal-title-display" style="color:var(--text-main);">เป้าหมาย: สะสมทุนจัดกิจกรรม &amp; สวัสดิการห้องเรียน</span>
+            <span id="goal-amount-display" style="color:var(--primary); font-size:0.98rem;">0 / 5,000 ฿ (0%)</span>
+          </div>
+          <div class="progress-track" style="height:14px; border-radius:99px;">
+            <div class="progress-fill" id="goal-progress-fill" style="width:0%; transition: width 0.6s ease;"></div>
+          </div>
+        </div>
+
+        <!-- NEW WIDGET 4: CLASSROOM SHOUTBOX / STICKY BOARD (ADMIN TOGGLEABLE) -->
+        <div class="card" id="block-shoutbox" style="margin-bottom: 20px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <div>
+              <h3 style="font-size:1.08rem;">💬 บอร์ดข้อความ &amp; กำลังใจเพื่อนร่วมห้อง</h3>
+              <p style="font-size:0.78rem; color:var(--text-muted);">ฝากข้อความสั้นๆ นัดหมาย หรือส่งกำลังใจให้เพื่อนในห้องได้ทันที</p>
+            </div>
+            <button type="button" class="btn btn-danger btn-sm admin-only" onclick="clearAllShoutbox()">🗑️ ล้างข้อความทั้งหมด</button>
+          </div>
+          <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+            <input type="text" id="shoutbox-author" maxlength="25" placeholder="ชื่อเล่น (ไม่บังคับ)" style="width:140px; flex-shrink:0;">
+            <input type="text" id="shoutbox-input" maxlength="140" placeholder="พิมพ์ข้อความสั้นๆ ถึงเพื่อนในห้อง..." style="flex:1; min-width:200px;" onkeydown="if(event.key==='Enter') postShoutboxMessage()">
+            <button type="button" class="btn" onclick="postShoutboxMessage()">ส่งข้อความ</button>
+          </div>
+          <div id="shoutbox-list" style="display:flex; flex-direction:column; gap:8px; max-height:230px; overflow-y:auto;"></div>
         </div>
 
         <div id="block-summary" class="card">
@@ -2416,6 +2551,30 @@
               <label>🖼️ พื้นหลังทั้งเว็บ (ความละเอียดสูง HD สูงสุด 1600px หรือลิงก์ URL)</label>
               <input type="file" accept="image/*" onchange="handleHighResImageUpload(event, 'bgImage', 1600, 0.9)">
               <input type="url" id="cfg-bg-url" placeholder="วางลิงก์ Cloud Storage URL รูปพื้นหลัง (https://...)" style="margin-top:6px; font-size:0.8rem;" onchange="applyDirectImageUrl('bgImage', this.value)">
+              <div class="grid-3" style="gap:8px; margin-top:8px;">
+                <div>
+                  <label style="font-size:0.75rem;">ความชัดภาพ (<span id="val-bg-clarity">100</span>%)</label>
+                  <input type="range" id="cfg-bg-clarity" min="10" max="100" value="100" oninput="document.getElementById('val-bg-clarity').textContent=this.value; applyBackgroundClaritySettings();">
+                </div>
+                <div>
+                  <label style="font-size:0.75rem;">ความเบลอ (<span id="val-bg-blur">0</span>px)</label>
+                  <input type="range" id="cfg-bg-blur" min="0" max="24" value="0" oninput="document.getElementById('val-bg-blur').textContent=this.value; applyBackgroundClaritySettings();">
+                </div>
+                <div>
+                  <label style="font-size:0.75rem;">ความสว่าง (<span id="val-bg-brightness">100</span>%)</label>
+                  <input type="range" id="cfg-bg-brightness" min="30" max="150" value="100" oninput="document.getElementById('val-bg-brightness').textContent=this.value; applyBackgroundClaritySettings();">
+                </div>
+              </div>
+              <div class="grid-2" style="gap:8px; margin-top:6px;">
+                <div>
+                  <label style="font-size:0.75rem;">ความชัดรูปแบนเนอร์ (<span id="val-hero-clarity">100</span>%)</label>
+                  <input type="range" id="cfg-hero-clarity" min="10" max="100" value="100" oninput="document.getElementById('val-hero-clarity').textContent=this.value; applyBackgroundClaritySettings();">
+                </div>
+                <div>
+                  <label style="font-size:0.75rem;">ความเบลอแบนเนอร์ (<span id="val-hero-blur">0</span>px)</label>
+                  <input type="range" id="cfg-hero-blur" min="0" max="20" value="0" oninput="document.getElementById('val-hero-blur').textContent=this.value; applyBackgroundClaritySettings();">
+                </div>
+              </div>
             </div>
 
             <div class="form-group surface-panel" style="background:var(--surface-soft); padding:10px; border-radius:10px; border:1px solid var(--border-color);">
@@ -2479,7 +2638,7 @@
                 </div>
                 <div class="form-group">
                   <label>ข้อความเวอร์ชัน</label>
-                  <input type="text" id="cfg-ver-text" value="Class Fund V1.4.3">
+                  <input type="text" id="cfg-ver-text" value="Class Fund V1.2.6">
                 </div>
               </div>
             </div>
@@ -2608,6 +2767,24 @@
                 </select>
               </div>
             </div>
+            <div class="grid-2">
+              <div class="form-group">
+                <label>จังหวะแสดงแสงเหนือ (ด้านหน้า UI)</label>
+                <select id="cfg-aurora-mode">
+                  <option value="intermittent">✨ มาเป็นระยะๆ สมจริง (Intermittent)</option>
+                  <option value="always">🌌 แสดงต่อเนื่องตลอดเวลา</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>เอฟเฟกต์บรรยากาศหน้าจอเพิ่มเติม</label>
+                <select id="cfg-screen-ambient-fx">
+                  <option value="none">ปิดเอฟเฟกต์เสริม</option>
+                  <option value="stars">✨ ละอองดาวระยิบระยับ (Twinkling Stars)</option>
+                  <option value="bokeh">🫧 ฟองแสงโบเก้ลอยตัว (Floating Bokeh)</option>
+                  <option value="cybergrid">⚡ เส้นตารางไซเบอร์เรืองแสง (Cyber Grid)</option>
+                </select>
+              </div>
+            </div>
             <div class="grid-3">
               <div class="form-group"><label>สีแสงเหนือ 1</label><input type="color" id="cfg-aurora-c1" value="#10b981"></div>
               <div class="form-group"><label>สีแสงเหนือ 2</label><input type="color" id="cfg-aurora-c2" value="#06b6d4"></div>
@@ -2711,6 +2888,20 @@
               <div class="perm-row">
                 <span>🗳️ แสดงโพลสำรวจความคิดเห็น (พร้อมป้ายประกาศเด่น)</span>
                 <select id="perm-show-poll" style="width:auto; padding:4px 8px; font-size:0.8rem;">
+                  <option value="true">เปิดแสดง</option>
+                  <option value="false">ปิดซ่อน</option>
+                </select>
+              </div>
+              <div class="perm-row">
+                <span>🎯 แสดงเป้าหมายเงินกองกลางห้องเรียน (Class Goal)</span>
+                <select id="perm-show-goal" style="width:auto; padding:4px 8px; font-size:0.8rem;">
+                  <option value="true">เปิดแสดง</option>
+                  <option value="false">ปิดซ่อน</option>
+                </select>
+              </div>
+              <div class="perm-row">
+                <span>💬 แสดงบอร์ดข้อความ &amp; กำลังใจเพื่อนร่วมห้อง</span>
+                <select id="perm-show-shoutbox" style="width:auto; padding:4px 8px; font-size:0.8rem;">
                   <option value="true">เปิดแสดง</option>
                   <option value="false">ปิดซ่อน</option>
                 </select>
@@ -3215,7 +3406,7 @@
       </div>
       <input type="hidden" id="edit-patch-id">
       <div class="grid-3">
-        <div class="form-group"><label>เวอร์ชันระบบ</label><input type="text" id="edit-patch-version" placeholder="V1.4.3"></div>
+        <div class="form-group"><label>เวอร์ชันระบบ</label><input type="text" id="edit-patch-version" placeholder="V1.2.6"></div>
         <div class="form-group"><label>ป้ายหมวดหมู่ (Tag)</label><input type="text" id="edit-patch-tag" placeholder="MAJOR UPDATE"></div>
         <div class="form-group"><label>วันที่อัปเดต</label><input type="date" id="edit-patch-date"></div>
       </div>
@@ -3256,7 +3447,7 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    // ==================== EMBEDDED DATABASE & CONSTANTS (V1.4.3) ====================
+    // ==================== EMBEDDED DATABASE & CONSTANTS (V1.2.6) ====================
     const EMBEDDED_GAS_URL = "https://script.google.com/macros/s/AKfycbzT0JDF67JozwwZunqgRirfaHGoHgJwLejeGb3huAD1dwcJ6SuGO2BNfUPp1cN8dyu2TA/exec";
     const DEFAULT_ADMIN_PASS = "33896060853";
     const STORAGE_KEY = "class_fund_v14_0_realtime";
@@ -3284,10 +3475,10 @@
     const DEFAULT_PATCHES = [
       {
         id: 2,
-        version: "V1.4.3",
+        version: "V1.2.6",
         tag: "MOBILE & SYNC UPGRADE",
         date: "2026-12-10",
-        heading: "อัปเดต V1.4.3: ปรับหน้าจออัตโนมัติตามอุปกรณ์ (Responsive UI), แยกแถบหมวดหมู่ไม่ให้เครื่องมือเสริมบังบนมือถือ และเร่งความเร็วซิงค์ทุกเครื่องทุก 4 วินาที",
+        heading: "อัปเดต V1.2.6: ปรับหน้าจออัตโนมัติตามอุปกรณ์ (Responsive UI), แยกแถบหมวดหมู่ไม่ให้เครื่องมือเสริมบังบนมือถือ และเร่งความเร็วซิงค์ทุกเครื่องทุก 4 วินาที",
         accentColor: "#0284c7",
         bgColor: "#f0f9ff",
         textColor: "#0f172a",
@@ -3296,10 +3487,10 @@
       },
       {
         id: 1,
-        version: "V1.4.3",
+        version: "V1.2.6",
         tag: "MAJOR UPGRADE",
         date: "2026-12-10",
-        heading: "อัปเดต V1.4.3: ยกระดับภาษาไทยให้เป็นธรรมชาติ, สแกนสลิปอัจฉริยะหลายระดับความชัด, รูปภาพความคมชัดสูง HD และกิจกรรมเสริมในห้อง",
+        heading: "อัปเดต V1.2.6: ยกระดับภาษาไทยให้เป็นธรรมชาติ, สแกนสลิปอัจฉริยะหลายระดับความชัด, รูปภาพความคมชัดสูง HD และกิจกรรมเสริมในห้อง",
         accentColor: "#059669",
         bgColor: "#ecfdf5",
         textColor: "#0f172a",
@@ -3340,10 +3531,10 @@
         signName3: "",
         siteTitle: "ระบบจัดการเงินห้องเรียน",
         siteSubtitle: "โปร่งใส ตรวจสอบได้ 24 ชั่วโมง",
-        heroBadge: "CLASS FUND V1.4.3",
+        heroBadge: "CLASS FUND V1.2.6",
         heroTitle: "สรุปภาพรวมการเก็บเงินห้องเรียน",
         heroDesc: "สแกนจ่าย QR Code พร้อมระบบตรวจสอบสลิปอัจฉริยะ ตัดยอดค้างทันทีและซิงค์ข้อมูลทุกเครื่อง",
-        marqueeText: "📢 ยินดีต้อนรับสู่ระบบจัดการเงินห้องเรียน V1.4.3 อัปเดตข้อมูลแบบเรียลไทม์ สแกนจ่ายและตรวจสลิปอัตโนมัติแม่นยำยิ่งขึ้น!",
+        marqueeText: "📢 ยินดีต้อนรับสู่ระบบจัดการเงินห้องเรียน V1.2.6 อัปเดตข้อมูลแบบเรียลไทม์ สแกนจ่ายและตรวจสลิปอัตโนมัติแม่นยำยิ่งขึ้น!",
         marqueeBg: "#064e3b",
         marqueeColor: "#ffffff",
         marqueeSpeed: 18,
@@ -3403,7 +3594,7 @@
         maintBgVideo: "",
         gateEnabled: true,
         gateTitle: "ระบบจัดการเงินห้องเรียน",
-        gateWelcome: "โปร่งใส ตรวจสอบได้ 24 ชั่วโมง • อัปเดตข้อมูลแบบเรียลไทม์ V1.4.3",
+        gateWelcome: "โปร่งใส ตรวจสอบได้ 24 ชั่วโมง • อัปเดตข้อมูลแบบเรียลไทม์ V1.2.6",
         gateBtnText: "🎓 เข้าสู่ระบบสำหรับนักเรียน / สมาชิก",
         gateBgImage: "",
         gateBgVideo: "",
@@ -3419,7 +3610,7 @@
         permShowContact: true,
         permShowReport: true,
         verBadgeVisible: true,
-        verBadgeText: "Class Fund V1.4.3",
+        verBadgeText: "Class Fund V1.2.6",
         sfxEnabled: true,
         sfxPack: "modern",
         sfxVolume: 70,
@@ -6698,7 +6889,7 @@
       setVal("cfg-gate-bg-video", s.gateBgVideo || "");
 
       setVal("cfg-ver-visible", String(s.verBadgeVisible !== false));
-      setVal("cfg-ver-text", s.verBadgeText || "Class Fund V1.4.3");
+      setVal("cfg-ver-text", s.verBadgeText || "Class Fund V1.2.6");
       setVal("cfg-site-title", s.siteTitle || "");
       setVal("cfg-site-subtitle", s.siteSubtitle || "");
       setVal("cfg-hero-badge", s.heroBadge || "");
@@ -6789,7 +6980,7 @@
       s.gateBgVideo = (getVal("cfg-gate-bg-video") || "").trim();
 
       s.verBadgeVisible = getVal("cfg-ver-visible") === "true";
-      s.verBadgeText = getVal("cfg-ver-text")?.trim() || "Class Fund V1.4.3";
+      s.verBadgeText = getVal("cfg-ver-text")?.trim() || "Class Fund V1.2.6";
       s.siteTitle = getVal("cfg-site-title")?.trim() || s.siteTitle;
       s.siteSubtitle = getVal("cfg-site-subtitle")?.trim() || "";
       s.heroBadge = getVal("cfg-hero-badge")?.trim() || "";
@@ -6954,7 +7145,7 @@
       const topVerPill = document.getElementById("top-version-pill");
       if (topVerPill) {
         topVerPill.style.display = (s.verBadgeVisible !== false) ? "inline-flex" : "none";
-        document.getElementById("ui-top-version-text").textContent = s.verBadgeText || "Class Fund V1.4.3";
+        document.getElementById("ui-top-version-text").textContent = s.verBadgeText || "Class Fund V1.2.6";
       }
 
       const bgmPlayer = document.getElementById("floating-bgm-player");
@@ -7099,6 +7290,353 @@
       if (isNaN(d.getTime())) return "";
       return d.toLocaleDateString("th-TH", { day: "numeric", month: "short" });
     }
+  </script>
+
+  <!-- ==================== CLASS FUND V1.2.6 CORE UPGRADE ENGINE ==================== -->
+  <script>
+    (function() {
+      const V126_STATE = {
+        hasEnteredHome: false,
+        auroraTimer: null,
+        auroraVisible: true
+      };
+
+      // 1. Smart Stacked Notification System
+      window.showSmartToast = function(message, type = 'success', duration = 3800) {
+        let container = document.getElementById('smart-toast-container');
+        if (!container) {
+          container = document.createElement('div');
+          container.id = 'smart-toast-container';
+          document.body.appendChild(container);
+        }
+        const icons = { success: '✅', info: 'ℹ️', warn: '⚠️', error: '🚨' };
+        const toast = document.createElement('div');
+        toast.className = 'smart-toast-item ' + type;
+        toast.innerHTML = `
+          <span style="font-size:1.25rem; line-height:1.2;">${icons[type] || '🔔'}</span>
+          <div style="flex:1; font-size:0.86rem; line-height:1.45; font-weight:500;">${message}</div>
+          <button type="button" onclick="this.parentElement.remove()" style="background:none; border:none; color:#94a3b8; cursor:pointer; font-size:1rem;">✕</button>
+          <div class="smart-toast-progress" style="animation-duration:${duration}ms;"></div>
+        `;
+        container.appendChild(toast);
+        setTimeout(() => { if (toast.parentElement) toast.remove(); }, duration);
+      };
+      window.showToast = function(msg, type) {
+        window.showSmartToast(msg, type || 'success');
+      };
+
+      // 2. Reliable Image Upload & Local Backup Restoration (fixes images not saving)
+      const origHandleUpload = window.handleHighResImageUpload;
+      window.handleHighResImageUpload = function(event, key, maxDim = 1600, quality = 0.88) {
+        const file = event && event.target && event.target.files && event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const img = new Image();
+          img.onload = function() {
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+              else { w = Math.round(w * maxDim / h); h = maxDim; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+
+            // Progressive WebP compression so Google Sheets never truncates it
+            let q = quality;
+            let dataUrl = canvas.toDataURL('image/webp', q);
+            while (dataUrl.length > 22000 && q > 0.32) {
+              q -= 0.08;
+              dataUrl = canvas.toDataURL('image/webp', q);
+            }
+            try { localStorage.setItem('cf_v126_img_' + key, dataUrl); } catch (err) {}
+            if (typeof siteConfig !== 'undefined') {
+              siteConfig[key] = dataUrl;
+              if (typeof applyAllSettings === 'function') applyAllSettings();
+              if (typeof saveSettings === 'function') saveSettings();
+              window.showSmartToast('อัปโหลดและบันทึกรูปภาพเรียบร้อยแล้ว!', 'success');
+            } else if (typeof origHandleUpload === 'function') {
+              origHandleUpload.apply(this, arguments);
+            }
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      };
+
+      const origApplyDirectUrl = window.applyDirectImageUrl;
+      window.applyDirectImageUrl = function(key, val) {
+        const clean = (val || '').trim();
+        try {
+          if (clean) localStorage.setItem('cf_v126_img_' + key, clean);
+          else localStorage.removeItem('cf_v126_img_' + key);
+        } catch (e) {}
+        if (typeof origApplyDirectUrl === 'function') origApplyDirectUrl(key, clean);
+      };
+
+      function restoreSavedImages() {
+        if (typeof siteConfig === 'undefined') return;
+        const imgKeys = ['bgImage', 'heroBgImage', 'logoImage', 'qrImage', 'gateBgImage', 'maintBgImage', 'maintLogoImage'];
+        imgKeys.forEach(k => {
+          const cached = localStorage.getItem('cf_v126_img_' + k);
+          if (cached && (!siteConfig[k] || siteConfig[k].length < 15)) {
+            siteConfig[k] = cached;
+          }
+        });
+      }
+
+      // 3. Background Clarity & Blur Controls
+      window.applyBackgroundClaritySettings = function() {
+        const root = document.documentElement;
+        const elBgClarity = document.getElementById('cfg-bg-clarity');
+        const elBgBlur = document.getElementById('cfg-bg-blur');
+        const elBgBright = document.getElementById('cfg-bg-brightness');
+        const elHeroClarity = document.getElementById('cfg-hero-clarity');
+        const elHeroBlur = document.getElementById('cfg-hero-blur');
+
+        const cfg = (typeof siteConfig !== 'undefined') ? siteConfig : {};
+        const bgClarity = elBgClarity ? Number(elBgClarity.value) : (cfg.bgClarity ?? 100);
+        const bgBlur = elBgBlur ? Number(elBgBlur.value) : (cfg.bgBlur ?? 0);
+        const bgBright = elBgBright ? Number(elBgBright.value) : (cfg.bgBrightness ?? 100);
+        const heroClarity = elHeroClarity ? Number(elHeroClarity.value) : (cfg.heroClarity ?? 100);
+        const heroBlur = elHeroBlur ? Number(elHeroBlur.value) : (cfg.heroBlur ?? 0);
+
+        root.style.setProperty('--bg-clarity', (bgClarity / 100).toFixed(2));
+        root.style.setProperty('--bg-blur', bgBlur + 'px');
+        root.style.setProperty('--bg-brightness', (bgBright / 100).toFixed(2));
+        root.style.setProperty('--hero-clarity', (heroClarity / 100).toFixed(2));
+        root.style.setProperty('--hero-blur', heroBlur + 'px');
+      };
+
+      // 4. Foreground Realistic Aurora (Intermittent Cycle) & Extra Screen Effects
+      window.updateAuroraAndScreenFx = function() {
+        const layer = document.getElementById('global-aurora-layer');
+        const ambient = document.getElementById('screen-ambient-fx');
+        const cfg = (typeof siteConfig !== 'undefined') ? siteConfig : {};
+
+        if (V126_STATE.auroraTimer) {
+          clearInterval(V126_STATE.auroraTimer);
+          V126_STATE.auroraTimer = null;
+        }
+
+        const auroraOn = String(cfg.auroraEnabled) === 'true';
+        if (layer) {
+          layer.classList.toggle('active', auroraOn);
+          layer.classList.remove('aurora-hidden-phase');
+          if (auroraOn && (cfg.auroraMode || 'intermittent') === 'intermittent') {
+            V126_STATE.auroraVisible = true;
+            V126_STATE.auroraTimer = setInterval(() => {
+              V126_STATE.auroraVisible = !V126_STATE.auroraVisible;
+              layer.classList.toggle('aurora-hidden-phase', !V126_STATE.auroraVisible);
+            }, 14000);
+          }
+        }
+
+        if (ambient) {
+          const fxType = cfg.screenAmbientFx || 'none';
+          ambient.className = '';
+          if (fxType && fxType !== 'none') {
+            ambient.classList.add('active', 'fx-' + fxType);
+          }
+        }
+      };
+
+      // 5. BGM Plays Strictly on Home Page Only
+      window.enforceHomeOnlyBgm = function() {
+        const audio = document.getElementById('bgm-audio-element');
+        const gateActive = document.getElementById('entry-gate-overlay')?.classList.contains('active');
+        const maintActive = document.getElementById('maintenance-overlay')?.classList.contains('active');
+        const homeActive = document.getElementById('page-home')?.classList.contains('active');
+        const allowed = V126_STATE.hasEnteredHome && !gateActive && !maintActive && homeActive;
+
+        if (!allowed) {
+          if (audio && !audio.paused) audio.pause();
+          if (typeof stopSynthBgm === 'function') {
+            try { stopSynthBgm(); } catch (e) {}
+          }
+          return;
+        }
+        const cfg = (typeof siteConfig !== 'undefined') ? siteConfig : {};
+        if (String(cfg.bgmEnabled) === 'true' && String(cfg.bgmAutoplay) === 'true') {
+          if (typeof startBgmPlayback === 'function') {
+            try { startBgmPlayback(); } catch (e) {}
+          }
+        }
+      };
+
+      // 6. New Interactive Widgets: Savings Goal Tracker & Classroom Shoutbox
+      window.renderV126Widgets = function() {
+        const cfg = (typeof siteConfig !== 'undefined') ? siteConfig : {};
+        const goalBlock = document.getElementById('block-goal-tracker');
+        const shoutBlock = document.getElementById('block-shoutbox');
+
+        if (goalBlock) goalBlock.style.display = (String(cfg.permShowGoal ?? 'true') === 'false') ? 'none' : '';
+        if (shoutBlock) shoutBlock.style.display = (String(cfg.permShowShoutbox ?? 'true') === 'false') ? 'none' : '';
+
+        // Update Goal Tracker
+        const goalTitle = cfg.classGoalTitle || 'เป้าหมาย: สะสมทุนจัดกิจกรรม & สวัสดิการห้องเรียน';
+        const goalTarget = Number(cfg.classGoalTarget) || 5000;
+        const balText = (document.getElementById('stat-balance')?.textContent || '0').replace(/[^\d.-]/g, '');
+        const currentBal = Math.max(0, Number(balText) || 0);
+        const pct = Math.min(100, Math.round((currentBal / Math.max(1, goalTarget)) * 100));
+
+        const elTitle = document.getElementById('goal-title-display');
+        const elAmt = document.getElementById('goal-amount-display');
+        const elFill = document.getElementById('goal-progress-fill');
+        if (elTitle) elTitle.textContent = goalTitle;
+        if (elAmt) elAmt.textContent = `${currentBal.toLocaleString()} / ${goalTarget.toLocaleString()} ฿ (${pct}%)`;
+        if (elFill) elFill.style.width = pct + '%';
+
+        // Update Shoutbox
+        const listEl = document.getElementById('shoutbox-list');
+        if (listEl) {
+          let msgs = [];
+          try { msgs = JSON.parse(localStorage.getItem('cf_v126_shoutbox') || '[]'); } catch (e) {}
+          if (!msgs.length) {
+            listEl.innerHTML = '<div style="text-align:center; color:var(--text-muted); font-size:0.84rem; padding:12px;">ยังไม่มีข้อความบนบอร์ด พิมพ์ทักทายเพื่อนๆ เป็นคนแรกเลย!</div>';
+          } else {
+            listEl.innerHTML = msgs.map((m, idx) => `
+              <div style="background:var(--surface-soft); border:1px solid var(--border-color); border-radius:10px; padding:8px 12px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <div>
+                  <strong style="color:var(--primary-dark); font-size:0.84rem;">${m.author || 'สมาชิกห้อง'}</strong>
+                  <span style="font-size:0.72rem; color:var(--text-muted); margin-left:6px;">${m.time}</span>
+                  <div style="font-size:0.88rem; margin-top:2px;">${m.text}</div>
+                </div>
+                <button type="button" class="btn btn-danger btn-sm admin-only" style="padding:2px 7px; font-size:0.72rem;" onclick="deleteShoutboxMsg(${idx})">ลบ</button>
+              </div>
+            `).join('');
+          }
+        }
+      };
+
+      window.editClassGoalPrompt = function() {
+        if (typeof siteConfig === 'undefined') return;
+        const title = prompt('ชื่อเป้าหมายเงินกองกลาง:', siteConfig.classGoalTitle || 'เป้าหมาย: สะสมทุนจัดกิจกรรม & สวัสดิการห้องเรียน');
+        if (title === null) return;
+        const target = prompt('จำนวนเงินเป้าหมาย (บาท):', siteConfig.classGoalTarget || 5000);
+        if (target === null) return;
+        siteConfig.classGoalTitle = title.trim() || 'เป้าหมายห้องเรียน';
+        siteConfig.classGoalTarget = Math.max(100, Number(target) || 5000);
+        if (typeof saveSettings === 'function') saveSettings();
+        window.renderV126Widgets();
+        window.showSmartToast('อัปเดตเป้าหมายเงินกองกลางเรียบร้อย!', 'success');
+      };
+
+      window.postShoutboxMessage = function() {
+        const input = document.getElementById('shoutbox-input');
+        const authorEl = document.getElementById('shoutbox-author');
+        const text = (input?.value || '').trim().replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        if (!text) return;
+        const author = (authorEl?.value || '').trim().replace(/</g, '&lt;').replace(/>/g, '&gt;') || 'เพื่อนร่วมห้อง';
+        let msgs = [];
+        try { msgs = JSON.parse(localStorage.getItem('cf_v126_shoutbox') || '[]'); } catch (e) {}
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+        msgs.unshift({ author, text, time: timeStr });
+        if (msgs.length > 30) msgs = msgs.slice(0, 30);
+        localStorage.setItem('cf_v126_shoutbox', JSON.stringify(msgs));
+        input.value = '';
+        window.renderV126Widgets();
+        window.showSmartToast('โพสต์ข้อความขึ้นบอร์ดแล้ว!', 'info', 2500);
+      };
+
+      window.deleteShoutboxMsg = function(idx) {
+        let msgs = [];
+        try { msgs = JSON.parse(localStorage.getItem('cf_v126_shoutbox') || '[]'); } catch (e) {}
+        msgs.splice(idx, 1);
+        localStorage.setItem('cf_v126_shoutbox', JSON.stringify(msgs));
+        window.renderV126Widgets();
+      };
+
+      window.clearAllShoutbox = function() {
+        localStorage.removeItem('cf_v126_shoutbox');
+        window.renderV126Widgets();
+        window.showSmartToast('ล้างข้อความบนบอร์ดเรียบร้อย', 'warn');
+      };
+
+      // Hook into existing lifecycle functions cleanly
+      const origSaveSettings = window.saveSettings;
+      window.saveSettings = function() {
+        if (typeof siteConfig !== 'undefined') {
+          const g = id => document.getElementById(id);
+          if (g('cfg-bg-clarity')) siteConfig.bgClarity = Number(g('cfg-bg-clarity').value);
+          if (g('cfg-bg-blur')) siteConfig.bgBlur = Number(g('cfg-bg-blur').value);
+          if (g('cfg-bg-brightness')) siteConfig.bgBrightness = Number(g('cfg-bg-brightness').value);
+          if (g('cfg-hero-clarity')) siteConfig.heroClarity = Number(g('cfg-hero-clarity').value);
+          if (g('cfg-hero-blur')) siteConfig.heroBlur = Number(g('cfg-hero-blur').value);
+          if (g('cfg-aurora-mode')) siteConfig.auroraMode = g('cfg-aurora-mode').value;
+          if (g('cfg-screen-ambient-fx')) siteConfig.screenAmbientFx = g('cfg-screen-ambient-fx').value;
+          if (g('perm-show-goal')) siteConfig.permShowGoal = g('perm-show-goal').value;
+          if (g('perm-show-shoutbox')) siteConfig.permShowShoutbox = g('perm-show-shoutbox').value;
+        }
+        if (typeof origSaveSettings === 'function') origSaveSettings.apply(this, arguments);
+        restoreSavedImages();
+        window.applyBackgroundClaritySettings();
+        window.updateAuroraAndScreenFx();
+        window.renderV126Widgets();
+        window.enforceHomeOnlyBgm();
+      };
+
+      const origApplyAll = window.applyAllSettings;
+      window.applyAllSettings = function() {
+        restoreSavedImages();
+        if (typeof origApplyAll === 'function') origApplyAll.apply(this, arguments);
+        window.applyBackgroundClaritySettings();
+        window.updateAuroraAndScreenFx();
+        window.renderV126Widgets();
+      };
+
+      const origPopulate = window.populateSettingsForm;
+      window.populateSettingsForm = function() {
+        restoreSavedImages();
+        if (typeof origPopulate === 'function') origPopulate.apply(this, arguments);
+        const cfg = (typeof siteConfig !== 'undefined') ? siteConfig : {};
+        const setVal = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined) el.value = v; };
+        setVal('cfg-bg-clarity', cfg.bgClarity ?? 100);
+        setVal('cfg-bg-blur', cfg.bgBlur ?? 0);
+        setVal('cfg-bg-brightness', cfg.bgBrightness ?? 100);
+        setVal('cfg-hero-clarity', cfg.heroClarity ?? 100);
+        setVal('cfg-hero-blur', cfg.heroBlur ?? 0);
+        setVal('cfg-aurora-mode', cfg.auroraMode || 'intermittent');
+        setVal('cfg-screen-ambient-fx', cfg.screenAmbientFx || 'none');
+        setVal('perm-show-goal', String(cfg.permShowGoal ?? 'true'));
+        setVal('perm-show-shoutbox', String(cfg.permShowShoutbox ?? 'true'));
+        if (cfg.bgImage && cfg.bgImage.startsWith('http')) setVal('cfg-bg-url', cfg.bgImage);
+        if (cfg.heroBgImage && cfg.heroBgImage.startsWith('http')) setVal('cfg-hero-url', cfg.heroBgImage);
+        if (cfg.logoImage && cfg.logoImage.startsWith('http')) setVal('cfg-logo-url', cfg.logoImage);
+      };
+
+      const origEnterStudent = window.enterAsStudent;
+      window.enterAsStudent = function() {
+        if (typeof origEnterStudent === 'function') origEnterStudent.apply(this, arguments);
+        V126_STATE.hasEnteredHome = true;
+        setTimeout(() => { window.enforceHomeOnlyBgm(); window.renderV126Widgets(); }, 200);
+      };
+
+      const origEnterAdmin = window.completeAdminLoginSuccess;
+      window.completeAdminLoginSuccess = function() {
+        if (typeof origEnterAdmin === 'function') origEnterAdmin.apply(this, arguments);
+        V126_STATE.hasEnteredHome = true;
+        setTimeout(() => { window.enforceHomeOnlyBgm(); window.renderV126Widgets(); }, 200);
+      };
+
+      const origSwitchTab = window.switchTab;
+      window.switchTab = function() {
+        if (typeof origSwitchTab === 'function') origSwitchTab.apply(this, arguments);
+        window.enforceHomeOnlyBgm();
+        window.renderV126Widgets();
+      };
+
+      window.addEventListener('load', () => {
+        restoreSavedImages();
+        window.applyBackgroundClaritySettings();
+        window.updateAuroraAndScreenFx();
+        window.renderV126Widgets();
+        window.enforceHomeOnlyBgm();
+      });
+    })();
   </script>
 </body>
 </html>
