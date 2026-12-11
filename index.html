@@ -3257,7 +3257,7 @@
 
   <script>
     // ==================== EMBEDDED DATABASE & CONSTANTS (V1.4.3) ====================
-    const EMBEDDED_GAS_URL = "https://script.google.com/macros/s/AKfycbzT0JDF67JozwwZunqgRirfaHGoHgJwLejeGb3huAD1dwcJ6SuGO2BNfUPp1cN8dyu2TA/exec";
+    const EMBEDDED_GAS_URL = "https://script.google.com/macros/s/AKfycbxa3RwGLYSLahb9IBLcogvpl5BPjJ11jL4NNrDzDKv8Y3rUKyIZ01W6GtPWZXSco3KxHQ/exec";
     const DEFAULT_ADMIN_PASS = "33896060853";
     const STORAGE_KEY = "class_fund_v14_0_realtime";
     const USER_PREF_KEY = "class_fund_v14_0_device_prefs";
@@ -6620,9 +6620,10 @@
     }
 
     async function uploadImageToDrive(base64Data, fileNamePrefix = "img") {
-      if (!appState.gasUrl) return null;
+      const targetUrl = (appState.gasUrl || EMBEDDED_GAS_URL || "").trim();
+      if (!targetUrl) return null;
       try {
-        const res = await fetch(appState.gasUrl, {
+        const res = await fetch(targetUrl, {
           method: "POST",
           redirect: "follow",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -6632,7 +6633,16 @@
             base64Data: base64Data
           })
         });
-        const result = await res.json();
+
+        const rawText = await res.text();
+        let result = null;
+        try {
+          result = JSON.parse(rawText);
+        } catch (parseErr) {
+          console.error("Apps Script ตอบกลับไม่ใช่ JSON (อาจลืมตั้งสิทธิ์ Anyone หรือยังไม่ได้ Deploy New Version):", rawText.slice(0, 200));
+          return null;
+        }
+
         if (result && result.status === "success" && result.url) {
           return result.url;
         }
