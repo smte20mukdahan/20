@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ระบบจัดการเงินห้องเรียน - Class Fund V1.2.8</title>
+  <title>ระบบจัดการเงินห้องเรียน - Class Fund V1.3.0</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Charm:wght@400;700&family=Itim&family=Kanit:wght@300;400;500;600;700&family=Mali:wght@400;600;700&family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -1689,6 +1689,109 @@
       }
     }
 
+
+    /* ==================== V1.3.0 UPGRADE STYLES ==================== */
+    :root {
+      --gate-opacity: 1;
+      --gate-blur: 0px;
+      --gate-brightness: 100%;
+    }
+    body::before {
+      filter: blur(var(--bg-blur)) brightness(var(--bg-brightness)) contrast(var(--bg-contrast));
+    }
+    .hero-bg-layer, .hero-video-bg {
+      filter: blur(var(--hero-blur)) brightness(var(--hero-brightness)) contrast(var(--hero-contrast));
+    }
+    #entry-gate-overlay::before {
+      filter: blur(var(--gate-blur)) brightness(var(--gate-brightness));
+    }
+
+    /* Multi-layer Aurora Borealis & Border Snake */
+    #global-aurora-layer {
+      background:
+        radial-gradient(ellipse 90% 45% at 15% 12%, var(--aurora-c1), transparent 62%),
+        radial-gradient(ellipse 85% 50% at 85% 22%, var(--aurora-c2), transparent 64%),
+        radial-gradient(ellipse 95% 55% at 50% 88%, var(--aurora-c3), transparent 68%),
+        conic-gradient(from 120deg at 50% 30%, transparent 0deg, var(--aurora-c1) 70deg, transparent 150deg, var(--aurora-c2) 230deg, transparent 360deg);
+      filter: blur(42px) saturate(135%);
+    }
+    body.aurora-borders-active .card,
+    body.aurora-borders-active .navbar {
+      box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--aurora-c1) 55%, transparent),
+                  0 10px 28px -6px color-mix(in srgb, var(--aurora-c2) 32%, transparent);
+    }
+
+    /* Prestigious Ranks & Badges */
+    .rank-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .rank-gold { background: linear-gradient(135deg, #fef08a, #f59e0b); color: #78350f; border: 1px solid #fbbf24; }
+    .rank-diamond { background: linear-gradient(135deg, #cffafe, #38bdf8); color: #0c4a6e; border: 1px solid #7dd3fc; }
+    .rank-royal { background: linear-gradient(135deg, #ede9fe, #a855f7); color: #ffffff; border: 1px solid #c084fc; }
+    .rank-emerald { background: linear-gradient(135deg, #d1fae5, #10b981); color: #064e3b; border: 1px solid #34d399; }
+    .rank-rose { background: linear-gradient(135deg, #ffe4e6, #f43f5e); color: #ffffff; border: 1px solid #fda4af; }
+
+    /* Large Announcement Promo Modal */
+    .promo-modal-box {
+      max-width: 580px;
+      padding: 0;
+      overflow: hidden;
+      border-radius: 24px;
+      border: 2px solid var(--primary);
+      box-shadow: 0 25px 60px -12px rgba(15, 23, 42, 0.45);
+    }
+    .promo-banner-img {
+      width: 100%;
+      max-height: 230px;
+      object-fit: cover;
+      display: block;
+    }
+    .promo-countdown-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 14px 0;
+    }
+    .promo-cd-cell {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--primary);
+      border-radius: 12px;
+      padding: 8px 4px;
+      text-align: center;
+    }
+    .promo-cd-num { font-size: 1.35rem; font-weight: 800; color: var(--primary-dark); line-height: 1.1; }
+    .promo-cd-lbl { font-size: 0.7rem; color: var(--text-muted); }
+
+    /* Modern Semi-Formal Document Enhancement */
+    .corp-doc-header {
+      border-top: 4px solid var(--primary);
+      border-radius: 8px 8px 0 0;
+      background: linear-gradient(to bottom, #f8fafc, #ffffff);
+    }
+    .corp-doc-badge {
+      background: var(--primary);
+      color: #ffffff;
+      padding: 2px 10px;
+      border-radius: 99px;
+      display: inline-block;
+      font-size: 0.7rem;
+      letter-spacing: 0.8px;
+      margin-bottom: 4px;
+    }
+
+    /* Member Export Checklist Mode */
+    .member-export-checklist .col-hide-checklist { display: none !important; }
+    .member-export-checklist .col-show-checklist { display: table-cell !important; }
+    .col-show-checklist { display: none; }
+
   </style>
 </head>
 <body class="anim-card-hover">
@@ -1814,7 +1917,7 @@
         </span>
         <div id="top-version-pill" class="top-version-pill" onclick="switchTab('patch', document.getElementById('nav-tab-patch'))" title="เวอร์ชันระบบ (คลิกเพื่อดูรายละเอียดการอัปเดต)">
           <span class="ver-dot" id="ui-ver-dot"></span>
-          <span id="ui-top-version-text">Class Fund V1.2.8</span>
+          <span id="ui-top-version-text">Class Fund V1.3.0</span>
         </div>
       </div>
     </div>
@@ -1849,7 +1952,7 @@
 
   <!-- Marquee Banner -->
   <div class="marquee-wrap" id="ui-marquee-wrap">
-    <div class="marquee-text" id="ui-marquee-text">📢 ยินดีต้อนรับสู่ระบบจัดการเงินห้องเรียน V1.2.8 อัปเดตข้อมูลแบบเรียลไทม์ สแกนจ่ายและตรวจสลิปอัตโนมัติแม่นยำยิ่งขึ้น!</div>
+    <div class="marquee-text" id="ui-marquee-text">📢 ยินดีต้อนรับสู่ระบบจัดการเงินห้องเรียน V1.3.0 อัปเดตข้อมูลแบบเรียลไทม์ สแกนจ่ายและตรวจสลิปอัตโนมัติแม่นยำยิ่งขึ้น!</div>
   </div>
 
   <main class="container">
@@ -1860,7 +1963,7 @@
         <div class="hero-bg-layer" id="ui-hero-bg-layer"></div>
         <div id="hero-fx-layer"></div>
         <div>
-          <span id="ui-hero-badge" style="background: rgba(255,255,255,0.24); padding: 5px 14px; border-radius: 99px; font-size: 0.78rem; font-weight: 700; backdrop-filter: blur(6px);">CLASS FUND V1.2.8</span>
+          <span id="ui-hero-badge" style="background: rgba(255,255,255,0.24); padding: 5px 14px; border-radius: 99px; font-size: 0.78rem; font-weight: 700; backdrop-filter: blur(6px);">CLASS FUND V1.3.0</span>
           <h2 id="ui-hero-title" style="font-size: 1.6rem; margin: 10px 0 4px;">สรุปภาพรวมการเก็บเงินห้องเรียน</h2>
           <p id="ui-hero-desc" style="opacity: 0.95; font-size: 0.92rem;">สแกนจ่าย QR Code พร้อมระบบตรวจสอบสลิปอัจฉริยะ ตัดยอดค้างทันทีและซิงค์ข้อมูลทุกเครื่อง</p>
         </div>
@@ -2314,28 +2417,43 @@
           </div>
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
             <input type="text" id="member-search" placeholder="🔍 ค้นหาชื่อ, ชื่อเล่น, ตำแหน่ง, ยศ หรือรหัส..." style="width:auto; min-width:240px;" oninput="renderMembersTable()">
-            <button type="button" class="btn btn-outline btn-sm admin-only" onclick="bulkEditMembers()">📝 แก้ไขข้อมูลยกห้อง</button>
-            <button type="button" class="btn btn-sm admin-only" onclick="openMemberEditModal()">➕ เพิ่มสมาชิกใหม่</button>
+            <select id="member-export-mode" class="admin-only" style="width:auto; font-size:0.8rem; padding:5px 8px;">
+              <option value="full">📊 ส่งออก: ข้อมูลครบถ้วน</option>
+              <option value="checklist">✍️ ส่งออก: ใบเช็กชื่อ &amp; ช่องลงนาม</option>
+            </select>
+            <button type="button" class="btn btn-outline btn-sm admin-only" onclick="exportMembersDirectory('png')">🖼️ PNG</button>
+            <button type="button" class="btn btn-outline btn-sm admin-only" onclick="exportMembersDirectory('pdf')">📄 PDF</button>
+            <button type="button" class="btn btn-outline btn-sm admin-only" onclick="bulkEditMembers()">📝 แก้ไขยกห้อง</button>
+            <button type="button" class="btn btn-sm admin-only" onclick="openMemberEditModal()">➕ เพิ่มสมาชิก</button>
           </div>
         </div>
 
-        <div class="table-responsive">
-          <table>
-            <thead>
-              <tr>
-                <th style="width: 55px; text-align:center;">เลขที่</th>
-                <th style="width: 110px;" class="col-student-code">รหัสนักเรียน</th>
-                <th style="min-width: 195px;">ชื่อ - นามสกุล (ชื่อเล่น)</th>
-                <th style="min-width: 140px;">ตำแหน่ง &amp; ป้ายยศพิเศษ</th>
-                <th style="min-width: 140px;">สถานะรอบปัจจุบัน</th>
-                <th style="width: 115px; text-align:right;">ชำระสะสม</th>
-                <th style="width: 115px; text-align:right;">ค้างชำระสะสม</th>
-                <th style="width: 115px; text-align:center;">ประวัติสลิป</th>
-                <th class="admin-only" style="width: 105px; text-align:center;">จัดการ</th>
-              </tr>
-            </thead>
-            <tbody id="members-table-body"></tbody>
-          </table>
+        <div id="members-export-area" style="background:transparent; border-radius:12px;">
+          <div class="export-clean-title-strip">
+            <strong style="font-size:1.05rem;">ทำเนียบรายชื่อสมาชิกห้องเรียน</strong>
+            <span id="clean-members-date" style="font-size:0.8rem; color:#475569;"></span>
+          </div>
+          <div class="table-responsive">
+            <table id="members-directory-table">
+              <thead>
+                <tr>
+                  <th style="width: 55px; text-align:center;">เลขที่</th>
+                  <th style="width: 110px;" class="col-student-code">รหัสนักเรียน</th>
+                  <th style="min-width: 195px;">ชื่อ - นามสกุล (ชื่อเล่น)</th>
+                  <th style="min-width: 140px;" class="col-hide-checklist">ตำแหน่ง &amp; ป้ายยศพิเศษ</th>
+                  <th style="min-width: 140px;" class="col-hide-checklist">สถานะรอบปัจจุบัน</th>
+                  <th style="width: 115px; text-align:right;" class="col-hide-checklist">ชำระสะสม</th>
+                  <th style="width: 115px; text-align:right;" class="col-hide-checklist">ค้างชำระสะสม</th>
+                  <th style="width: 115px; text-align:center;" class="col-hide-checklist no-export">ประวัติสลิป</th>
+                  <th style="width: 80px; text-align:center;" class="col-show-checklist">เช็กชื่อ</th>
+                  <th style="width: 150px; text-align:center;" class="col-show-checklist">ลงลายมือชื่อ</th>
+                  <th style="min-width: 130px;" class="col-show-checklist">หมายเหตุ</th>
+                  <th class="admin-only no-export" style="width: 105px; text-align:center;">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="members-table-body"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </section>
@@ -2378,6 +2496,7 @@
         <button type="button" class="studio-subbtn" onclick="switchStudioTab('fx-aurora', this)">🌌 อนุภาคเทศกาล &amp; แสงเหนือ</button>
         <button type="button" class="studio-subbtn" onclick="switchStudioTab('slip-history', this)">🧾 ประวัติสลิป &amp; รีเซ็ตสลิปซ้ำ</button>
         <button type="button" class="studio-subbtn" onclick="switchStudioTab('cat-manager', this)">🗂️ จัดอันดับ &amp; แสดงผลหมวดหมู่</button>
+        <button type="button" class="studio-subbtn" onclick="switchStudioTab('promo-popup', this)">📣 หน้าต่างประกาศใหญ่</button>
         <button type="button" class="studio-subbtn" onclick="switchStudioTab('email-blast', this)">📧 ส่งอีเมลรายบุคคลอัตโนมัติ</button>
         <button type="button" class="studio-subbtn" onclick="switchStudioTab('perm-maint', this)">🛡️ เปิด-ปิดฟีเจอร์ &amp; ล้างขยะอัตโนมัติ</button>
         <button type="button" class="studio-subbtn" onclick="switchStudioTab('audit-logs', this)">📜 ประวัติการทำงาน</button>
@@ -2658,8 +2777,11 @@
                   <input type="range" id="cfg-bg-opacity" min="10" max="100" value="100" oninput="document.getElementById('val-bg-op').textContent=this.value">
                 </div>
                 <div>
-                  <label style="font-size:0.76rem;">ความเบลอพื้นหลังเว็บ (<span id="val-bg-blur">0</span>px)</label>
-                  <input type="range" id="cfg-bg-blur" min="0" max="20" value="0" oninput="document.getElementById('val-bg-blur').textContent=this.value">
+                  <label style="font-size:0.76rem;">ความเบลอ (<span id="val-bg-blur">0</span>px) / สว่าง (<span id="val-bg-bright">100</span>%)</label>
+                  <div style="display:flex; gap:6px;">
+                    <input type="range" id="cfg-bg-blur" min="0" max="20" value="0" oninput="document.getElementById('val-bg-blur').textContent=this.value">
+                    <input type="range" id="cfg-bg-brightness" min="40" max="150" value="100" oninput="document.getElementById('val-bg-bright').textContent=this.value">
+                  </div>
                 </div>
               </div>
               <div class="grid-3" style="gap:8px; margin-bottom:8px;">
@@ -2685,8 +2807,11 @@
                   <input type="range" id="cfg-hero-opacity" min="15" max="100" value="100" oninput="document.getElementById('val-hero-op').textContent=this.value">
                 </div>
                 <div>
-                  <label style="font-size:0.76rem;">ความเบลอแบนเนอร์ (<span id="val-hero-blur">0</span>px)</label>
-                  <input type="range" id="cfg-hero-blur" min="0" max="16" value="0" oninput="document.getElementById('val-hero-blur').textContent=this.value">
+                  <label style="font-size:0.76rem;">เบลอ (<span id="val-hero-blur">0</span>px) / สว่าง (<span id="val-hero-bright">100</span>%)</label>
+                  <div style="display:flex; gap:6px;">
+                    <input type="range" id="cfg-hero-blur" min="0" max="16" value="0" oninput="document.getElementById('val-hero-blur').textContent=this.value">
+                    <input type="range" id="cfg-hero-brightness" min="40" max="150" value="100" oninput="document.getElementById('val-hero-bright').textContent=this.value">
+                  </div>
                 </div>
               </div>
               <div class="grid-3" style="gap:8px;">
@@ -2727,7 +2852,7 @@
                 </div>
                 <div class="form-group">
                   <label>ข้อความเวอร์ชัน</label>
-                  <input type="text" id="cfg-ver-text" value="Class Fund V1.2.8">
+                  <input type="text" id="cfg-ver-text" value="Class Fund V1.3.0">
                 </div>
               </div>
             </div>
@@ -2775,6 +2900,11 @@
                   <option value="bubble">🫧 Water Bubble</option>
                   <option value="bell">🔔 Festive Sleigh Bell</option>
                   <option value="cyber">⚡ Cyber Synth</option>
+                  <option value="piano">🎹 Grand Piano Key</option>
+                  <option value="kalimba">🪘 Kalimba Thumb Piano</option>
+                  <option value="marimba">🪵 Wooden Marimba</option>
+                  <option value="pop">🎈 Soft Pop Bubble</option>
+                  <option value="scifi">🛸 Sci-Fi Hologram UI</option>
                 </select>
               </div>
             </div>
@@ -2865,6 +2995,16 @@
               <div class="form-group"><label>สีแสงเหนือ 1</label><input type="color" id="cfg-aurora-c1" value="#10b981"></div>
               <div class="form-group"><label>สีแสงเหนือ 2</label><input type="color" id="cfg-aurora-c2" value="#06b6d4"></div>
               <div class="form-group"><label>สีแสงเหนือ 3</label><input type="color" id="cfg-aurora-c3" value="#8b5cf6"></div>
+            </div>
+            <div class="grid-2" style="gap:8px; margin-bottom:10px;">
+              <div>
+                <label style="font-size:0.78rem;">ความเข้มแสงเหนือ (<span id="val-aurora-op">45</span>%)</label>
+                <input type="range" id="cfg-aurora-opacity" min="10" max="95" value="45" oninput="document.getElementById('val-aurora-op').textContent=this.value">
+              </div>
+              <div>
+                <label style="font-size:0.78rem;">ความเร็วคลื่นแสง (<span id="val-aurora-spd">12</span> วินาที)</label>
+                <input type="range" id="cfg-aurora-speed" min="4" max="30" value="12" oninput="document.getElementById('val-aurora-spd').textContent=this.value">
+              </div>
             </div>
             <button type="button" class="btn" onclick="saveSettings()">💾 บันทึกแสงเหนือ &amp; ออร่า</button>
           </div>
@@ -2987,6 +3127,70 @@
               </div>
             </div>
             <button type="button" class="btn" style="margin-top:12px;" onclick="saveSettings()">💾 บันทึกการตั้งค่าการแสดงผล</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-PANEL: LARGE ANNOUNCEMENT POPUP MODAL MANAGER -->
+      <div id="studio-panel-promo-popup" class="studio-panel">
+        <div class="grid-2">
+          <div class="card" style="border: 2px solid var(--primary);">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h3 style="color: var(--primary-dark);">📣 ตั้งค่าหน้าต่างประกาศใหญ่ (Large Announcement Modal)</h3>
+              <button type="button" class="btn btn-outline btn-sm" onclick="openPromoModal(true)">👁️ ทดสอบดูประกาศ</button>
+            </div>
+            <div class="grid-2">
+              <div class="form-group">
+                <label>สถานะการแสดงประกาศอัตโนมัติ</label>
+                <select id="cfg-promo-enabled">
+                  <option value="false">ปิดหน้าต่างประกาศใหญ่</option>
+                  <option value="true">🟢 เปิดแสดงเมื่อเข้าหน้าเว็บ</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>⏰ นับถอยหลังวันปิดรับชำระ / กิจกรรม</label>
+                <input type="datetime-local" id="cfg-promo-countdown">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>หัวข้อประกาศใหญ่ (หน้า 1)</label>
+              <input type="text" id="cfg-promo-title1" placeholder="เช่น 📢 แจ้งกำหนดการเก็บเงินห้องประจำเดือน">
+            </div>
+            <div class="form-group">
+              <label>รายละเอียดประกาศ (หน้า 1)</label>
+              <textarea id="cfg-promo-body1" rows="3" placeholder="รายละเอียดแจ้งเตือนสมาชิกในห้อง..."></textarea>
+            </div>
+            <div class="form-group">
+              <label>🖼️ รูปภาพแบนเนอร์ประกาศ (อัปโหลด HD หรือวาง URL)</label>
+              <input type="file" accept="image/*" onchange="handleHighResImageUpload(event, 'promoBanner1', 1200, 0.9)">
+              <input type="url" id="cfg-promo-img1" placeholder="https://example.com/promo.jpg" style="margin-top:6px; font-size:0.8rem;" onchange="applyDirectImageUrl('promoBanner1', this.value)">
+            </div>
+            <hr style="border:none; border-top:1px dashed var(--border-color); margin:12px 0;">
+            <div class="form-group">
+              <label>หัวข้อประกาศหน้าที่ 2 (ไม่บังคับ - ถ้ากรอกจะเปิดโหมดหลายหน้า)</label>
+              <input type="text" id="cfg-promo-title2" placeholder="เช่น 🎉 กิจกรรมพิเศษและโพลสำรวจความคิดเห็น">
+            </div>
+            <div class="form-group">
+              <label>รายละเอียดประกาศหน้าที่ 2</label>
+              <textarea id="cfg-promo-body2" rows="2" placeholder="รายละเอียดเพิ่มเติมหน้าที่ 2..."></textarea>
+            </div>
+            <button type="button" class="btn" onclick="saveSettings()">💾 บันทึกการตั้งค่าประกาศใหญ่</button>
+          </div>
+
+          <div class="card" style="border: 2px solid var(--accent);">
+            <h3 style="color: var(--accent); margin-bottom:10px;">🎛️ เปิด-ปิดมินิเกม &amp; เครื่องมือเสริมรายตัว</h3>
+            <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:12px;">
+              เลือกเปิดหรือซ่อนเครื่องมือเสริมทั้ง 6 รายการในหน้าต่าง "เครื่องมือเสริม" ได้อย่างอิสระ
+            </p>
+            <div class="surface-panel" style="background:var(--surface-soft); border-radius:12px; border:1px solid var(--border-color); padding:6px 12px;">
+              <div class="perm-row"><span>🎯 1. วงล้อสุ่มรายชื่อผู้โชคดี</span><select id="perm-tool-random" style="width:auto; padding:4px 8px; font-size:0.8rem;"><option value="true">🟢 เปิด</option><option value="false">🔴 ซ่อน</option></select></div>
+              <div class="perm-row"><span>🧮 2. เครื่องคำนวณหารค่าใช้จ่าย</span><select id="perm-tool-calc" style="width:auto; padding:4px 8px; font-size:0.8rem;"><option value="true">🟢 เปิด</option><option value="false">🔴 ซ่อน</option></select></div>
+              <div class="perm-row"><span>🎲 3. ทอยลูกเต๋าสุ่มแต้ม (Dice)</span><select id="perm-tool-dice" style="width:auto; padding:4px 8px; font-size:0.8rem;"><option value="true">🟢 เปิด</option><option value="false">🔴 ซ่อน</option></select></div>
+              <div class="perm-row"><span>🪙 4. โยนเหรียญเสี่ยงทาย (หัว/ก้อย)</span><select id="perm-tool-coin" style="width:auto; padding:4px 8px; font-size:0.8rem;"><option value="true">🟢 เปิด</option><option value="false">🔴 ซ่อน</option></select></div>
+              <div class="perm-row"><span>⏱️ 5. นาฬิกาจับเวลาถอยหลังกิจกรรม</span><select id="perm-tool-timer" style="width:auto; padding:4px 8px; font-size:0.8rem;"><option value="true">🟢 เปิด</option><option value="false">🔴 ซ่อน</option></select></div>
+              <div class="perm-row" style="border-bottom:none;"><span>👥 6. ระบบสุ่มแบ่งกลุ่มห้องเรียนอัตโนมัติ</span><select id="perm-tool-groups" style="width:auto; padding:4px 8px; font-size:0.8rem;"><option value="true">🟢 เปิด</option><option value="false">🔴 ซ่อน</option></select></div>
+            </div>
+            <button type="button" class="btn" style="margin-top:12px;" onclick="saveSettings()">💾 บันทึกการตั้งค่าเครื่องมือเสริม</button>
           </div>
         </div>
       </div>
@@ -3210,41 +3414,115 @@
     </section>
   </main>
 
-  <!-- ==================== MINI TOOLS & FUN CLASSROOM ACTIVITIES MODAL ==================== -->
+  <!-- ==================== MINI TOOLS & FUN CLASSROOM ACTIVITIES MODAL (6 TOOLS) ==================== -->
   <div id="mini-tools-modal" class="modal-backdrop">
-    <div class="modal-box" style="max-width: 540px;">
+    <div class="modal-box" style="max-width: 780px;">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
-        <h3>🎲 เครื่องมือเสริม &amp; กิจกรรมสนุกประจำห้องเรียน</h3>
+        <h3>🎲 เครื่องมือเสริม &amp; กิจกรรมสนุกประจำห้องเรียน (6 เครื่องมือ)</h3>
         <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('mini-tools-modal')">✕ ปิด</button>
       </div>
 
       <div class="grid-2" style="gap: 14px;">
         <!-- Tool 1: Random Student Picker -->
-        <div class="surface-panel" style="background: var(--surface-soft); border: 1.5px solid var(--primary); border-radius: 16px; padding: 16px; text-align: center;">
-          <div style="font-size: 1.8rem; margin-bottom: 6px;">🎯</div>
-          <h4 style="margin-bottom: 4px;">สุ่มผู้โชคดี / สุ่มเลขที่ตอบคำถาม</h4>
-          <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 12px;">สุ่มรายชื่อจากสมาชิกทั้งหมดในห้อง</p>
-          <div id="random-student-result" style="font-size: 1.25rem; font-weight: 800; color: var(--primary-dark); background: var(--surface-elevated); padding: 12px; border-radius: 12px; border: 1px dashed var(--primary); margin-bottom: 12px; min-height: 54px; display: flex; align-items: center; justify-content: center;">
+        <div id="widget-box-random" class="surface-panel" style="background: var(--surface-soft); border: 1.5px solid var(--primary); border-radius: 16px; padding: 14px; text-align: center;">
+          <div style="font-size: 1.6rem; margin-bottom: 4px;">🎯</div>
+          <h4 style="margin-bottom: 4px;">1. สุ่มผู้โชคดี / เลขที่ตอบคำถาม</h4>
+          <div id="random-student-result" style="font-size: 1.1rem; font-weight: 800; color: var(--primary-dark); background: var(--surface-elevated); padding: 10px; border-radius: 12px; border: 1px dashed var(--primary); margin: 8px 0; min-height: 48px; display: flex; align-items: center; justify-content: center;">
             พร้อมสุ่มรายชื่อ...
           </div>
-          <button type="button" class="btn" style="width:100%; justify-content:center;" onclick="spinRandomStudent()">🎲 กดสุ่มรายชื่อเลย!</button>
+          <button type="button" class="btn btn-sm" style="width:100%; justify-content:center;" onclick="spinRandomStudent()">🎲 กดสุ่มรายชื่อเลย!</button>
         </div>
 
         <!-- Tool 2: Split Bill / Expense Calculator -->
-        <div class="surface-panel" style="background: var(--surface-soft); border: 1.5px solid var(--accent); border-radius: 16px; padding: 16px;">
-          <div style="text-align:center; font-size: 1.8rem; margin-bottom: 6px;">🧮</div>
-          <h4 style="text-align:center; margin-bottom: 4px;">คำนวณหารค่าใช้จ่ายห้อง</h4>
-          <p style="text-align:center; font-size: 0.78rem; color: var(--text-muted); margin-bottom: 10px;">คำนวณยอดเก็บต่อคนจากงบประมาณรวม</p>
-          <div class="form-group" style="margin-bottom: 8px;">
-            <label style="font-size:0.78rem;">งบประมาณรวมที่ต้องการ (บาท)</label>
-            <input type="number" id="calc-total-budget" placeholder="เช่น 1500" oninput="calculateSplitBill()">
+        <div id="widget-box-calc" class="surface-panel" style="background: var(--surface-soft); border: 1.5px solid var(--accent); border-radius: 16px; padding: 14px;">
+          <div style="text-align:center; font-size: 1.6rem; margin-bottom: 4px;">🧮</div>
+          <h4 style="text-align:center; margin-bottom: 6px;">2. คำนวณหารค่าใช้จ่ายห้อง</h4>
+          <div class="grid-2" style="gap:6px; margin-bottom: 8px;">
+            <div>
+              <label style="font-size:0.74rem;">งบรวม (บาท)</label>
+              <input type="number" id="calc-total-budget" placeholder="1500" oninput="calculateSplitBill()">
+            </div>
+            <div>
+              <label style="font-size:0.74rem;">จำนวนคน</label>
+              <input type="number" id="calc-people-count" value="30" min="1" oninput="calculateSplitBill()">
+            </div>
           </div>
-          <div class="form-group" style="margin-bottom: 10px;">
-            <label style="font-size:0.78rem;">จำนวนคนหาร (คน)</label>
-            <input type="number" id="calc-people-count" value="30" min="1" oninput="calculateSplitBill()">
-          </div>
-          <div id="calc-split-result" style="background: var(--surface-elevated); padding: 10px; border-radius: 10px; text-align: center; font-weight: 700; color: var(--accent); font-size: 0.95rem;">
+          <div id="calc-split-result" style="background: var(--surface-elevated); padding: 8px; border-radius: 10px; text-align: center; font-weight: 700; color: var(--accent); font-size: 0.9rem;">
             ตกคนละ 0 บาท
+          </div>
+        </div>
+
+        <!-- Tool 3: Dice Roller -->
+        <div id="widget-box-dice" class="surface-panel" style="background: var(--surface-soft); border: 1.5px solid #f59e0b; border-radius: 16px; padding: 14px; text-align: center;">
+          <div style="font-size: 1.6rem; margin-bottom: 4px;">🎲</div>
+          <h4 style="margin-bottom: 4px;">3. ทอยลูกเต๋าสุ่มแต้ม (1-6)</h4>
+          <div id="dice-roll-result" style="font-size: 1.6rem; font-weight: 800; color: #d97706; background: var(--surface-elevated); padding: 8px; border-radius: 12px; margin: 8px 0;">⚀ 1 แต้ม</div>
+          <button type="button" class="btn btn-warning btn-sm" style="width:100%; justify-content:center;" onclick="rollClassroomDice()">🎲 ทอยลูกเต๋า</button>
+        </div>
+
+        <!-- Tool 4: Coin Flip -->
+        <div id="widget-box-coin" class="surface-panel" style="background: var(--surface-soft); border: 1.5px solid #8b5cf6; border-radius: 16px; padding: 14px; text-align: center;">
+          <div style="font-size: 1.6rem; margin-bottom: 4px;">🪙</div>
+          <h4 style="margin-bottom: 4px;">4. โยนเหรียญเสี่ยงทาย (หัว / ก้อย)</h4>
+          <div id="coin-flip-result" style="font-size: 1.25rem; font-weight: 800; color: #7c3aed; background: var(--surface-elevated); padding: 10px; border-radius: 12px; margin: 8px 0;">พร้อมโยนเหรียญ</div>
+          <button type="button" class="btn btn-sm" style="width:100%; justify-content:center; background:#7c3aed;" onclick="flipClassroomCoin()">🪙 โยนเหรียญ</button>
+        </div>
+
+        <!-- Tool 5: Activity Countdown Timer -->
+        <div id="widget-box-timer" class="surface-panel" style="background: var(--surface-soft); border: 1.5px solid #ec4899; border-radius: 16px; padding: 14px; text-align: center;">
+          <div style="font-size: 1.6rem; margin-bottom: 4px;">⏱️</div>
+          <h4 style="margin-bottom: 4px;">5. จับเวลาถอยหลังกิจกรรม</h4>
+          <div id="class-timer-display" style="font-size: 1.5rem; font-weight: 800; color: #db2777; background: var(--surface-elevated); padding: 6px; border-radius: 12px; margin: 6px 0; font-family: monospace;">01:00</div>
+          <div style="display:flex; gap:5px; justify-content:center;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="startClassTimer(60)">1 นาที</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="startClassTimer(180)">3 นาที</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="stopClassTimer()">หยุด</button>
+          </div>
+        </div>
+
+        <!-- Tool 6: Random Group Generator -->
+        <div id="widget-box-groups" class="surface-panel" style="background: var(--surface-soft); border: 1.5px solid #10b981; border-radius: 16px; padding: 14px;">
+          <div style="text-align:center; font-size: 1.6rem; margin-bottom: 4px;">👥</div>
+          <h4 style="text-align:center; margin-bottom: 6px;">6. สุ่มแบ่งกลุ่มห้องเรียนอัตโนมัติ</h4>
+          <div style="display:flex; gap:6px; margin-bottom:8px;">
+            <input type="number" id="group-count-input" value="4" min="2" max="15" style="width:80px;">
+            <button type="button" class="btn btn-sm" style="flex:1; justify-content:center;" onclick="generateRandomGroups()">⚡ สุ่มแบ่งกลุ่ม</button>
+          </div>
+          <div id="random-groups-result" style="max-height:95px; overflow-y:auto; font-size:0.76rem; background:var(--surface-elevated); padding:8px; border-radius:10px; color:var(--text-main);">ระบุจำนวนกลุ่มแล้วกดสุ่ม</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== LARGE ANNOUNCEMENT PROMO MODAL ==================== -->
+  <div id="promo-announcement-modal" class="modal-backdrop">
+    <div class="modal-box promo-modal-box">
+      <img id="promo-modal-img" class="promo-banner-img" src="" alt="Announcement Banner" style="display:none;">
+      <div style="padding: 20px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <span style="background:var(--primary-light); color:var(--primary-dark); padding:4px 12px; border-radius:99px; font-size:0.75rem; font-weight:800;">📣 ประกาศสำคัญจากห้องเรียน</span>
+          <span id="promo-page-indicator" style="font-size:0.78rem; font-weight:700; color:var(--text-muted);">หน้า 1 / 1</span>
+        </div>
+        <h3 id="promo-modal-title" style="font-size:1.3rem; margin-bottom:8px; color:var(--text-main);"></h3>
+        <p id="promo-modal-body" style="font-size:0.92rem; line-height:1.65; color:var(--text-muted); white-space:pre-line;"></p>
+
+        <div id="promo-countdown-wrap" style="display:none;">
+          <div class="promo-countdown-strip">
+            <div class="promo-cd-cell"><div class="promo-cd-num" id="promo-cd-d">00</div><div class="promo-cd-lbl">วัน</div></div>
+            <div class="promo-cd-cell"><div class="promo-cd-num" id="promo-cd-h">00</div><div class="promo-cd-lbl">ชั่วโมง</div></div>
+            <div class="promo-cd-cell"><div class="promo-cd-num" id="promo-cd-m">00</div><div class="promo-cd-lbl">นาที</div></div>
+            <div class="promo-cd-cell"><div class="promo-cd-num" id="promo-cd-s">00</div><div class="promo-cd-lbl">วินาที</div></div>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:16px; padding-top:12px; border-top:1px solid var(--border-color);">
+          <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.78rem; color:var(--text-muted); cursor:pointer;">
+            <input type="checkbox" id="chk-promo-dismiss-today" style="width:auto;"> ไม่แสดงประกาศนี้อีกในวันนี้
+          </label>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-outline btn-sm" id="btn-promo-prev" style="display:none;" onclick="switchPromoPage(-1)">◀ ก่อนหน้า</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-promo-next" style="display:none;" onclick="switchPromoPage(1)">ถัดไป ▶</button>
+            <button type="button" class="btn btn-sm" onclick="closePromoModal()">รับทราบ &amp; ปิดหน้าต่าง</button>
           </div>
         </div>
       </div>
@@ -3378,6 +3656,14 @@
         <div class="form-group">
           <label>👑 ป้ายยศ / ฉายาพิเศษ</label>
           <input type="text" id="edit-mem-badge" placeholder="เช่น 💎 สายเปย์ตรงเวลา, 🌟 VIP ห้อง">
+          <select style="margin-top:5px; font-size:0.78rem;" onchange="if(this.value) document.getElementById('edit-mem-badge').value=this.value">
+            <option value="">-- เลือกป้ายยศสำเร็จรูป (ไม่บังคับ) --</option>
+            <option value="💎 ผู้สนับสนุนระดับเพชร">💎 ผู้สนับสนุนระดับเพชร</option>
+            <option value="👑 เหรัญญิกยอดเยี่ยม">👑 เหรัญญิกยอดเยี่ยม</option>
+            <option value="🌟 สายเปย์ตรงเวลาดีเด่น">🌟 สายเปย์ตรงเวลาดีเด่น</option>
+            <option value="🛡️ คณะกรรมการห้องเรียน">🛡️ คณะกรรมการห้องเรียน</option>
+            <option value="💖 จิตอาสาประจำห้อง">💖 จิตอาสาประจำห้อง</option>
+          </select>
         </div>
       </div>
       <div class="grid-2">
@@ -3663,6 +3949,18 @@
 
     const DEFAULT_PATCHES = [
       {
+        id: 3,
+        version: "V1.3.0",
+        tag: "ULTIMATE CLASSROOM SUITE",
+        date: "2026-12-12",
+        heading: "อัปเดต V1.3.0: แสงเหนือ Aurora หลายชั้น, ส่งอีเมลรายบุคคล, เอกสารกึ่งทางการสมัยใหม่, Sound Studio 12 สไตล์, มินิเกม 6 รายการ และหน้าต่างประกาศใหญ่",
+        accentColor: "#7c3aed",
+        bgColor: "#f5f3ff",
+        textColor: "#0f172a",
+        bannerImage: "",
+        body: "1. ยกระดับเอฟเฟกต์แสงเหนือ (Aurora Borealis) หลายชั้น ปรับความโปร่งใส ความเร็วคลื่น และเส้นแสงเลื้อยตามกรอบการ์ดได้\n2. เพิ่มระบบส่งอีเมลแจ้งเตือนรายบุคคลอัตโนมัติ (Personalized Batch Email) แทนค่าตัวแปรรายคน พร้อมตรวจสอบโควตาการส่ง\n3. อัปเกรดเอกสารส่งออกเป็นสไตล์ Modern Semi-Formal และเพิ่มโหมดส่งออกรายชื่อสมาชิก 2 รูปแบบ (ข้อมูลครบถ้วน / ใบเช็กชื่อลงนาม)\n4. อัปเกรด Sound Studio เป็น 12 ชุดเสียงเอฟเฟกต์ พร้อมระบบ Smart BGM เล่นเฉพาะหน้าหลักและหยุดอัตโนมัติเมื่อสลับหน้า\n5. เพิ่มเครื่องมือเสริมและมินิเกมในห้องเรียนครบ 6 รายการ พร้อมสวิตช์เปิด-ปิดรายตัว และหน้าต่างประกาศใหญ่หลายหน้าพร้อมนับถอยหลัง\n6. เพิ่มตัวควบคุมความโปร่งใส ความเบลอ และความสว่างรูปภาพทุกจุด รวมถึงระบบป้ายยศพิเศษและตัวกรองหน้าเก็บเงิน/บัญชี"
+      },
+      {
         id: 2,
         version: "V1.2.8",
         tag: "MOBILE & SYNC UPGRADE",
@@ -3720,10 +4018,10 @@
         signName3: "",
         siteTitle: "ระบบจัดการเงินห้องเรียน",
         siteSubtitle: "โปร่งใส ตรวจสอบได้ 24 ชั่วโมง",
-        heroBadge: "CLASS FUND V1.2.8",
+        heroBadge: "CLASS FUND V1.3.0",
         heroTitle: "สรุปภาพรวมการเก็บเงินห้องเรียน",
         heroDesc: "สแกนจ่าย QR Code พร้อมระบบตรวจสอบสลิปอัจฉริยะ ตัดยอดค้างทันทีและซิงค์ข้อมูลทุกเครื่อง",
-        marqueeText: "📢 ยินดีต้อนรับสู่ระบบจัดการเงินห้องเรียน V1.2.8 อัปเดตข้อมูลแบบเรียลไทม์ สแกนจ่ายและตรวจสลิปอัตโนมัติแม่นยำยิ่งขึ้น!",
+        marqueeText: "📢 ยินดีต้อนรับสู่ระบบจัดการเงินห้องเรียน V1.3.0 อัปเดตข้อมูลแบบเรียลไทม์ สแกนจ่ายและตรวจสลิปอัตโนมัติแม่นยำยิ่งขึ้น!",
         marqueeBg: "#064e3b",
         marqueeColor: "#ffffff",
         marqueeSpeed: 18,
@@ -3799,7 +4097,7 @@
         permShowContact: true,
         permShowReport: true,
         verBadgeVisible: true,
-        verBadgeText: "Class Fund V1.2.8",
+        verBadgeText: "Class Fund V1.3.0",
         sfxEnabled: true,
         sfxPack: "modern",
         sfxVolume: 70,
@@ -7153,7 +7451,7 @@
       setVal("cfg-gate-bg-video", s.gateBgVideo || "");
 
       setVal("cfg-ver-visible", String(s.verBadgeVisible !== false));
-      setVal("cfg-ver-text", s.verBadgeText || "Class Fund V1.2.8");
+      setVal("cfg-ver-text", s.verBadgeText || "Class Fund V1.3.0");
       setVal("cfg-site-title", s.siteTitle || "");
       setVal("cfg-site-subtitle", s.siteSubtitle || "");
       setVal("cfg-hero-badge", s.heroBadge || "");
@@ -7248,7 +7546,7 @@
       s.gateBgVideo = (getVal("cfg-gate-bg-video") || "").trim();
 
       s.verBadgeVisible = getVal("cfg-ver-visible") === "true";
-      s.verBadgeText = getVal("cfg-ver-text")?.trim() || "Class Fund V1.2.8";
+      s.verBadgeText = getVal("cfg-ver-text")?.trim() || "Class Fund V1.3.0";
       s.siteTitle = getVal("cfg-site-title")?.trim() || s.siteTitle;
       s.siteSubtitle = getVal("cfg-site-subtitle")?.trim() || "";
       s.heroBadge = getVal("cfg-hero-badge")?.trim() || "";
@@ -7413,7 +7711,7 @@
       const topVerPill = document.getElementById("top-version-pill");
       if (topVerPill) {
         topVerPill.style.display = (s.verBadgeVisible !== false) ? "inline-flex" : "none";
-        document.getElementById("ui-top-version-text").textContent = s.verBadgeText || "Class Fund V1.2.8";
+        document.getElementById("ui-top-version-text").textContent = s.verBadgeText || "Class Fund V1.3.0";
       }
 
       const bgmPlayer = document.getElementById("floating-bgm-player");
@@ -8041,6 +8339,350 @@
     };
 
     setTimeout(() => { runAutoPurgeNow(false); }, 6000);
+
+
+    // ==================== V1.3.0 COMPREHENSIVE ENGINE UPGRADES ====================
+    // 1. 12 Sound Packs Synthesizer
+    const _v128PlaySound = playSound;
+    playSound = function(type = "click") {
+      const s = appState.settings;
+      if (isMuted || s.sfxEnabled === false || s.sfxEnabled === "false") return;
+      const pack = s.sfxPack || "modern";
+      const extraPacks = {
+        piano: { wave: "triangle", c1: 523.25, c2: 659.25, s1: 523.25, s2: 1046.5, e1: 220, e2: 165, dur: 0.25 },
+        kalimba: { wave: "sine", c1: 783.99, c2: 987.77, s1: 783.99, s2: 1174.66, e1: 311.13, e2: 261.63, dur: 0.28 },
+        marimba: { wave: "sine", c1: 440, c2: 554.37, s1: 440, s2: 880, e1: 196, e2: 146.83, dur: 0.18 },
+        pop: { wave: "sine", c1: 360, c2: 720, s1: 480, s2: 960, e1: 240, e2: 120, dur: 0.11 },
+        scifi: { wave: "sawtooth", c1: 880, c2: 1320, s1: 660, s2: 1760, e1: 300, e2: 110, dur: 0.19 }
+      };
+      if (extraPacks[pack]) {
+        try {
+          unlockAudioEngine();
+          if (!audioCtx) return;
+          const p = extraPacks[pack];
+          const now = audioCtx.currentTime;
+          const vol = Math.max(0.02, Math.min(1, (Number(s.sfxVolume) || 70) / 100));
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = p.wave;
+          const fStart = type === "success" ? p.s1 : (type === "error" ? p.e1 : p.c1);
+          const fEnd = type === "success" ? p.s2 : (type === "error" ? p.e2 : p.c2);
+          osc.frequency.setValueAtTime(fStart, now);
+          osc.frequency.exponentialRampToValueAtTime(fEnd, now + p.dur);
+          gain.gain.setValueAtTime(0.13 * vol, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + p.dur + 0.04);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + p.dur + 0.05);
+          return;
+        } catch (e) {}
+      }
+      _v128PlaySound(type);
+    };
+
+    // 2. Smart BGM Home-Only & Visibility Auto-Pause
+    const _v128SwitchTab = switchTab;
+    switchTab = function(tabName, btnEl) {
+      _v128SwitchTab(tabName, btnEl);
+      const autoMode = String(appState.settings.bgmAutoplay);
+      if (appState.settings.bgmEnabled && autoMode === "home_only" && !isMuted) {
+        if (tabName === "home") {
+          if (!isBgmPlaying) startBgmPlayback(true);
+        } else {
+          if (isBgmPlaying) pauseBgmPlayback(false);
+        }
+      }
+    };
+    document.addEventListener("visibilitychange", () => {
+      if (String(appState.settings.bgmAutoplay) === "home_only") {
+        if (document.hidden && isBgmPlaying) pauseBgmPlayback(false);
+        else if (!document.hidden && document.getElementById("page-home")?.classList.contains("active") && appState.settings.bgmEnabled && !isMuted) {
+          startBgmPlayback(true);
+        }
+      }
+    });
+
+    // 3. 6 Classroom Mini-Tools Functions
+    function rollClassroomDice() {
+      playSound("click");
+      const faces = ["⚀ 1 แต้ม", "⚁ 2 แต้ม", "⚂ 3 แต้ม", "⚃ 4 แต้ม", "⚄ 5 แต้ม", "⚅ 6 แต้ม"];
+      const el = document.getElementById("dice-roll-result");
+      let ticks = 0;
+      const iv = setInterval(() => {
+        el.textContent = faces[Math.floor(Math.random() * 6)];
+        if (++ticks >= 10) { clearInterval(iv); playSound("success"); }
+      }, 60);
+    }
+
+    function flipClassroomCoin() {
+      playSound("click");
+      const el = document.getElementById("coin-flip-result");
+      let ticks = 0;
+      const iv = setInterval(() => {
+        el.textContent = ticks % 2 === 0 ? "🟡 ออกหัว (HEADS)" : "⚪ ออกก้อย (TAILS)";
+        if (++ticks >= 10) {
+          clearInterval(iv);
+          const isHeads = Math.random() < 0.5;
+          el.textContent = isHeads ? "🟡 ออกหัว (HEADS)" : "⚪ ออกก้อย (TAILS)";
+          playSound("success");
+        }
+      }, 65);
+    }
+
+    let classTimerInterval = null;
+    function startClassTimer(seconds) {
+      playSound("click");
+      if (classTimerInterval) clearInterval(classTimerInterval);
+      let rem = seconds;
+      const disp = document.getElementById("class-timer-display");
+      const renderTime = () => {
+        const m = String(Math.floor(rem / 60)).padStart(2, "0");
+        const s = String(rem % 60).padStart(2, "0");
+        disp.textContent = `${m}:${s}`;
+      };
+      renderTime();
+      classTimerInterval = setInterval(() => {
+        rem--;
+        renderTime();
+        if (rem <= 0) {
+          clearInterval(classTimerInterval);
+          playSound("success");
+          showToast("⏰ หมดเวลาทำกิจกรรมแล้ว!");
+        }
+      }, 1000);
+    }
+    function stopClassTimer() {
+      if (classTimerInterval) clearInterval(classTimerInterval);
+      playSound("click");
+    }
+
+    function generateRandomGroups() {
+      playSound("success");
+      const gCount = Math.max(2, Math.min(15, Number(document.getElementById("group-count-input")?.value) || 4));
+      const shuffled = [...appState.students].sort(() => Math.random() - 0.5);
+      const groups = Array.from({ length: gCount }, () => []);
+      shuffled.forEach((st, idx) => groups[idx % gCount].push(st.nickname || st.name.split(" ")[0]));
+      document.getElementById("random-groups-result").innerHTML = groups.map((g, i) =>
+        `<div style="margin-bottom:4px;"><strong>กลุ่ม ${i + 1}:</strong> ${g.join(", ")}</div>`
+      ).join("");
+    }
+
+    // 4. Multi-Page Large Announcement Modal & Countdown
+    let currentPromoPage = 0;
+    let promoCountdownTimer = null;
+    function getPromoPages() {
+      const s = appState.settings;
+      const pages = [];
+      if (s.promoTitle1 || s.promoBody1) {
+        pages.push({ title: s.promoTitle1 || "ประกาศจากห้องเรียน", body: s.promoBody1 || "", img: s.promoBanner1 || "" });
+      }
+      if (s.promoTitle2 || s.promoBody2) {
+        pages.push({ title: s.promoTitle2 || "รายละเอียดเพิ่มเติม", body: s.promoBody2 || "", img: "" });
+      }
+      return pages;
+    }
+
+    function openPromoModal(force = false) {
+      const s = appState.settings;
+      if (!force && !s.promoEnabled) return;
+      const todayKey = "cf_promo_dismissed_" + getTodayIso();
+      if (!force && localStorage.getItem(todayKey) === "1") return;
+      const pages = getPromoPages();
+      if (pages.length === 0) {
+        if (force) showToast("⚠️ กรุณากรอกหัวข้อหรือรายละเอียดประกาศก่อนทดสอบ");
+        return;
+      }
+      currentPromoPage = 0;
+      renderPromoModalPage();
+      startPromoCountdown();
+      document.getElementById("promo-announcement-modal").classList.add("open");
+    }
+
+    function renderPromoModalPage() {
+      const pages = getPromoPages();
+      if (!pages.length) return;
+      const p = pages[currentPromoPage] || pages[0];
+      document.getElementById("promo-modal-title").textContent = p.title;
+      document.getElementById("promo-modal-body").textContent = p.body;
+      document.getElementById("promo-page-indicator").textContent = `หน้า ${currentPromoPage + 1} / ${pages.length}`;
+      const imgEl = document.getElementById("promo-modal-img");
+      const cleanImg = normalizeImageUrl(p.img);
+      if (cleanImg) { imgEl.src = cleanImg; imgEl.style.display = "block"; }
+      else { imgEl.style.display = "none"; }
+      document.getElementById("btn-promo-prev").style.display = pages.length > 1 && currentPromoPage > 0 ? "inline-flex" : "none";
+      document.getElementById("btn-promo-next").style.display = pages.length > 1 && currentPromoPage < pages.length - 1 ? "inline-flex" : "none";
+    }
+
+    function switchPromoPage(delta) {
+      playSound("click");
+      const pages = getPromoPages();
+      currentPromoPage = Math.max(0, Math.min(pages.length - 1, currentPromoPage + delta));
+      renderPromoModalPage();
+    }
+
+    function startPromoCountdown() {
+      if (promoCountdownTimer) clearInterval(promoCountdownTimer);
+      const wrap = document.getElementById("promo-countdown-wrap");
+      const targetStr = appState.settings.promoCountdown;
+      if (!targetStr) { wrap.style.display = "none"; return; }
+      const targetMs = new Date(targetStr).getTime();
+      if (isNaN(targetMs) || targetMs <= Date.now()) { wrap.style.display = "none"; return; }
+      wrap.style.display = "block";
+      const tick = () => {
+        const diff = Math.max(0, targetMs - Date.now());
+        const sec = Math.floor(diff / 1000);
+        const pad = n => String(n).padStart(2, "0");
+        document.getElementById("promo-cd-d").textContent = pad(Math.floor(sec / 86400));
+        document.getElementById("promo-cd-h").textContent = pad(Math.floor((sec % 86400) / 3600));
+        document.getElementById("promo-cd-m").textContent = pad(Math.floor((sec % 3600) / 60));
+        document.getElementById("promo-cd-s").textContent = pad(sec % 60);
+      };
+      tick();
+      promoCountdownTimer = setInterval(tick, 1000);
+    }
+
+    function closePromoModal() {
+      playSound("click");
+      if (document.getElementById("chk-promo-dismiss-today")?.checked) {
+        localStorage.setItem("cf_promo_dismissed_" + getTodayIso(), "1");
+      }
+      closeModal("promo-announcement-modal");
+    }
+
+    // 5. Members 2-Mode Export (Full Directory vs Checklist/Sign Sheet) & Prestigious Ranks
+    const _v128RenderMembersTable = renderMembersTable;
+    renderMembersTable = function() {
+      _v128RenderMembersTable();
+      const tbody = document.getElementById("members-table-body");
+      if (!tbody) return;
+      Array.from(tbody.querySelectorAll("tr")).forEach(tr => {
+        // Style custom badge with prestigious rank gradients
+        const badge = tr.querySelector(".title-badge-custom");
+        if (badge) {
+          const txt = badge.textContent || "";
+          badge.classList.add("rank-pill");
+          if (txt.includes("เพชร") || txt.includes("VIP")) badge.classList.add("rank-diamond");
+          else if (txt.includes("เหรัญญิก") || txt.includes("ทอง") || txt.includes("เปย์")) badge.classList.add("rank-gold");
+          else if (txt.includes("กรรมการ") || txt.includes("หัวหน้า")) badge.classList.add("rank-royal");
+          else badge.classList.add("rank-emerald");
+        }
+        // Append checklist cells before last admin td
+        const adminTd = tr.querySelector("td.admin-only");
+        if (adminTd && !tr.querySelector(".col-show-checklist")) {
+          const tdCheck = document.createElement("td");
+          tdCheck.className = "col-show-checklist";
+          tdCheck.style.textAlign = "center";
+          tdCheck.innerHTML = "⬜";
+          const tdSign = document.createElement("td");
+          tdSign.className = "col-show-checklist";
+          tdSign.style.textAlign = "center";
+          tdSign.innerHTML = "...............................";
+          const tdNote = document.createElement("td");
+          tdNote.className = "col-show-checklist";
+          tr.insertBefore(tdCheck, adminTd);
+          tr.insertBefore(tdSign, adminTd);
+          tr.insertBefore(tdNote, adminTd);
+        }
+      });
+    };
+
+    function exportMembersDirectory(format) {
+      if (!isAdmin) return showToast("🔒 สงวนสิทธิ์เฉพาะผู้ดูแลระบบ");
+      const mode = document.getElementById("member-export-mode")?.value || "full";
+      const area = document.getElementById("members-export-area");
+      const dateEl = document.getElementById("clean-members-date");
+      if (dateEl) dateEl.textContent = `ข้อมูล ณ วันที่ ${new Date().toLocaleDateString("th-TH", { year: "numeric", month: "long", day: "numeric" })}`;
+      if (mode === "checklist") area.classList.add("member-export-checklist");
+      else area.classList.remove("member-export-checklist");
+      const cleanup = () => area.classList.remove("member-export-checklist");
+      const prefix = mode === "checklist" ? "ใบเช็กชื่อลงนามสมาชิก" : "ทำเนียบรายชื่อสมาชิก";
+      if (format === "png") exportOfficialSectionPng("members-export-area", prefix, null, cleanup);
+      else exportIsolatedPrint("members-export-area", cleanup, null, false);
+    }
+
+    // 6. Hook V1.3.0 Settings into Populate / Save / Apply
+    const _v128PopulateSettingsForm = populateSettingsForm;
+    populateSettingsForm = function() {
+      _v128PopulateSettingsForm();
+      const s = appState.settings;
+      const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+      setVal("cfg-aurora-opacity", s.auroraOpacity ?? 45);
+      if (document.getElementById("val-aurora-op")) document.getElementById("val-aurora-op").textContent = s.auroraOpacity ?? 45;
+      setVal("cfg-aurora-speed", s.auroraSpeed ?? 12);
+      if (document.getElementById("val-aurora-spd")) document.getElementById("val-aurora-spd").textContent = s.auroraSpeed ?? 12;
+      setVal("cfg-bg-brightness", s.bgBrightness ?? 100);
+      if (document.getElementById("val-bg-bright")) document.getElementById("val-bg-bright").textContent = s.bgBrightness ?? 100;
+      setVal("cfg-hero-brightness", s.heroBrightness ?? 100);
+      if (document.getElementById("val-hero-bright")) document.getElementById("val-hero-bright").textContent = s.heroBrightness ?? 100;
+
+      setVal("cfg-promo-enabled", String(!!s.promoEnabled));
+      setVal("cfg-promo-countdown", s.promoCountdown || "");
+      setVal("cfg-promo-title1", s.promoTitle1 || "");
+      setVal("cfg-promo-body1", s.promoBody1 || "");
+      setVal("cfg-promo-img1", s.promoBanner1 || "");
+      setVal("cfg-promo-title2", s.promoTitle2 || "");
+      setVal("cfg-promo-body2", s.promoBody2 || "");
+
+      setVal("perm-tool-random", String(s.permToolRandom !== false));
+      setVal("perm-tool-calc", String(s.permToolCalc !== false));
+      setVal("perm-tool-dice", String(s.permToolDice !== false));
+      setVal("perm-tool-coin", String(s.permToolCoin !== false));
+      setVal("perm-tool-timer", String(s.permToolTimer !== false));
+      setVal("perm-tool-groups", String(s.permToolGroups !== false));
+    };
+
+    const _v128SaveSettings = saveSettings;
+    saveSettings = function() {
+      const s = appState.settings;
+      const getVal = id => document.getElementById(id)?.value;
+      if (getVal("cfg-aurora-opacity") !== undefined) s.auroraOpacity = Number(getVal("cfg-aurora-opacity"));
+      if (getVal("cfg-aurora-speed") !== undefined) s.auroraSpeed = Number(getVal("cfg-aurora-speed"));
+      if (getVal("cfg-bg-brightness") !== undefined) s.bgBrightness = Number(getVal("cfg-bg-brightness"));
+      if (getVal("cfg-hero-brightness") !== undefined) s.heroBrightness = Number(getVal("cfg-hero-brightness"));
+
+      if (getVal("cfg-promo-enabled") !== undefined) s.promoEnabled = getVal("cfg-promo-enabled") === "true";
+      if (getVal("cfg-promo-countdown") !== undefined) s.promoCountdown = getVal("cfg-promo-countdown");
+      if (getVal("cfg-promo-title1") !== undefined) s.promoTitle1 = getVal("cfg-promo-title1").trim();
+      if (getVal("cfg-promo-body1") !== undefined) s.promoBody1 = getVal("cfg-promo-body1").trim();
+      if (getVal("cfg-promo-img1") !== undefined) s.promoBanner1 = normalizeImageUrl(getVal("cfg-promo-img1"));
+      if (getVal("cfg-promo-title2") !== undefined) s.promoTitle2 = getVal("cfg-promo-title2").trim();
+      if (getVal("cfg-promo-body2") !== undefined) s.promoBody2 = getVal("cfg-promo-body2").trim();
+
+      if (getVal("perm-tool-random") !== undefined) s.permToolRandom = getVal("perm-tool-random") === "true";
+      if (getVal("perm-tool-calc") !== undefined) s.permToolCalc = getVal("perm-tool-calc") === "true";
+      if (getVal("perm-tool-dice") !== undefined) s.permToolDice = getVal("perm-tool-dice") === "true";
+      if (getVal("perm-tool-coin") !== undefined) s.permToolCoin = getVal("perm-tool-coin") === "true";
+      if (getVal("perm-tool-timer") !== undefined) s.permToolTimer = getVal("perm-tool-timer") === "true";
+      if (getVal("perm-tool-groups") !== undefined) s.permToolGroups = getVal("perm-tool-groups") === "true";
+
+      _v128SaveSettings();
+    };
+
+    const _v128ApplyAllSettings = applyAllSettings;
+    applyAllSettings = function() {
+      _v128ApplyAllSettings();
+      const s = appState.settings;
+      const root = document.documentElement;
+      root.style.setProperty("--aurora-opacity", String((s.auroraOpacity ?? 45) / 100));
+      root.style.setProperty("--aurora-speed", `${s.auroraSpeed ?? 12}s`);
+      root.style.setProperty("--bg-brightness", `${s.bgBrightness ?? 100}%`);
+      root.style.setProperty("--hero-brightness", `${s.heroBrightness ?? 100}%`);
+
+      const toggleWidget = (id, show) => { const el = document.getElementById(id); if (el) el.style.display = show ? "" : "none"; };
+      toggleWidget("widget-box-random", s.permToolRandom !== false);
+      toggleWidget("widget-box-calc", s.permToolCalc !== false);
+      toggleWidget("widget-box-dice", s.permToolDice !== false);
+      toggleWidget("widget-box-coin", s.permToolCoin !== false);
+      toggleWidget("widget-box-timer", s.permToolTimer !== false);
+      toggleWidget("widget-box-groups", s.permToolGroups !== false);
+    };
+
+    const _v128EnterAsStudent = enterAsStudent;
+    enterAsStudent = function() {
+      _v128EnterAsStudent();
+      setTimeout(() => openPromoModal(false), 450);
+    };
 
   </script>
 </body>
