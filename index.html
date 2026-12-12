@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ระบบจัดการเงินห้องเรียน - Class Fund V1.4.3</title>
+  <title>ระบบจัดการเงินห้องเรียน - Class Fund V1.2.8</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Charm:wght@400;700&family=Itim&family=Kanit:wght@300;400;500;600;700&family=Mali:wght@400;600;700&family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -1516,9 +1516,182 @@
       .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
       .grid-2, .grid-3, .fun-widgets-grid { grid-template-columns: 1fr; }
     }
+  
+    /* ==================== V1.2.8 UPGRADES: REALISTIC AURORA, CRAWLING BORDERS, MEDIA OVERLAYS & CLEAN EXPORT ==================== */
+    :root {
+      --bg-tint-color: rgba(0, 0, 0, 0);
+      --bg-z-index: -3;
+      --hero-tint-color: rgba(15, 23, 42, 0.38);
+      --hero-media-z: 0;
+      --gate-opacity: 1;
+      --gate-blur: 0px;
+      --gate-tint-color: rgba(15, 23, 42, 0.55);
+      --gate-media-z: -1;
+    }
+
+    img, video {
+      max-width: 100%;
+      height: auto;
+    }
+    .brand-logo img, .entry-logo-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    #bg-tint-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--bg-tint-color);
+      pointer-events: none;
+      z-index: -2;
+      transition: background 0.3s ease;
+    }
+    body::before {
+      opacity: var(--bg-opacity) !important;
+      filter: blur(var(--bg-blur)) brightness(var(--bg-brightness)) contrast(var(--bg-contrast)) !important;
+      z-index: var(--bg-z-index) !important;
+    }
+    .hero-bg-layer, .hero-video-bg {
+      opacity: var(--hero-opacity) !important;
+      filter: blur(var(--hero-blur)) brightness(var(--hero-brightness)) contrast(var(--hero-contrast)) !important;
+      z-index: var(--hero-media-z) !important;
+    }
+    .hero-banner.has-cover::before,
+    .hero-banner.has-video::before {
+      background: var(--hero-tint-color) !important;
+      z-index: 1 !important;
+    }
+    .gate-video-bg {
+      opacity: var(--gate-opacity) !important;
+      filter: blur(var(--gate-blur)) !important;
+      z-index: var(--gate-media-z) !important;
+    }
+    #entry-gate-overlay::before {
+      background: var(--gate-tint-color) !important;
+    }
+
+    /* Realistic Intermittent Aurora Borealis Curtain Overlay */
+    #global-aurora-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 845;
+      display: none;
+      mix-blend-mode: screen;
+      background:
+        radial-gradient(ellipse 90% 45% at 15% 10%, var(--aurora-c1), transparent 68%),
+        radial-gradient(ellipse 85% 50% at 85% 18%, var(--aurora-c2), transparent 68%),
+        radial-gradient(ellipse 95% 45% at 50% 5%, var(--aurora-c3), transparent 72%);
+      filter: blur(32px);
+      animation: realAuroraIntermittent 16s ease-in-out infinite;
+    }
+    #global-aurora-layer.active { display: block; }
+
+    @keyframes realAuroraIntermittent {
+      0%, 100% { opacity: 0.08; transform: translateX(-6%) translateY(-4%) scaleY(0.9); }
+      22% { opacity: var(--aurora-opacity); transform: translateX(4%) translateY(2%) scaleY(1.12); }
+      48% { opacity: calc(var(--aurora-opacity) * 0.45); transform: translateX(-2%) translateY(0%) scaleY(0.98); }
+      74% { opacity: calc(var(--aurora-opacity) * 1.15); transform: translateX(6%) translateY(3%) scaleY(1.18); }
+    }
+
+    /* Crawling Aurora Border on Cards, Category Tabs & Banners */
+    @property --aurora-angle {
+      syntax: '<angle>';
+      initial-value: 0deg;
+      inherits: false;
+    }
+    @keyframes auroraBorderCrawl {
+      0% { --aurora-angle: 0deg; }
+      100% { --aurora-angle: 360deg; }
+    }
+
+    body.aurora-borders-active .card,
+    body.aurora-borders-active .hero-banner,
+    body.aurora-borders-active .active-part-bar,
+    body.aurora-borders-active .nav-btn.active {
+      position: relative;
+      border: 2px solid transparent !important;
+      background-clip: padding-box;
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.22), 0 0 32px rgba(6, 182, 212, 0.14);
+    }
+    body.aurora-borders-active .card::after,
+    body.aurora-borders-active .hero-banner::after,
+    body.aurora-borders-active .active-part-bar::after {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      border-radius: inherit;
+      padding: 2px;
+      background: conic-gradient(from var(--aurora-angle), transparent 15%, var(--aurora-c1), var(--aurora-c2), var(--aurora-c3), transparent 85%);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      animation: auroraBorderCrawl 6s linear infinite;
+      opacity: 0.85;
+    }
+    body.aurora-borders-active .nav-btn:hover,
+    body.aurora-borders-active .nav-btn.active {
+      box-shadow: 0 0 14px var(--aurora-c1), inset 0 0 8px var(--aurora-c2);
+    }
+
+    /* Strictly Clean Export & Print (Zero Admin Controls) */
+    .export-snapshot-mode .admin-only,
+    .export-snapshot-mode .admin-block,
+    .export-snapshot-mode .no-export,
+    .export-snapshot-mode .no-print,
+    .export-snapshot-mode button,
+    .export-snapshot-mode select,
+    .export-snapshot-mode input,
+    .export-snapshot-mode .studio-subtabs,
+    .export-snapshot-mode #bottom-left-hud,
+    .export-snapshot-mode #floating-bgm-player {
+      display: none !important;
+      visibility: hidden !important;
+    }
+    .export-snapshot-mode table {
+      border-collapse: collapse !important;
+      width: 100% !important;
+      font-size: 0.84rem !important;
+    }
+    .export-snapshot-mode th {
+      background: #0f172a !important;
+      color: #ffffff !important;
+      font-weight: 700 !important;
+      padding: 8px 10px !important;
+      border: 1px solid #0f172a !important;
+    }
+    .export-snapshot-mode td {
+      padding: 7px 10px !important;
+      border: 1px solid #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+    .export-snapshot-mode tbody tr:nth-child(even) {
+      background: #f8fafc !important;
+    }
+
+    @media print {
+      .admin-only, .admin-block, .no-print, .no-export,
+      button, input, select, textarea,
+      #bottom-left-hud, #floating-bgm-player, #global-aurora-layer,
+      #screen-aura-frame, #festival-canvas, .navbar, .marquee-wrap {
+        display: none !important;
+        visibility: hidden !important;
+      }
+      th {
+        background: #0f172a !important;
+        color: #ffffff !important;
+      }
+      tbody tr:nth-child(even) {
+        background: #f8fafc !important;
+      }
+    }
+
   </style>
 </head>
 <body class="anim-card-hover">
+  <div id="bg-tint-overlay"></div>
   <div id="global-aurora-layer"></div>
   <div id="screen-aura-frame"></div>
   <canvas id="festival-canvas"></canvas>
@@ -1533,7 +1706,7 @@
       <div id="entry-step-main">
         <div class="entry-logo-circle" id="entry-logo-main">💰</div>
         <h2 class="entry-title-text" id="entry-site-title-main">ระบบจัดการเงินห้องเรียน</h2>
-        <p class="entry-subtitle-text" id="entry-site-subtitle-main">โปร่งใส ตรวจสอบได้ 24 ชั่วโมง • อัปเดตข้อมูลแบบเรียลไทม์ V1.4.3</p>
+        <p class="entry-subtitle-text" id="entry-site-subtitle-main">โปร่งใส ตรวจสอบได้ 24 ชั่วโมง • อัปเดตข้อมูลแบบเรียลไทม์ V1.2.8</p>
 
         <button type="button" class="btn-entry-student" id="btn-entry-student-main" onclick="enterAsStudent()">
           🎓 เข้าสู่ระบบสำหรับนักเรียน / สมาชิก
@@ -1640,7 +1813,7 @@
         </span>
         <div id="top-version-pill" class="top-version-pill" onclick="switchTab('patch', document.getElementById('nav-tab-patch'))" title="เวอร์ชันระบบ (คลิกเพื่อดูรายละเอียดการอัปเดต)">
           <span class="ver-dot" id="ui-ver-dot"></span>
-          <span id="ui-top-version-text">Class Fund V1.4.3</span>
+          <span id="ui-top-version-text">Class Fund V1.2.8</span>
         </div>
       </div>
     </div>
@@ -1675,7 +1848,7 @@
 
   <!-- Marquee Banner -->
   <div class="marquee-wrap" id="ui-marquee-wrap">
-    <div class="marquee-text" id="ui-marquee-text">📢 ยินดีต้อนรับสู่ระบบจัดการเงินห้องเรียน V1.4.3 อัปเดตข้อมูลแบบเรียลไทม์ สแกนจ่ายและตรวจสลิปอัตโนมัติแม่นยำยิ่งขึ้น!</div>
+    <div class="marquee-text" id="ui-marquee-text">📢 ยินดีต้อนรับสู่ระบบจัดการเงินห้องเรียน V1.2.8 อัปเดตข้อมูลแบบเรียลไทม์ สแกนจ่ายและตรวจสลิปอัตโนมัติแม่นยำยิ่งขึ้น!</div>
   </div>
 
   <main class="container">
@@ -1686,7 +1859,7 @@
         <div class="hero-bg-layer" id="ui-hero-bg-layer"></div>
         <div id="hero-fx-layer"></div>
         <div>
-          <span id="ui-hero-badge" style="background: rgba(255,255,255,0.24); padding: 5px 14px; border-radius: 99px; font-size: 0.78rem; font-weight: 700; backdrop-filter: blur(6px);">CLASS FUND V1.4.3</span>
+          <span id="ui-hero-badge" style="background: rgba(255,255,255,0.24); padding: 5px 14px; border-radius: 99px; font-size: 0.78rem; font-weight: 700; backdrop-filter: blur(6px);">CLASS FUND V1.2.8</span>
           <h2 id="ui-hero-title" style="font-size: 1.6rem; margin: 10px 0 4px;">สรุปภาพรวมการเก็บเงินห้องเรียน</h2>
           <p id="ui-hero-desc" style="opacity: 0.95; font-size: 0.92rem;">สแกนจ่าย QR Code พร้อมระบบตรวจสอบสลิปอัจฉริยะ ตัดยอดค้างทันทีและซิงค์ข้อมูลทุกเครื่อง</p>
         </div>
@@ -2203,7 +2376,9 @@
         <button type="button" class="studio-subbtn" onclick="switchStudioTab('audio-studio', this)">🎵 ระบบเสียง &amp; เพลงพื้นหลัง</button>
         <button type="button" class="studio-subbtn" onclick="switchStudioTab('fx-aurora', this)">🌌 อนุภาคเทศกาล &amp; แสงเหนือ</button>
         <button type="button" class="studio-subbtn" onclick="switchStudioTab('slip-history', this)">🧾 ประวัติสลิป &amp; รีเซ็ตสลิปซ้ำ</button>
-        <button type="button" class="studio-subbtn" onclick="switchStudioTab('perm-maint', this)">🛡️ เปิด-ปิดฟีเจอร์ &amp; ปิดปรับปรุง</button>
+        <button type="button" class="studio-subbtn" onclick="switchStudioTab('cat-manager', this)">🗂️ จัดอันดับ &amp; แสดงผลหมวดหมู่</button>
+        <button type="button" class="studio-subbtn" onclick="switchStudioTab('email-blast', this)">📧 ส่งอีเมลรายบุคคลอัตโนมัติ</button>
+        <button type="button" class="studio-subbtn" onclick="switchStudioTab('perm-maint', this)">🛡️ เปิด-ปิดฟีเจอร์ &amp; ล้างขยะอัตโนมัติ</button>
         <button type="button" class="studio-subbtn" onclick="switchStudioTab('audit-logs', this)">📜 ประวัติการทำงาน</button>
       </div>
 
@@ -2351,6 +2526,20 @@
             </div>
           </div>
 
+          <div class="grid-3" style="gap:8px; margin-bottom:12px;">
+            <div class="form-group">
+              <label>ความทึบสื่อหน้าต้อนรับ (<span id="val-gate-op">100</span>%)</label>
+              <input type="range" id="cfg-gate-opacity" min="15" max="100" value="100" oninput="document.getElementById('val-gate-op').textContent=this.value">
+            </div>
+            <div class="form-group">
+              <label>ความเบลอสื่อ (<span id="val-gate-blur">0</span>px)</label>
+              <input type="range" id="cfg-gate-blur" min="0" max="16" value="0" oninput="document.getElementById('val-gate-blur').textContent=this.value">
+            </div>
+            <div class="form-group">
+              <label>สีทับพื้นหลังหน้าต้อนรับ</label>
+              <input type="color" id="cfg-gate-tint-color" value="#0f172a">
+            </div>
+          </div>
           <button type="button" class="btn" onclick="saveSettings()">💾 บันทึกการตั้งค่าหน้าต้อนรับ</button>
         </div>
       </div>
@@ -2460,6 +2649,64 @@
               <input type="url" id="cfg-logo-url" placeholder="วางลิงก์ Cloud URL โลโก้ (https://...)" style="margin-top:6px; font-size:0.8rem;" onchange="applyDirectImageUrl('logoImage', this.value)">
             </div>
 
+            <div class="surface-panel" style="background:var(--surface-soft); padding:12px; border-radius:12px; border:1.5px solid var(--accent); margin-bottom:12px;">
+              <h4 style="font-size:0.88rem; color:var(--accent); margin-bottom:8px;">🎛️ ปรับความทึบ ความชัด การทับสี และชั้นหน้า/หลัง (ทุกรูป &amp; วิดีโอ)</h4>
+              <div class="grid-2" style="gap:8px; margin-bottom:8px;">
+                <div>
+                  <label style="font-size:0.76rem;">ความทึบพื้นหลังเว็บ (<span id="val-bg-op">100</span>%)</label>
+                  <input type="range" id="cfg-bg-opacity" min="10" max="100" value="100" oninput="document.getElementById('val-bg-op').textContent=this.value">
+                </div>
+                <div>
+                  <label style="font-size:0.76rem;">ความเบลอพื้นหลังเว็บ (<span id="val-bg-blur">0</span>px)</label>
+                  <input type="range" id="cfg-bg-blur" min="0" max="20" value="0" oninput="document.getElementById('val-bg-blur').textContent=this.value">
+                </div>
+              </div>
+              <div class="grid-3" style="gap:8px; margin-bottom:8px;">
+                <div>
+                  <label style="font-size:0.76rem;">สีทับพื้นหลัง</label>
+                  <input type="color" id="cfg-bg-tint-color" value="#000000">
+                </div>
+                <div>
+                  <label style="font-size:0.76rem;">ความเข้มสีทับ (<span id="val-bg-tint-alpha">0</span>%)</label>
+                  <input type="range" id="cfg-bg-tint-alpha" min="0" max="85" value="0" oninput="document.getElementById('val-bg-tint-alpha').textContent=this.value">
+                </div>
+                <div>
+                  <label style="font-size:0.76rem;">ตำแหน่งชั้นพื้นหลัง</label>
+                  <select id="cfg-bg-layer-mode" style="font-size:0.78rem;">
+                    <option value="back">อยู่ด้านหลังเนื้อหา</option>
+                    <option value="front">โปร่งแสงทับบางส่วน</option>
+                  </select>
+                </div>
+              </div>
+              <div class="grid-2" style="gap:8px; margin-bottom:8px;">
+                <div>
+                  <label style="font-size:0.76rem;">ความทึบแบนเนอร์ (<span id="val-hero-op">100</span>%)</label>
+                  <input type="range" id="cfg-hero-opacity" min="15" max="100" value="100" oninput="document.getElementById('val-hero-op').textContent=this.value">
+                </div>
+                <div>
+                  <label style="font-size:0.76rem;">ความเบลอแบนเนอร์ (<span id="val-hero-blur">0</span>px)</label>
+                  <input type="range" id="cfg-hero-blur" min="0" max="16" value="0" oninput="document.getElementById('val-hero-blur').textContent=this.value">
+                </div>
+              </div>
+              <div class="grid-3" style="gap:8px;">
+                <div>
+                  <label style="font-size:0.76rem;">สีทับแบนเนอร์</label>
+                  <input type="color" id="cfg-hero-tint-color" value="#0f172a">
+                </div>
+                <div>
+                  <label style="font-size:0.76rem;">ความเข้มสีทับ (<span id="val-hero-tint-alpha">38</span>%)</label>
+                  <input type="range" id="cfg-hero-tint-alpha" min="0" max="85" value="38" oninput="document.getElementById('val-hero-tint-alpha').textContent=this.value">
+                </div>
+                <div>
+                  <label style="font-size:0.76rem;">ชั้นสื่อแบนเนอร์</label>
+                  <select id="cfg-hero-layer-mode" style="font-size:0.78rem;">
+                    <option value="back">อยู่หลังข้อความ (อ่านง่าย)</option>
+                    <option value="front">ซ้อนทับบางส่วน</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
               <button type="button" class="btn" onclick="saveSettings()">💾 บันทึกหน้าตา UI &amp; ซิงค์ทุกเครื่อง</button>
               <button type="button" class="btn btn-outline" onclick="clearImages()">🗑️ ลบรูปทั้งหมด</button>
@@ -2479,7 +2726,7 @@
                 </div>
                 <div class="form-group">
                   <label>ข้อความเวอร์ชัน</label>
-                  <input type="text" id="cfg-ver-text" value="Class Fund V1.4.3">
+                  <input type="text" id="cfg-ver-text" value="Class Fund V1.2.8">
                 </div>
               </div>
             </div>
@@ -2524,6 +2771,9 @@
                   <option value="soft">🌿 Soft Zen</option>
                   <option value="retro">🎮 Retro Arcade</option>
                   <option value="chime">🎐 Crystal Chime</option>
+                  <option value="bubble">🫧 Water Bubble</option>
+                  <option value="bell">🔔 Festive Sleigh Bell</option>
+                  <option value="cyber">⚡ Cyber Synth</option>
                 </select>
               </div>
             </div>
@@ -2549,10 +2799,11 @@
                 </select>
               </div>
               <div class="form-group">
-                <label>เล่นอัตโนมัติเมื่อเข้าเว็บ / แตะหน้าจอ</label>
+                <label>โหมดการเล่นเพลงพื้นหลัง (Smart BGM)</label>
                 <select id="cfg-bgm-autoplay" onchange="onLiveBgmSettingChange()">
-                  <option value="false">รอให้ผู้ใช้กดปุ่มเล่นเอง</option>
-                  <option value="true">เล่นอัตโนมัติทันที</option>
+                  <option value="home_only">🏠 เล่นเฉพาะหน้าหลัก (หยุดทันทีเมื่อออกหน้าอื่น/พับจอ และเริ่มใหม่เมื่อกลับหน้าหลัก)</option>
+                  <option value="true">▶️ เล่นอัตโนมัติต่อเนื่องทุกหน้า</option>
+                  <option value="false">⏸️ รอให้ผู้ใช้กดปุ่มเล่นเอง</option>
                 </select>
               </div>
             </div>
@@ -2593,10 +2844,11 @@
             <h3 style="margin-bottom: 10px; color: #0284c7;">🌌 เอฟเฟกต์แสงเหนือ (Aurora) &amp; ออร่าหน้าเว็บ</h3>
             <div class="grid-2">
               <div class="form-group">
-                <label>เปิด/ปิด เอฟเฟกต์แสงเหนือ</label>
+                <label>รูปแบบแสงเหนือ &amp; ขอบเรืองแสง</label>
                 <select id="cfg-aurora-enabled">
                   <option value="false">ปิดเอฟเฟกต์แสงเหนือ</option>
-                  <option value="true">🌌 เปิดเอฟเฟกต์แสงเหนือเคลื่อนไหว</option>
+                  <option value="true">🌌 แสงเหนือพาดผ่าน + เลื้อยตามกรอบ &amp; แท็บหมวดหมู่</option>
+                  <option value="overlay_only">🌌 เฉพาะแสงเหนือพาดผ่านหน้าจอเป็นระยะ</option>
                 </select>
               </div>
               <div class="form-group">
@@ -2630,6 +2882,11 @@
                   <option value="fireflies">✨ หิ่งห้อยเรืองแสง (Fireflies)</option>
                   <option value="sakura">🌸 ซากุระโปรย (Sakura)</option>
                   <option value="confetti">🎉 พลุกระดาษสี (Confetti)</option>
+                  <option value="lanterns">🏮 โคมลอยยี่เป็ง / ลอยกระทง (Lanterns)</option>
+                  <option value="hearts">💖 หัวใจลอยละล่อง (Valentine Hearts)</option>
+                  <option value="goldendust">✨ ละอองทองคำเปล่งประกาย (Golden Dust)</option>
+                  <option value="cyber">⚡ ประกายไฟไซเบอร์นีออน (Cyber Sparks)</option>
+                  <option value="leaves">🍂 ใบไม้ร่วงฤดูใบไม้ผลิ (Autumn Leaves)</option>
                   <option value="custom">🎨 กำหนดสัญลักษณ์เอง</option>
                 </select>
               </div>
@@ -2684,6 +2941,101 @@
               </thead>
               <tbody id="slip-history-tbody"></tbody>
             </table>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- SUB-PANEL: CATEGORY & WIDGET RANKING / VISIBILITY MANAGER -->
+      <div id="studio-panel-cat-manager" class="studio-panel">
+        <div class="grid-2">
+          <div class="card" style="border: 2px solid var(--primary);">
+            <h3 style="margin-bottom: 8px; color: var(--primary-dark);">🗂️ จัดอันดับ แก้ไขรายละเอียด และเปิด-ปิดหมวดหมู่เก็บเงิน</h3>
+            <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:12px;">
+              แอดมินสามารถเลื่อนลำดับขึ้น-ลง แก้ไขชื่อ/รายละเอียด หรือซ่อนหมวดหมู่ที่ยังไม่เปิดใช้งานได้ทันที
+            </p>
+            <div id="admin-parts-order-list"></div>
+          </div>
+
+          <div class="card" style="border: 2px solid var(--accent);">
+            <h3 style="margin-bottom: 8px; color: var(--accent);">🧰 ระบบเสริม &amp; แถบเมนูหลัก (กำหนดการแสดงผล)</h3>
+            <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:12px;">
+              กำหนดว่าจะแสดงหรือซ่อนปุ่ม <strong>"เครื่องมือเสริม (สุ่มเลขที่/คำนวณหารเงิน)"</strong> และเมนูต่างๆ สำหรับนักเรียน
+            </p>
+            <div class="surface-panel" style="background:var(--surface-soft); border-radius:12px; border:1px solid var(--border-color); padding:6px 12px;">
+              <div class="perm-row">
+                <span>🎲 ปุ่มเครื่องมือเสริม (สุ่มผู้โชคดี &amp; คำนวณหารเงิน)</span>
+                <select id="perm-show-minitools" style="width:auto; padding:4px 8px; font-size:0.8rem;">
+                  <option value="true">🟢 แสดงให้ทุกคนใช้งาน</option>
+                  <option value="false">🔴 ซ่อนจากหน้าเว็บ</option>
+                </select>
+              </div>
+              <div class="perm-row">
+                <span>🏆 อันดับสายเปย์ประจำห้อง (Leaderboard)</span>
+                <select id="perm-show-leaderboard-2" onchange="document.getElementById('perm-show-leaderboard').value=this.value" style="width:auto; padding:4px 8px; font-size:0.8rem;">
+                  <option value="true">🟢 แสดง</option>
+                  <option value="false">🔴 ซ่อน</option>
+                </select>
+              </div>
+              <div class="perm-row" style="border-bottom:none;">
+                <span>🗳️ โพลสำรวจความคิดเห็นห้องเรียน</span>
+                <select id="perm-show-poll-2" onchange="document.getElementById('perm-show-poll').value=this.value" style="width:auto; padding:4px 8px; font-size:0.8rem;">
+                  <option value="true">🟢 แสดง</option>
+                  <option value="false">🔴 ซ่อน</option>
+                </select>
+              </div>
+            </div>
+            <button type="button" class="btn" style="margin-top:12px;" onclick="saveSettings()">💾 บันทึกการตั้งค่าการแสดงผล</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-PANEL: PERSONALIZED BATCH EMAIL SENDER -->
+      <div id="studio-panel-email-blast" class="studio-panel">
+        <div class="card" style="border: 2px solid var(--primary);">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <div>
+              <h3 style="color: var(--primary-dark);">📧 ระบบส่งอีเมลอัตโนมัติรายบุคคล (แต่ละคนไม่เหมือนกัน)</h3>
+              <p style="font-size:0.82rem; color:var(--text-muted);">
+                ระบบจะแทนค่าตัวแปรของนักเรียนแต่ละคนให้อัตโนมัติ และส่งเข้าอีเมลส่วนตัวของแต่ละคนแยกกัน
+              </p>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="switchTab('members', document.getElementById('nav-tab-members'))">👥 จัดการอีเมลนักเรียนในหน้าสมาชิก</button>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <div class="form-group">
+                <label>กลุ่มเป้าหมายผู้รับอีเมล</label>
+                <select id="email-target-group" onchange="previewPersonalizedEmails()">
+                  <option value="arrears_only">⚠️ เฉพาะนักเรียนที่มียอดค้างชำระ (แจ้งเตือนยอดค้างรายคน)</option>
+                  <option value="all_with_email">👥 นักเรียนทุกคนที่มีอีเมลในระบบ</option>
+                  <option value="paid_only">🟢 เฉพาะนักเรียนที่ชำระครบแล้ว (ส่งใบขอบคุณ)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>หัวข้ออีเมล (Subject)</label>
+                <input type="text" id="email-subject-tpl" value="แจ้งสถานะเงินห้องเรียนของ {name} (เลขที่ {no})" oninput="previewPersonalizedEmails()">
+              </div>
+              <div class="form-group">
+                <label>เทมเพลตเนื้อหาอีเมล (ใช้ตัวแปร {name}, {nickname}, {no}, {code}, {paid}, {arrears}, {arrears_detail} ได้)</label>
+                <textarea id="email-body-tpl" rows="7" oninput="previewPersonalizedEmails()">สวัสดี {name} ({nickname}) เลขที่ {no}
+
+สรุปสถานะการชำระเงินห้องเรียนของคุณ ณ ปัจจุบัน:
+• ยอดชำระสะสมแล้ว: {paid} บาท
+• ยอดค้างชำระคงเหลือ: {arrears} บาท
+• รายการที่ค้างชำระ: {arrears_detail}
+
+สามารถสแกนจ่ายและอัปโหลดสลิปตรวจสอบอัตโนมัติได้ที่เว็บไซต์กองทุนห้องเรียน
+ขอบคุณครับ/ค่ะ</textarea>
+              </div>
+              <button type="button" class="btn" id="btn-send-batch-emails" onclick="executePersonalizedEmailBlast()">🚀 เริ่มส่งอีเมลรายบุคคลอัตโนมัติทันที</button>
+            </div>
+
+            <div class="surface-panel" style="background:var(--surface-soft); border:1px solid var(--border-color); border-radius:14px; padding:14px;">
+              <h4 style="font-size:0.9rem; margin-bottom:8px;">👁️ ตัวอย่างอีเมลจริงที่จะส่ง (แยกตามรายบุคคล)</h4>
+              <div id="email-preview-container" style="max-height:360px; overflow-y:auto; font-size:0.82rem;"></div>
+            </div>
           </div>
         </div>
       </div>
@@ -2766,6 +3118,23 @@
               </div>
             </div>
             <button type="button" class="btn" style="margin-top:12px;" onclick="saveSettings()">💾 บันทึกการเปิด-ปิดฟีเจอร์</button>
+
+            <hr style="border:none; border-top:1px solid var(--border-color); margin:16px 0;">
+            <h4 style="color:var(--primary-dark); margin-bottom:8px;">🧹 ระบบลบประวัติและไฟล์ขยะอัตโนมัติ</h4>
+            <div class="grid-2" style="gap:8px;">
+              <div class="form-group">
+                <label>ลบประวัติ Log &amp; สลิปเก่าเกิน (วัน)</label>
+                <select id="cfg-autopurge-days">
+                  <option value="0">ปิดการลบอัตโนมัติ</option>
+                  <option value="30">ทุก 30 วัน</option>
+                  <option value="60">ทุก 60 วัน</option>
+                  <option value="90">ทุก 90 วัน</option>
+                </select>
+              </div>
+              <div class="form-group" style="display:flex; align-items:flex-end;">
+                <button type="button" class="btn btn-warning btn-sm" style="width:100%; justify-content:center;" onclick="runAutoPurgeNow(true)">🧹 กวาดประวัติ &amp; ไฟล์ขยะทันที</button>
+              </div>
+            </div>
           </div>
 
           <div class="card" style="border: 2px solid #f59e0b;">
@@ -3010,6 +3379,16 @@
           <input type="text" id="edit-mem-badge" placeholder="เช่น 💎 สายเปย์ตรงเวลา, 🌟 VIP ห้อง">
         </div>
       </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>📧 อีเมลนักเรียน (สำหรับรับแจ้งเตือนอัตโนมัติ)</label>
+          <input type="email" id="edit-mem-email" placeholder="student@example.com">
+        </div>
+        <div class="form-group">
+          <label>📝 หมายเหตุประจำตัว (แสดงในทำเนียบสมาชิก)</label>
+          <input type="text" id="edit-mem-note" placeholder="เช่น ผ่อนชำระรายสัปดาห์">
+        </div>
+      </div>
       <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px;">
         <button type="button" class="btn btn-outline" onclick="closeModal('member-edit-modal')">ยกเลิก</button>
         <button type="button" class="btn" onclick="saveSingleMember()">💾 บันทึกข้อมูลสมาชิก</button>
@@ -3215,7 +3594,7 @@
       </div>
       <input type="hidden" id="edit-patch-id">
       <div class="grid-3">
-        <div class="form-group"><label>เวอร์ชันระบบ</label><input type="text" id="edit-patch-version" placeholder="V1.4.3"></div>
+        <div class="form-group"><label>เวอร์ชันระบบ</label><input type="text" id="edit-patch-version" placeholder="V1.2.8"></div>
         <div class="form-group"><label>ป้ายหมวดหมู่ (Tag)</label><input type="text" id="edit-patch-tag" placeholder="MAJOR UPDATE"></div>
         <div class="form-group"><label>วันที่อัปเดต</label><input type="date" id="edit-patch-date"></div>
       </div>
@@ -3256,7 +3635,7 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    // ==================== EMBEDDED DATABASE & CONSTANTS (V1.4.3) ====================
+    // ==================== EMBEDDED DATABASE & CONSTANTS (V1.2.8) ====================
     const EMBEDDED_GAS_URL = "https://script.google.com/macros/s/AKfycbxa3RwGLYSLahb9IBLcogvpl5BPjJ11jL4NNrDzDKv8Y3rUKyIZ01W6GtPWZXSco3KxHQ/exec";
     const DEFAULT_ADMIN_PASS = "33896060853";
     const STORAGE_KEY = "class_fund_v14_0_realtime";
@@ -3284,10 +3663,10 @@
     const DEFAULT_PATCHES = [
       {
         id: 2,
-        version: "V1.4.3",
+        version: "V1.2.8",
         tag: "MOBILE & SYNC UPGRADE",
         date: "2026-12-10",
-        heading: "อัปเดต V1.4.3: ปรับหน้าจออัตโนมัติตามอุปกรณ์ (Responsive UI), แยกแถบหมวดหมู่ไม่ให้เครื่องมือเสริมบังบนมือถือ และเร่งความเร็วซิงค์ทุกเครื่องทุก 4 วินาที",
+        heading: "อัปเดต V1.2.8: ปรับหน้าจออัตโนมัติตามอุปกรณ์ (Responsive UI), แยกแถบหมวดหมู่ไม่ให้เครื่องมือเสริมบังบนมือถือ และเร่งความเร็วซิงค์ทุกเครื่องทุก 4 วินาที",
         accentColor: "#0284c7",
         bgColor: "#f0f9ff",
         textColor: "#0f172a",
@@ -3296,10 +3675,10 @@
       },
       {
         id: 1,
-        version: "V1.4.3",
+        version: "V1.2.8",
         tag: "MAJOR UPGRADE",
         date: "2026-12-10",
-        heading: "อัปเดต V1.4.3: ยกระดับภาษาไทยให้เป็นธรรมชาติ, สแกนสลิปอัจฉริยะหลายระดับความชัด, รูปภาพความคมชัดสูง HD และกิจกรรมเสริมในห้อง",
+        heading: "อัปเดต V1.2.8: ยกระดับภาษาไทยให้เป็นธรรมชาติ, สแกนสลิปอัจฉริยะหลายระดับความชัด, รูปภาพความคมชัดสูง HD และกิจกรรมเสริมในห้อง",
         accentColor: "#059669",
         bgColor: "#ecfdf5",
         textColor: "#0f172a",
@@ -3340,10 +3719,10 @@
         signName3: "",
         siteTitle: "ระบบจัดการเงินห้องเรียน",
         siteSubtitle: "โปร่งใส ตรวจสอบได้ 24 ชั่วโมง",
-        heroBadge: "CLASS FUND V1.4.3",
+        heroBadge: "CLASS FUND V1.2.8",
         heroTitle: "สรุปภาพรวมการเก็บเงินห้องเรียน",
         heroDesc: "สแกนจ่าย QR Code พร้อมระบบตรวจสอบสลิปอัจฉริยะ ตัดยอดค้างทันทีและซิงค์ข้อมูลทุกเครื่อง",
-        marqueeText: "📢 ยินดีต้อนรับสู่ระบบจัดการเงินห้องเรียน V1.4.3 อัปเดตข้อมูลแบบเรียลไทม์ สแกนจ่ายและตรวจสลิปอัตโนมัติแม่นยำยิ่งขึ้น!",
+        marqueeText: "📢 ยินดีต้อนรับสู่ระบบจัดการเงินห้องเรียน V1.2.8 อัปเดตข้อมูลแบบเรียลไทม์ สแกนจ่ายและตรวจสลิปอัตโนมัติแม่นยำยิ่งขึ้น!",
         marqueeBg: "#064e3b",
         marqueeColor: "#ffffff",
         marqueeSpeed: 18,
@@ -3403,7 +3782,7 @@
         maintBgVideo: "",
         gateEnabled: true,
         gateTitle: "ระบบจัดการเงินห้องเรียน",
-        gateWelcome: "โปร่งใส ตรวจสอบได้ 24 ชั่วโมง • อัปเดตข้อมูลแบบเรียลไทม์ V1.4.3",
+        gateWelcome: "โปร่งใส ตรวจสอบได้ 24 ชั่วโมง • อัปเดตข้อมูลแบบเรียลไทม์ V1.2.8",
         gateBtnText: "🎓 เข้าสู่ระบบสำหรับนักเรียน / สมาชิก",
         gateBgImage: "",
         gateBgVideo: "",
@@ -3419,7 +3798,7 @@
         permShowContact: true,
         permShowReport: true,
         verBadgeVisible: true,
-        verBadgeText: "Class Fund V1.4.3",
+        verBadgeText: "Class Fund V1.2.8",
         sfxEnabled: true,
         sfxPack: "modern",
         sfxVolume: 70,
@@ -6769,7 +7148,7 @@
       setVal("cfg-gate-bg-video", s.gateBgVideo || "");
 
       setVal("cfg-ver-visible", String(s.verBadgeVisible !== false));
-      setVal("cfg-ver-text", s.verBadgeText || "Class Fund V1.4.3");
+      setVal("cfg-ver-text", s.verBadgeText || "Class Fund V1.2.8");
       setVal("cfg-site-title", s.siteTitle || "");
       setVal("cfg-site-subtitle", s.siteSubtitle || "");
       setVal("cfg-hero-badge", s.heroBadge || "");
@@ -6864,7 +7243,7 @@
       s.gateBgVideo = (getVal("cfg-gate-bg-video") || "").trim();
 
       s.verBadgeVisible = getVal("cfg-ver-visible") === "true";
-      s.verBadgeText = getVal("cfg-ver-text")?.trim() || "Class Fund V1.4.3";
+      s.verBadgeText = getVal("cfg-ver-text")?.trim() || "Class Fund V1.2.8";
       s.siteTitle = getVal("cfg-site-title")?.trim() || s.siteTitle;
       s.siteSubtitle = getVal("cfg-site-subtitle")?.trim() || "";
       s.heroBadge = getVal("cfg-hero-badge")?.trim() || "";
@@ -7029,7 +7408,7 @@
       const topVerPill = document.getElementById("top-version-pill");
       if (topVerPill) {
         topVerPill.style.display = (s.verBadgeVisible !== false) ? "inline-flex" : "none";
-        document.getElementById("ui-top-version-text").textContent = s.verBadgeText || "Class Fund V1.4.3";
+        document.getElementById("ui-top-version-text").textContent = s.verBadgeText || "Class Fund V1.2.8";
       }
 
       const bgmPlayer = document.getElementById("floating-bgm-player");
@@ -7174,6 +7553,485 @@
       if (isNaN(d.getTime())) return "";
       return d.toLocaleDateString("th-TH", { day: "numeric", month: "short" });
     }
+
+    // ==================== V1.2.8 ENGINE EXTENSIONS ====================
+    const SCHEMA_VERSION = "1.2.8";
+    function safeDeepMerge(baseObj, incomingObj) {
+      if (!incomingObj || typeof incomingObj !== "object") return baseObj;
+      const result = Array.isArray(baseObj) ? [...baseObj] : { ...baseObj };
+      for (const key of Object.keys(incomingObj)) {
+        const val = incomingObj[key];
+        if (val === undefined || val === null) continue;
+        if (typeof val === "object" && !Array.isArray(val) && typeof result[key] === "object" && result[key] !== null && !Array.isArray(result[key])) {
+          result[key] = safeDeepMerge(result[key], val);
+        } else {
+          result[key] = val;
+        }
+      }
+      return result;
+    }
+
+    appState.settings = safeDeepMerge({
+      permShowMiniTools: true,
+      bgTintColor: "#000000",
+      bgTintAlpha: 0,
+      bgLayerMode: "back",
+      heroBlur: 0,
+      heroTintColor: "#0f172a",
+      heroLayerMode: "back",
+      gateOpacity: 100,
+      gateBlur: 0,
+      gateTintColor: "#0f172a",
+      autoPurgeDays: 60
+    }, appState.settings);
+
+    const _origSwitchTab = switchTab;
+    switchTab = function(tabId, btnEl) {
+      _origSwitchTab(tabId, btnEl);
+      if (tabId === "cat-manager") renderAdminPartsOrderList();
+      if (tabId === "email-blast") previewPersonalizedEmails();
+      handleSmartHomeBgm(tabId === "home");
+    };
+
+    const _origSwitchStudioTab = switchStudioTab;
+    switchStudioTab = function(panelId, btnEl) {
+      _origSwitchStudioTab(panelId, btnEl);
+      if (panelId === "cat-manager") renderAdminPartsOrderList();
+      if (panelId === "email-blast") previewPersonalizedEmails();
+    };
+
+    function handleSmartHomeBgm(isOnHome) {
+      const s = appState.settings;
+      if (!s.bgmEnabled) return;
+      const mode = String(s.bgmAutoplay);
+      if (mode === "home_only") {
+        const audioEl = document.getElementById("bgm-audio-element");
+        if (isOnHome && hasEnteredApp && document.visibilityState === "visible" && !isMuted && !bgmUserPaused) {
+          if (audioEl) {
+            try { audioEl.currentTime = 0; } catch (e) {}
+          }
+          startBgmPlayback(true);
+        } else {
+          pauseBgmPlayback(false);
+          if (audioEl) {
+            try { audioEl.currentTime = 0; } catch (e) {}
+          }
+        }
+      }
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      const s = appState.settings;
+      if (!s.bgmEnabled) return;
+      const isOnHome = document.getElementById("page-home")?.classList.contains("active");
+      if (document.visibilityState !== "visible") {
+        pauseBgmPlayback(false);
+        const audioEl = document.getElementById("bgm-audio-element");
+        if (audioEl) { try { audioEl.currentTime = 0; } catch (e) {} }
+      } else if (String(s.bgmAutoplay) === "home_only" && isOnHome && hasEnteredApp && !isMuted && !bgmUserPaused) {
+        const audioEl = document.getElementById("bgm-audio-element");
+        if (audioEl) { try { audioEl.currentTime = 0; } catch (e) {} }
+        startBgmPlayback(true);
+      }
+    });
+
+    window.addEventListener("pagehide", () => {
+      pauseBgmPlayback(false);
+    });
+
+    function renderAdminPartsOrderList() {
+      const container = document.getElementById("admin-parts-order-list");
+      if (!container) return;
+      container.innerHTML = appState.parts.map((p, idx) => {
+        const isVisible = p.visible !== false;
+        return `
+          <div class="surface-panel" style="background:var(--surface-soft); border:1.5px solid ${isVisible ? "var(--border-color)" : "#fca5a5"}; border-radius:12px; padding:10px 12px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div style="flex:1; min-width:180px;">
+              <div style="font-weight:700; font-size:0.9rem;">#${idx + 1} • ${p.title}</div>
+              <div style="font-size:0.76rem; color:var(--text-muted);">${p.desc || "ไม่มีคำอธิบาย"} • ${p.amountPerSession}฿/รอบ (${p.sessions} รอบ)</div>
+            </div>
+            <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="movePartOrder(${idx}, -1)" ${idx === 0 ? "disabled" : ""} title="เลื่อนขึ้น">⬆️</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="movePartOrder(${idx}, 1)" ${idx === appState.parts.length - 1 ? "disabled" : ""} title="เลื่อนลง">⬇️</button>
+              <button type="button" class="btn btn-sm ${isVisible ? "" : "btn-danger"}" onclick="togglePartVisibility(${p.id})">${isVisible ? "👁️ แสดงอยู่" : "🙈 ซ่อนอยู่"}</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="appState.settings.collectionViewPartId=${p.id}; openPartEditorModal();">✏️ แก้ไข</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function movePartOrder(idx, dir) {
+      if (!isAdmin) return;
+      const targetIdx = idx + dir;
+      if (targetIdx < 0 || targetIdx >= appState.parts.length) return;
+      const temp = appState.parts[idx];
+      appState.parts[idx] = appState.parts[targetIdx];
+      appState.parts[targetIdx] = temp;
+      playSound("click");
+      saveData(true);
+      renderAdminPartsOrderList();
+    }
+
+    function togglePartVisibility(partId) {
+      if (!isAdmin) return;
+      const part = appState.parts.find(p => p.id === partId);
+      if (!part) return;
+      part.visible = part.visible === false ? true : false;
+      playSound("click");
+      saveData(true);
+      renderAdminPartsOrderList();
+    }
+
+    const _origRenderPartSelectors = renderPartSelectors;
+    renderPartSelectors = function() {
+      _origRenderPartSelectors();
+      if (!isAdmin) {
+        const visibleParts = appState.parts.filter(p => p.visible !== false);
+        const optionsHtml = visibleParts.map(p => `<option value="${p.id}">${p.title}</option>`).join("");
+        const colSel = document.getElementById("part-selector");
+        if (colSel) {
+          colSel.innerHTML = optionsHtml;
+          if (visibleParts.some(p => p.id === Number(appState.settings.collectionViewPartId))) {
+            colSel.value = Number(appState.settings.collectionViewPartId);
+          } else if (visibleParts[0]) {
+            appState.settings.collectionViewPartId = visibleParts[0].id;
+            colSel.value = visibleParts[0].id;
+          }
+        }
+        const arrFilter = document.getElementById("arrears-part-filter");
+        if (arrFilter) {
+          arrFilter.innerHTML = `<option value="all">ทุกหมวดหมู่ / ทุกกิจกรรม</option>` + optionsHtml;
+        }
+      }
+    };
+
+    function buildPersonalizedEmailList() {
+      const targetGroup = document.getElementById("email-target-group")?.value || "arrears_only";
+      const subjTpl = document.getElementById("email-subject-tpl")?.value || "แจ้งข้อมูลเงินห้องเรียน";
+      const bodyTpl = document.getElementById("email-body-tpl")?.value || "";
+
+      const list = [];
+      appState.students.forEach(st => {
+        if (!st.email || !st.email.includes("@")) return;
+        let totalPaid = 0;
+        appState.parts.forEach(part => {
+          const count = Number(part.sessions) || 1;
+          for (let i = 1; i <= count; i++) totalPaid += getPaymentPaidAmount(part, st.id, i);
+        });
+        const arrearsItems = getStudentArrearsList(st.id, "all", "due");
+        const totalArrears = arrearsItems.reduce((s, x) => s + x.amount, 0);
+
+        if (targetGroup === "arrears_only" && totalArrears <= 0) return;
+        if (targetGroup === "paid_only" && totalArrears > 0) return;
+
+        const arrearsDetail = arrearsItems.length > 0
+          ? arrearsItems.map(a => `${a.partTitle.split(":")[0]} (${a.label}: ${a.amount}฿)`).join(", ")
+          : "ไม่มีรายการค้างชำระ";
+
+        const replaceVars = (str) => str
+          .replace(/\{name\}/g, st.name || "")
+          .replace(/\{nickname\}/g, st.nickname || "-")
+          .replace(/\{no\}/g, String(st.no || ""))
+          .replace(/\{code\}/g, st.studentCode || "-")
+          .replace(/\{paid\}/g, totalPaid.toLocaleString())
+          .replace(/\{arrears\}/g, totalArrears.toLocaleString())
+          .replace(/\{arrears_detail\}/g, arrearsDetail);
+
+        list.push({
+          studentId: st.id,
+          name: st.name,
+          email: st.email.trim(),
+          subject: replaceVars(subjTpl),
+          body: replaceVars(bodyTpl)
+        });
+      });
+      return list;
+    }
+
+    function previewPersonalizedEmails() {
+      const container = document.getElementById("email-preview-container");
+      if (!container) return;
+      const list = buildPersonalizedEmailList();
+      if (list.length === 0) {
+        container.innerHTML = `<div style="padding:16px; color:#b45309; background:#fffbeb; border-radius:10px;">⚠️ ยังไม่พบนักเรียนในกลุ่มเป้าหมายที่มีการระบุอีเมล (กรุณาเพิ่มอีเมลนักเรียนในหน้า <strong>รายชื่อสมาชิก</strong> ก่อนครับ)</div>`;
+        return;
+      }
+      container.innerHTML = `
+        <div style="margin-bottom:8px; font-weight:700; color:var(--primary-dark);">พบผู้รับที่ตรงเงื่อนไขทั้งหมด ${list.length} คน:</div>
+        ${list.slice(0, 6).map(item => `
+          <div style="background:var(--surface-elevated); border:1px solid var(--border-color); border-radius:10px; padding:10px; margin-bottom:8px;">
+            <div style="font-weight:700; color:var(--accent);">ถึง: ${item.name} &lt;${item.email}&gt;</div>
+            <div style="font-weight:600; margin:3px 0;">หัวข้อ: ${item.subject}</div>
+            <pre style="white-space:pre-wrap; font-family:inherit; font-size:0.78rem; color:var(--text-muted); margin-top:4px;">${item.body}</pre>
+          </div>
+        `).join("")}
+        ${list.length > 6 ? `<div style="text-align:center; color:var(--text-muted);">...และอีก ${list.length - 6} คน</div>` : ""}
+      `;
+    }
+
+    async function executePersonalizedEmailBlast() {
+      if (!isAdmin) return;
+      const recipients = buildPersonalizedEmailList();
+      if (recipients.length === 0) return showToast("⚠️ ไม่มีรายชื่อผู้รับอีเมลในกลุ่มที่เลือก");
+      const ok = await showGlassConfirm({
+        title: "ยืนยันส่งอีเมลรายบุคคล",
+        message: `ระบบจะส่งอีเมลเนื้อหาเฉพาะตัวไปยังนักเรียนจำนวน ${recipients.length} คนทันที ยืนยันหรือไม่?`,
+        icon: "📧"
+      });
+      if (!ok) return;
+
+      const btn = document.getElementById("btn-send-batch-emails");
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ กำลังส่งอีเมลรายบุคคล..."; }
+      setSyncStatus("syncing", "กำลังส่งอีเมล...");
+
+      try {
+        const res = await fetch(appState.gasUrl || EMBEDDED_GAS_URL, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "sendBatchEmails",
+            recipients: recipients
+          })
+        });
+        const result = await res.json();
+        if (result.status === "success") {
+          playSound("success");
+          addAuditLog("EMAIL", `ส่งอีเมลรายบุคคลสำเร็จ ${result.sentCount} ฉบับ (เหลือโควตาวันนี้ ${result.remainingQuota})`);
+          saveData(true);
+          showToast(`✅ ส่งอีเมลสำเร็จ ${result.sentCount} ฉบับ! (โควตาคงเหลือ ${result.remainingQuota} ฉบับ)`);
+        } else {
+          playSound("error");
+          showToast(`❌ ส่งอีเมลไม่สำเร็จ: ${result.message || "กรุณาตรวจสอบสิทธิ์ MailApp ใน Apps Script"}`);
+        }
+      } catch (err) {
+        playSound("error");
+        showToast("❌ เกิดข้อผิดพลาดในการเชื่อมต่อระบบส่งอีเมล");
+      } finally {
+        setSyncStatus("synced", "ระบบพร้อมใช้งาน");
+        if (btn) { btn.disabled = false; btn.textContent = "🚀 เริ่มส่งอีเมลรายบุคคลอัตโนมัติทันที"; }
+      }
+    }
+
+    async function runAutoPurgeNow(manual = false) {
+      const days = Number(document.getElementById("cfg-autopurge-days")?.value || appState.settings.autoPurgeDays || 60);
+      if (days <= 0 && !manual) return;
+      const effectiveDays = days > 0 ? days : 60;
+      const cutoffMs = Date.now() - (effectiveDays * 24 * 60 * 60 * 1000);
+
+      if (Array.isArray(appState.auditLogs) && appState.auditLogs.length > 40) {
+        appState.auditLogs = appState.auditLogs.slice(0, 40);
+      }
+      appState.issueReports = (appState.issueReports || []).filter(r => !r.resolved || (r.id && r.id > cutoffMs));
+
+      if (manual && isAdmin && appState.gasUrl) {
+        showToast("🧹 กำลังกวาดประวัติเก่าและไฟล์ขยะใน Google Drive...");
+        try {
+          const s = appState.settings;
+          const keepUrls = [s.bgImage, s.heroBgImage, s.gateBgImage, s.qrImage, s.logoImage, s.maintLogoImage, s.maintBgImage].filter(Boolean);
+          const res = await fetch(appState.gasUrl, {
+            method: "POST",
+            redirect: "follow",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: "purgeDriveJunk",
+              olderThanDays: effectiveDays,
+              keepUrls: keepUrls
+            })
+          });
+          const data = await res.json();
+          saveData(true);
+          playSound("success");
+          showToast(`✅ ล้างประวัติเก่าและไฟล์ขยะใน Drive เรียบร้อย (ลบไฟล์ไม่ได้ใช้ ${data.deletedCount || 0} ไฟล์)`);
+        } catch (e) {
+          saveData(true);
+          showToast("✅ ล้างประวัติเก่าในระบบเรียบร้อย");
+        }
+      }
+    }
+
+    const _origOpenMemberEditModal = openMemberEditModal;
+    openMemberEditModal = function(studentId = null) {
+      _origOpenMemberEditModal(studentId);
+      const st = studentId ? appState.students.find(s => s.id === studentId) : null;
+      const emailInp = document.getElementById("edit-mem-email");
+      const noteInp = document.getElementById("edit-mem-note");
+      if (emailInp) emailInp.value = st?.email || "";
+      if (noteInp) noteInp.value = st?.note || "";
+    };
+
+    const _origSaveSingleMember = saveSingleMember;
+    saveSingleMember = function() {
+      const idStr = document.getElementById("edit-mem-id").value;
+      const email = document.getElementById("edit-mem-email")?.value.trim() || "";
+      const note = document.getElementById("edit-mem-note")?.value.trim() || "";
+      _origSaveSingleMember();
+      if (idStr) {
+        const st = appState.students.find(s => s.id === Number(idStr));
+        if (st) { st.email = email; st.note = note; saveData(true); }
+      } else if (appState.students.length > 0) {
+        const newest = appState.students[appState.students.length - 1];
+        if (newest) { newest.email = email; newest.note = note; saveData(true); }
+      }
+    };
+
+    const _origPopulateSettingsForm = populateSettingsForm;
+    populateSettingsForm = function() {
+      _origPopulateSettingsForm();
+      const s = appState.settings;
+      const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+      setVal("cfg-bg-opacity", s.bgOpacity ?? 100);
+      if (document.getElementById("val-bg-op")) document.getElementById("val-bg-op").textContent = s.bgOpacity ?? 100;
+      setVal("cfg-bg-blur", s.bgBlur ?? 0);
+      if (document.getElementById("val-bg-blur")) document.getElementById("val-bg-blur").textContent = s.bgBlur ?? 0;
+      setVal("cfg-bg-tint-color", s.bgTintColor || "#000000");
+      setVal("cfg-bg-tint-alpha", s.bgTintAlpha ?? 0);
+      if (document.getElementById("val-bg-tint-alpha")) document.getElementById("val-bg-tint-alpha").textContent = s.bgTintAlpha ?? 0;
+      setVal("cfg-bg-layer-mode", s.bgLayerMode || "back");
+
+      setVal("cfg-hero-opacity", s.heroOpacity ?? 100);
+      if (document.getElementById("val-hero-op")) document.getElementById("val-hero-op").textContent = s.heroOpacity ?? 100;
+      setVal("cfg-hero-blur", s.heroBlur ?? 0);
+      if (document.getElementById("val-hero-blur")) document.getElementById("val-hero-blur").textContent = s.heroBlur ?? 0;
+      setVal("cfg-hero-tint-color", s.heroTintColor || "#0f172a");
+      setVal("cfg-hero-tint-alpha", s.heroOverlay ?? 38);
+      if (document.getElementById("val-hero-tint-alpha")) document.getElementById("val-hero-tint-alpha").textContent = s.heroOverlay ?? 38;
+      setVal("cfg-hero-layer-mode", s.heroLayerMode || "back");
+
+      setVal("cfg-gate-opacity", s.gateOpacity ?? 100);
+      if (document.getElementById("val-gate-op")) document.getElementById("val-gate-op").textContent = s.gateOpacity ?? 100;
+      setVal("cfg-gate-blur", s.gateBlur ?? 0);
+      if (document.getElementById("val-gate-blur")) document.getElementById("val-gate-blur").textContent = s.gateBlur ?? 0;
+      setVal("cfg-gate-tint-color", s.gateTintColor || "#0f172a");
+
+      setVal("perm-show-minitools", String(s.permShowMiniTools !== false));
+      setVal("perm-show-leaderboard-2", String(s.permShowLeaderboard !== false));
+      setVal("perm-show-poll-2", String(s.permShowPoll !== false));
+      setVal("cfg-autopurge-days", String(s.autoPurgeDays ?? 60));
+    };
+
+    const _origSaveSettings = saveSettings;
+    saveSettings = function() {
+      const s = appState.settings;
+      const getVal = id => document.getElementById(id)?.value;
+      if (getVal("cfg-bg-opacity") !== undefined) s.bgOpacity = Number(getVal("cfg-bg-opacity"));
+      if (getVal("cfg-bg-blur") !== undefined) s.bgBlur = Number(getVal("cfg-bg-blur"));
+      if (getVal("cfg-bg-tint-color") !== undefined) s.bgTintColor = getVal("cfg-bg-tint-color");
+      if (getVal("cfg-bg-tint-alpha") !== undefined) s.bgTintAlpha = Number(getVal("cfg-bg-tint-alpha"));
+      if (getVal("cfg-bg-layer-mode") !== undefined) s.bgLayerMode = getVal("cfg-bg-layer-mode");
+
+      if (getVal("cfg-hero-opacity") !== undefined) s.heroOpacity = Number(getVal("cfg-hero-opacity"));
+      if (getVal("cfg-hero-blur") !== undefined) s.heroBlur = Number(getVal("cfg-hero-blur"));
+      if (getVal("cfg-hero-tint-color") !== undefined) s.heroTintColor = getVal("cfg-hero-tint-color");
+      if (getVal("cfg-hero-tint-alpha") !== undefined) s.heroOverlay = Number(getVal("cfg-hero-tint-alpha"));
+      if (getVal("cfg-hero-layer-mode") !== undefined) s.heroLayerMode = getVal("cfg-hero-layer-mode");
+
+      if (getVal("cfg-gate-opacity") !== undefined) s.gateOpacity = Number(getVal("cfg-gate-opacity"));
+      if (getVal("cfg-gate-blur") !== undefined) s.gateBlur = Number(getVal("cfg-gate-blur"));
+      if (getVal("cfg-gate-tint-color") !== undefined) s.gateTintColor = getVal("cfg-gate-tint-color");
+
+      if (getVal("perm-show-minitools") !== undefined) s.permShowMiniTools = getVal("perm-show-minitools") === "true";
+      if (getVal("cfg-autopurge-days") !== undefined) s.autoPurgeDays = Number(getVal("cfg-autopurge-days"));
+
+      _origSaveSettings();
+    };
+
+    function hexToRgba(hex, alphaPct) {
+      const clean = (hex || "#000000").replace("#", "");
+      const r = parseInt(clean.substring(0, 2), 16) || 0;
+      const g = parseInt(clean.substring(2, 4), 16) || 0;
+      const b = parseInt(clean.substring(4, 6), 16) || 0;
+      return `rgba(${r}, ${g}, ${b}, ${(Number(alphaPct) || 0) / 100})`;
+    }
+
+    const _origApplyAllSettings = applyAllSettings;
+    applyAllSettings = function() {
+      _origApplyAllSettings();
+      const s = appState.settings;
+      const root = document.documentElement;
+
+      root.style.setProperty("--bg-opacity", String((s.bgOpacity ?? 100) / 100));
+      root.style.setProperty("--bg-blur", `${s.bgBlur ?? 0}px`);
+      root.style.setProperty("--bg-tint-color", hexToRgba(s.bgTintColor || "#000000", s.bgTintAlpha ?? 0));
+      root.style.setProperty("--bg-z-index", s.bgLayerMode === "front" ? "5" : "-3");
+
+      root.style.setProperty("--hero-opacity", String((s.heroOpacity ?? 100) / 100));
+      root.style.setProperty("--hero-blur", `${s.heroBlur ?? 0}px`);
+      root.style.setProperty("--hero-tint-color", hexToRgba(s.heroTintColor || "#0f172a", s.heroOverlay ?? 38));
+      root.style.setProperty("--hero-media-z", s.heroLayerMode === "front" ? "2" : "0");
+
+      root.style.setProperty("--gate-opacity", String((s.gateOpacity ?? 100) / 100));
+      root.style.setProperty("--gate-blur", `${s.gateBlur ?? 0}px`);
+      root.style.setProperty("--gate-tint-color", hexToRgba(s.gateTintColor || "#0f172a", 58));
+
+      const auroraMode = String(s.auroraEnabled);
+      const auroraLayer = document.getElementById("global-aurora-layer");
+      if (auroraLayer) {
+        auroraLayer.classList.toggle("active", (auroraMode === "true" || auroraMode === "overlay_only") && !devicePrefs.lowSpec);
+      }
+      document.body.classList.toggle("aurora-borders-active", auroraMode === "true" && !devicePrefs.lowSpec);
+
+      const showMiniTools = s.permShowMiniTools !== false || isAdmin;
+      document.querySelectorAll('button[onclick="openMiniToolsModal()"]').forEach(btn => {
+        btn.style.display = showMiniTools ? "" : "none";
+      });
+    };
+
+    const _origOnFestivalPresetChange = onFestivalPresetChange;
+    onFestivalPresetChange = function() {
+      _origOnFestivalPresetChange();
+      const preset = document.getElementById("cfg-festival").value;
+      const extraMap = {
+        lanterns: "🏮 🪔 ✨",
+        hearts: "💖 💗 💕 💞",
+        goldendust: "✨ 🌟 💫 🟡",
+        cyber: "⚡ 💠 🔹 ✨",
+        leaves: "🍂 🍁 🍃"
+      };
+      if (extraMap[preset]) document.getElementById("cfg-custom-emojis").value = extraMap[preset];
+    };
+
+    const _origPlaySound = playSound;
+    playSound = function(type = "click") {
+      const s = appState.settings;
+      if (isMuted || s.sfxEnabled === false || s.sfxEnabled === "false") return;
+      const pack = s.sfxPack || "modern";
+      if (["bubble", "bell", "cyber"].includes(pack)) {
+        try {
+          unlockAudioEngine();
+          if (!audioCtx) return;
+          const now = audioCtx.currentTime;
+          const vol = Math.max(0.02, Math.min(1, (Number(s.sfxVolume) || 70) / 100));
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          if (pack === "bubble") {
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(type === "error" ? 280 : 420, now);
+            osc.frequency.exponentialRampToValueAtTime(type === "success" ? 980 : 680, now + 0.14);
+          } else if (pack === "bell") {
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(type === "success" ? 1318.5 : 987.77, now);
+            osc.frequency.exponentialRampToValueAtTime(1567.98, now + 0.28);
+          } else {
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(type === "error" ? 180 : 740, now);
+            osc.frequency.exponentialRampToValueAtTime(type === "success" ? 1480 : 320, now + 0.16);
+          }
+          gain.gain.setValueAtTime(0.12 * vol, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.3);
+          return;
+        } catch (e) {}
+      }
+      _origPlaySound(type);
+    };
+
+    setTimeout(() => { runAutoPurgeNow(false); }, 6000);
+
   </script>
 </body>
 </html>
