@@ -1550,7 +1550,8 @@
     body::before {
       opacity: var(--bg-opacity) !important;
       filter: blur(var(--bg-blur)) brightness(var(--bg-brightness)) contrast(var(--bg-contrast)) !important;
-      z-index: var(--bg-z-index) !important;
+      z-index: -3 !important;
+      pointer-events: none !important;
     }
     .hero-bg-layer, .hero-video-bg {
       opacity: var(--hero-opacity) !important;
@@ -4516,7 +4517,9 @@
         name: st.name || `นักเรียนคนที่ ${idx + 1}`,
         nickname: st.nickname !== undefined ? st.nickname : "",
         role: st.role !== undefined ? st.role : "สมาชิก",
-        customBadge: st.customBadge !== undefined ? st.customBadge : ""
+        customBadge: st.customBadge !== undefined ? st.customBadge : "",
+        email: st.email !== undefined ? st.email : "",
+        note: st.note !== undefined ? st.note : ""
       }));
       if (!appState.payments || typeof appState.payments !== "object") appState.payments = {};
       if (!appState.verifiedSlips || typeof appState.verifiedSlips !== "object") appState.verifiedSlips = {};
@@ -6248,6 +6251,8 @@
               ${showCode ? `<td style="font-family:monospace; font-size:0.84rem;">${st.studentCode || "-"}</td>` : ""}
               <td>
                 <div style="font-weight:700;">${st.name} ${st.nickname ? `<span style="color:var(--accent); font-weight:600;">(${st.nickname})</span>` : ""}</div>
+                ${st.email ? `<div style="font-size:0.76rem; color:var(--text-muted); margin-top:2px;">📧 ${st.email}</div>` : ""}
+                ${st.note ? `<div style="font-size:0.74rem; color:#d97706; margin-top:1px;">📝 ${st.note}</div>` : ""}
               </td>
               <td>
                 <div style="display:flex; gap:4px; flex-wrap:wrap; align-items:center;">${roleBadge} ${customTitleBadge}</div>
@@ -7864,15 +7869,20 @@
     const _origSaveSingleMember = saveSingleMember;
     saveSingleMember = function() {
       const idStr = document.getElementById("edit-mem-id").value;
+      const no = Number(document.getElementById("edit-mem-no").value) || 1;
+      const name = document.getElementById("edit-mem-name").value.trim();
       const email = document.getElementById("edit-mem-email")?.value.trim() || "";
       const note = document.getElementById("edit-mem-note")?.value.trim() || "";
       _origSaveSingleMember();
-      if (idStr) {
-        const st = appState.students.find(s => s.id === Number(idStr));
-        if (st) { st.email = email; st.note = note; saveData(true); }
-      } else if (appState.students.length > 0) {
-        const newest = appState.students[appState.students.length - 1];
-        if (newest) { newest.email = email; newest.note = note; saveData(true); }
+      const targetSt = idStr
+        ? appState.students.find(s => s.id === Number(idStr))
+        : appState.students.find(s => Number(s.no) === no && s.name === name);
+      if (targetSt) {
+        targetSt.email = email;
+        targetSt.note = note;
+        saveData(true);
+        renderMembersTable();
+        if (typeof previewPersonalizedEmails === "function") previewPersonalizedEmails();
       }
     };
 
@@ -7954,7 +7964,7 @@
       root.style.setProperty("--bg-opacity", String((s.bgOpacity ?? 100) / 100));
       root.style.setProperty("--bg-blur", `${s.bgBlur ?? 0}px`);
       root.style.setProperty("--bg-tint-color", hexToRgba(s.bgTintColor || "#000000", s.bgTintAlpha ?? 0));
-      root.style.setProperty("--bg-z-index", s.bgLayerMode === "front" ? "5" : "-3");
+      root.style.setProperty("--bg-z-index", "-3");
 
       root.style.setProperty("--hero-opacity", String((s.heroOpacity ?? 100) / 100));
       root.style.setProperty("--hero-blur", `${s.heroBlur ?? 0}px`);
