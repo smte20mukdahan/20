@@ -12349,6 +12349,162 @@
   }
 })();
 </script>
+<!-- ==================== HOTFIX PATCH: EMAIL, FIRE STREAK & FEATURE TOGGLES ==================== -->
+<script id="cf-v130-hotfix-patch">
+(function () {
+  function toBool(val, defaultVal = true) {
+    if (val === undefined || val === null || val === "") return defaultVal;
+    if (typeof val === "boolean") return val;
+    const str = String(val).trim().toLowerCase();
+    if (["false", "0", "off", "no", "hidden"].includes(str)) return false;
+    if (["true", "1", "on", "yes", "show"].includes(str)) return true;
+    return defaultVal;
+  }
 
+  // 1. แก้หน้าแก้ไข/เพิ่มสมาชิก ให้โหลดและบันทึกอีเมล + หมายเหตุได้จริง
+  window.openMemberEditModal = function (studentId = null) {
+    if (!isAdmin) return;
+    if (typeof playSound === "function") playSound("click");
+    const nextNo = appState.students.length > 0 ? Math.max(...appState.students.map(s => Number(s.no) || 0)) + 1 : 1;
+    if (studentId) {
+      const st = appState.students.find(s => s.id === studentId);
+      if (!st) return;
+      document.getElementById("member-modal-title").textContent = "✏️ แก้ไขโปรไฟล์สมาชิก";
+      document.getElementById("edit-mem-id").value = st.id;
+      document.getElementById("edit-mem-no").value = st.no;
+      document.getElementById("edit-mem-code").value = st.studentCode || "";
+      document.getElementById("edit-mem-name").value = st.name;
+      document.getElementById("edit-mem-nickname").value = st.nickname || "";
+      document.getElementById("edit-mem-role").value = st.role || "สมาชิก";
+      document.getElementById("edit-mem-badge").value = st.customBadge || "";
+      if (document.getElementById("edit-mem-email")) document.getElementById("edit-mem-email").value = st.email || "";
+      if (document.getElementById("edit-mem-note")) document.getElementById("edit-mem-note").value = st.note || "";
+    } else {
+      document.getElementById("member-modal-title").textContent = "➕ เพิ่มสมาชิกใหม่";
+      document.getElementById("edit-mem-id").value = "";
+      document.getElementById("edit-mem-no").value = nextNo;
+      document.getElementById("edit-mem-code").value = `67${String(1000 + nextNo)}`;
+      document.getElementById("edit-mem-name").value = "";
+      document.getElementById("edit-mem-nickname").value = "";
+      document.getElementById("edit-mem-role").value = "สมาชิก";
+      document.getElementById("edit-mem-badge").value = "";
+      if (document.getElementById("edit-mem-email")) document.getElementById("edit-mem-email").value = "";
+      if (document.getElementById("edit-mem-note")) document.getElementById("edit-mem-note").value = "";
+    }
+    document.getElementById("member-edit-modal").classList.add("open");
+  };
+
+  window.saveSingleMember = function () {
+    if (!isAdmin) return;
+    const idStr = document.getElementById("edit-mem-id").value;
+    const no = Number(document.getElementById("edit-mem-no").value) || 1;
+    const studentCode = document.getElementById("edit-mem-code").value.trim();
+    const name = document.getElementById("edit-mem-name").value.trim();
+    const nickname = document.getElementById("edit-mem-nickname").value.trim();
+    const role = document.getElementById("edit-mem-role").value.trim() || "สมาชิก";
+    const customBadge = document.getElementById("edit-mem-badge").value.trim();
+    const email = (document.getElementById("edit-mem-email")?.value || "").trim();
+    const note = (document.getElementById("edit-mem-note")?.value || "").trim();
+
+    if (!name) return showToast("⚠️ กรุณากรอกชื่อ - นามสกุล");
+
+    if (idStr) {
+      const st = appState.students.find(s => s.id === Number(idStr));
+      if (st) Object.assign(st, { no, studentCode, name, nickname, role, customBadge, email, note });
+    } else {
+      const newId = appState.students.length > 0 ? Math.max(...appState.students.map(s => s.id)) + 1 : 1;
+      appState.students.push({ id: newId, no, studentCode, name, nickname, role, customBadge, email, note });
+    }
+    appState.students.sort((a, b) => a.no - b.no);
+    closeModal("member-edit-modal");
+    saveData(true);
+    if (typeof playSound === "function") playSound("success");
+    showToast("✅ บันทึกข้อมูลสมาชิกและอีเมลเรียบร้อย");
+  };
+
+  // 2. รวมระบบเติมไฟ (Fire Streak) ให้ใช้ตัวแปรเดียวกันและปิดได้จริง 100%
+  function isFireSystemEnabled() {
+    const s = appState.settings || {};
+    if (s.fireConfig && s.fireConfig.enabled !== undefined) return toBool(s.fireConfig.enabled, false);
+    return toBool(s.fireEnabled, false);
+  }
+
+  const _prevSaveFireConfig = window.saveFireConfig;
+  window.saveFireConfig = function () {
+    if (typeof _prevSaveFireConfig === "function") _prevSaveFireConfig();
+    const enabled = toBool(document.getElementById("cfg-fire-enabled")?.value, false);
+    appState.settings.fireEnabled = enabled;
+    if (appState.settings.fireConfig) appState.settings.fireConfig.enabled = enabled;
+    applyAllSettings();
+    if (typeof renderHomeSummary === "function") renderHomeSummary();
+    if (typeof renderMembersTable === "function") renderMembersTable();
+  };
+
+  const _prevEvalFire = window.evaluateStudentFire;
+  window.evaluateStudentFire = function (studentId) {
+    if (!isFireSystemEnabled()) return { show: false, days: 0, extinguished: false };
+    return typeof _prevEvalFire === "function" ? _prevEvalFire(studentId) : { show: false, days: 0, extinguished: false };
+  };
+
+  const _prevFireBadge = window.getStudentFireBadgeHtml;
+  window.getStudentFireBadgeHtml = function (studentId) {
+    if (!isFireSystemEnabled()) return "";
+    return typeof _prevFireBadge === "function" ? _prevFireBadge(studentId) : "";
+  };
+
+  // 3. แก้บั๊กสวิตช์เปิด-ปิดฟีเจอร์ทุกตัวให้ทำงานตรงตามค่าที่บันทึก
+  const _prevApplyAll = window.applyAllSettings;
+  window.applyAllSettings = function () {
+    const s = appState.settings || {};
+    s.gateEnabled = toBool(s.gateEnabled, true);
+    s.verBadgeVisible = toBool(s.verBadgeVisible, true);
+    s.maintenanceEnabled = toBool(s.maintenanceEnabled, false);
+    s.permShowStats = toBool(s.permShowStats, true);
+    s.permShowLeaderboard = toBool(s.permShowLeaderboard, true);
+    s.permShowPoll = toBool(s.permShowPoll, true);
+    s.permShowQr = toBool(s.permShowQr, true);
+    s.permTabCollect = toBool(s.permTabCollect, true);
+    s.permTabArrears = toBool(s.permTabArrears, true);
+    s.permTabLedger = toBool(s.permTabLedger, true);
+    s.permTabMembers = toBool(s.permTabMembers, true);
+    s.permShowContact = toBool(s.permShowContact, true);
+    s.permShowReport = toBool(s.permShowReport, true);
+
+    const fireOn = isFireSystemEnabled();
+    s.fireEnabled = fireOn;
+    if (s.fireConfig) s.fireConfig.enabled = fireOn;
+
+    if (typeof _prevApplyAll === "function") _prevApplyAll();
+
+    // ซ่อนแบนเนอร์และป้ายไฟทันทีเมื่อปิดระบบเติมไฟ
+    const fireBanner = document.getElementById("home-fire-banner");
+    if (fireBanner) fireBanner.style.display = fireOn ? "" : "none";
+    if (!fireOn) {
+      document.querySelectorAll(".streak-fire-badge, .streak-dead-badge").forEach(el => el.remove());
+    }
+
+    // แก้แสงเหนือ (Aurora) ให้เปิด-ปิดได้จริง
+    const auroraLayer = document.getElementById("global-aurora-layer");
+    const auroraMode = String(s.auroraEnabled || "false");
+    if (auroraLayer) {
+      const showAurora = (auroraMode === "true" || auroraMode === "overlay_only") && !(typeof devicePrefs !== "undefined" && devicePrefs.lowSpec);
+      auroraLayer.classList.toggle("active", showAurora);
+      document.body.classList.toggle("aurora-borders-active", auroraMode === "true" && !(typeof devicePrefs !== "undefined" && devicePrefs.lowSpec));
+    }
+
+    // ลบกล่องตั้งค่าไฟที่โผล่ซ้ำในแท็บประวัติสลิป
+    const dupFireCard = document.querySelector("#v130-fire-and-review-card > div:first-child");
+    if (dupFireCard && dupFireCard.textContent.includes("เติมไฟ")) {
+      dupFireCard.remove();
+      const wrap = document.getElementById("v130-fire-and-review-card");
+      if (wrap) wrap.className = "";
+    }
+  };
+
+  setTimeout(() => {
+    if (typeof applyAllSettings === "function") applyAllSettings();
+  }, 500);
+})();
+</script>
 </body>
 </html>
