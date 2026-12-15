@@ -8685,5 +8685,688 @@
     };
 
   </script>
+
+<!-- ==================== V1.3.0 ULTIMATE FEATURE & PERFORMANCE PATCH ==================== -->
+<style>
+  /* ปรับปรุงป้ายประกาศใหญ่ให้รองรับข้อความยาวและกดปุ่มปิดได้เสมอ (ข้อ 7, 8) */
+  #promo-announcement-modal .modal-box.promo-modal-box {
+    display: flex;
+    flex-direction: column;
+    max-height: 88vh;
+    overflow: hidden;
+  }
+  .promo-scroll-body {
+    overflow-y: auto;
+    max-height: 54vh;
+    padding-right: 6px;
+    scrollbar-width: thin;
+  }
+  .promo-sticky-footer {
+    position: sticky;
+    bottom: 0;
+    background: var(--surface-elevated);
+    padding: 12px 20px;
+    border-top: 1.5px solid var(--border-color);
+    z-index: 10;
+  }
+
+  /* ระบบเติมไฟ (Streak Fire System - ข้อ 13) */
+  .streak-fire-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 9px;
+    border-radius: 99px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #fff7ed, #ffedd5);
+    color: var(--streak-color, #ea580c);
+    border: 1.5px solid var(--streak-color, #f97316);
+    box-shadow: 0 2px 8px rgba(234, 88, 12, 0.18);
+    animation: fireFlicker 1.8s infinite alternate;
+  }
+  .streak-fire-badge.extinguished {
+    background: #f1f5f9;
+    color: #64748b;
+    border-color: #cbd5e1;
+    box-shadow: none;
+    animation: none;
+  }
+  @keyframes fireFlicker {
+    0% { transform: scale(1); }
+    100% { transform: scale(1.05); }
+  }
+
+  /* ลดความหน่วงเวลาสลับแท็บ (ข้อ 12) */
+  .page-section {
+    contain: content;
+    will-change: opacity;
+  }
+</style>
+
+<script>
+(function initV130UltimatePatch() {
+  const defaultPatchSettings = {
+    streakEnabled: true,
+    streakMinDays: 3,
+    streakColor: "#ea580c",
+    streakIcon: "🔥",
+    streakBannerText: "🔥 รักษาวินัยการชำระเงินต่อเนื่อง! ชำระก่อนกำหนดสัปดาห์ถัดไปเพื่อสะสมไฟ",
+    promoStartTime: "",
+    promoEndTime: "",
+    promoBadgeText: "📣 ประกาศสำคัญจากห้องเรียน",
+    promoCloseBtnText: "รับทราบ & ปิดหน้าต่าง",
+    customLabels: {
+      homeHeroBtn: "📱 สแกนจ่าย & ส่งสลิป",
+      syncBtnText: "🔄 อัปเดตข้อมูลล่าสุด",
+      arrearsTitle: "⚠️ สรุปยอดค้างชำระรายบุคคล & สแกนจ่ายรวมยอดค้างทั้งหมด"
+    },
+    exportCustomHeader: "รายงานสรุปข้อมูลทางการเงินกองทุนห้องเรียน",
+    exportCustomFooter: "เอกสารฉบับนี้จัดทำโดยระบบจัดการเงินห้องเรียน V1.3.0",
+    exportShowLogo: true,
+    exportShowDate: true,
+    exportFitPage: true,
+    imgBorderRadius: 14,
+    imgShadowLevel: "medium"
+  };
+
+  appState.settings = { ...defaultPatchSettings, ...(appState.settings || {}) };
+  if (!Array.isArray(appState.emailTemplates)) {
+    appState.emailTemplates = [
+      {
+        id: 1,
+        category: "แจ้งเตือนยอดค้าง",
+        name: "แจ้งเตือนชำระเงินห้องรายบุคคล",
+        subject: "แจ้งสถานะเงินห้องเรียนของ {name} (เลขที่ {no})",
+        body: "สวัสดี {name} ({nickname}) เลขที่ {no}\n\nยอดชำระสะสม: {paid} บาท\nยอดค้างชำระ: {arrears} บาท\nรายการที่ค้าง: {arrears_detail}\n\nกรุณาดำเนินการชำระและส่งสลิปผ่านระบบได้เลยครับ/ค่ะ",
+        imageUrl: ""
+      },
+      {
+        id: 2,
+        category: "เชิญชวน / กิจกรรม",
+        name: "เชิญชวนร่วมกิจกรรมและตอบแบบฟอร์ม",
+        subject: "📣 ขอเชิญ {name} ร่วมกิจกรรมและกรอกแบบฟอร์มห้องเรียน",
+        body: "สวัสดี {name} ({nickname})\n\nขอเชิญเพื่อนร่วมกิจกรรมพิเศษของห้องเรียน และร่วมแสดงความคิดเห็นผ่านแบบฟอร์มในเว็บไซต์กองทุนห้องเรียน\n\nขอบคุณครับ/ค่ะ",
+        imageUrl: ""
+      }
+    ];
+  }
+  if (!Array.isArray(appState.scheduledEmails)) appState.scheduledEmails = [];
+  if (!Array.isArray(appState.pendingAdminSlips)) appState.pendingAdminSlips = [];
+  if (!appState.studentStreaks || typeof appState.studentStreaks !== "object") appState.studentStreaks = {};
+
+  function upgradeTopRightSyncButton() {
+    const statusCluster = document.querySelector(".top-status-cluster");
+    if (statusCluster && !document.getElementById("top-quick-sync-btn")) {
+      const btn = document.createElement("button");
+      btn.id = "top-quick-sync-btn";
+      btn.type = "button";
+      btn.className = "btn btn-sm";
+      btn.style.cssText = "background:#16a34a; color:#fff; border-radius:99px; padding:6px 14px; font-size:0.78rem; box-shadow:0 4px 12px rgba(22,163,74,0.28);";
+      btn.innerHTML = appState.settings.customLabels?.syncBtnText || "🔄 อัปเดตข้อมูลล่าสุด";
+      btn.onclick = () => manualPullSync(false);
+      statusCluster.insertBefore(btn, statusCluster.firstChild);
+    }
+  }
+  upgradeTopRightSyncButton();
+
+  function upgradePromoModalStructure() {
+    const promoModal = document.getElementById("promo-announcement-modal");
+    if (!promoModal) return;
+    const box = promoModal.querySelector(".promo-modal-box");
+    if (!box || box.dataset.upgraded === "true") return;
+    box.dataset.upgraded = "true";
+
+    const innerPad = box.querySelector("div[style*='padding: 20px']");
+    if (innerPad) {
+      const footerDiv = innerPad.lastElementChild;
+      const scrollWrapper = document.createElement("div");
+      scrollWrapper.className = "promo-scroll-body";
+      while (innerPad.firstChild && innerPad.firstChild !== footerDiv) {
+        scrollWrapper.appendChild(innerPad.firstChild);
+      }
+      innerPad.insertBefore(scrollWrapper, footerDiv);
+      if (footerDiv) {
+        footerDiv.className = "promo-sticky-footer";
+        innerPad.style.padding = "18px 20px 0 20px";
+      }
+    }
+  }
+  upgradePromoModalStructure();
+
+  const _origOpenPromoModal = window.openPromoModal;
+  window.openPromoModal = function(forceShow = false) {
+    const s = appState.settings;
+    if (!forceShow) {
+      if (!s.promoEnabled) return;
+      const now = Date.now();
+      if (s.promoStartTime && now < new Date(s.promoStartTime).getTime()) return;
+      if (s.promoEndTime && now > new Date(s.promoEndTime).getTime()) return;
+    }
+    upgradePromoModalStructure();
+    if (typeof _origOpenPromoModal === "function") _origOpenPromoModal(forceShow);
+    const modal = document.getElementById("promo-announcement-modal");
+    if (modal) modal.classList.add("open");
+  };
+
+  window.evaluateStudentFireStreak = function(studentId) {
+    const s = appState.settings;
+    if (s.streakEnabled === false) return { active: false, days: 0, extinguished: false };
+    return appState.studentStreaks[studentId] || { days: 0, extinguished: false, lastPaidTs: 0 };
+  };
+
+  window.recordPaymentForStreak = function(studentId, dueDateIso) {
+    const now = Date.now();
+    const rec = appState.studentStreaks[studentId] || { days: 0, extinguished: false, lastPaidTs: 0 };
+    if (dueDateIso) {
+      const deadlineMs = new Date(dueDateIso).getTime() + (7 * 24 * 60 * 60 * 1000);
+      if (now > deadlineMs) {
+        rec.days = 0;
+        rec.extinguished = true;
+      } else {
+        rec.extinguished = false;
+        rec.days = (rec.days || 0) + 3;
+      }
+    } else {
+      rec.extinguished = false;
+      rec.days = (rec.days || 0) + 3;
+    }
+    rec.lastPaidTs = now;
+    appState.studentStreaks[studentId] = rec;
+  };
+
+  window.renderFireBadgeHtml = function(studentId) {
+    const s = appState.settings;
+    if (s.streakEnabled === false) return "";
+    const rec = evaluateStudentFireStreak(studentId);
+    const minDays = Number(s.streakMinDays) || 3;
+    const icon = s.streakIcon || "🔥";
+    const color = s.streakColor || "#ea580c";
+
+    if (rec.extinguished) {
+      return `<span class="streak-fire-badge extinguished" title="ไฟดับเนื่องจากชำระเกินกำหนดสัปดาห์ถัดไป (ต้องเริ่มสะสมใหม่)">💨 ไฟดับ (เริ่มใหม่)</span>`;
+    }
+    if (rec.days >= minDays) {
+      return `<span class="streak-fire-badge" style="--streak-color:${color};" title="ชำระตรงเวลาต่อเนื่อง ${rec.days} วัน">${icon} ${rec.days} วัน</span>`;
+    }
+    return "";
+  };
+
+  const _origRenderHomeSummary = window.renderHomeSummary;
+  window.renderHomeSummary = function() {
+    _origRenderHomeSummary();
+    const cards = document.querySelectorAll("#home-member-cards > div");
+    appState.students.forEach((st) => {
+      const badgeHtml = renderFireBadgeHtml(st.id);
+      if (!badgeHtml) return;
+      cards.forEach(card => {
+        if (card.innerHTML.includes(st.name) && !card.querySelector(".streak-fire-badge")) {
+          const headerRow = card.querySelector("div > div");
+          if (headerRow) headerRow.insertAdjacentHTML("beforeend", badgeHtml);
+        }
+      });
+    });
+  };
+
+  const _origRenderMembersTable = window.renderMembersTable;
+  window.renderMembersTable = function() {
+    _origRenderMembersTable();
+    const rows = document.querySelectorAll("#members-table-body tr");
+    rows.forEach((tr, idx) => {
+      const st = appState.students[idx];
+      if (!st) return;
+      const badgeHtml = renderFireBadgeHtml(st.id);
+      if (badgeHtml && tr.children[2] && !tr.children[2].querySelector(".streak-fire-badge")) {
+        tr.children[2].insertAdjacentHTML("beforeend", `<div style="margin-top:3px;">${badgeHtml}</div>`);
+      }
+    });
+  };
+
+  window.routeSlipToAdminReview = function(studentId, reasonText, slipPreviewDataUrl = "", amount = 0) {
+    const st = appState.students.find(s => s.id === Number(studentId));
+    const item = {
+      id: Date.now(),
+      studentId: Number(studentId),
+      studentName: st ? st.name : "ไม่ระบุชื่อ",
+      studentEmail: st ? (st.email || "") : "",
+      amount: Number(amount) || 0,
+      reason: reasonText,
+      image: slipPreviewDataUrl,
+      date: new Date().toLocaleString("th-TH"),
+      status: "pending"
+    };
+    appState.pendingAdminSlips.unshift(item);
+    addAuditLog("SLIP_REVIEW", `ดึงสลิปของ ${item.studentName} ให้แอดมินตรวจสอบ (${reasonText})`);
+    saveData(true);
+    playSound("error");
+    showToast("⚠️ สลิปถูกส่งไปยังผู้ดูแลระบบเพื่อตรวจสอบและจะแจ้งผลทางอีเมลครับ/ค่ะ", 4500);
+  };
+
+  window.approvePendingSlipByAdmin = async function(reviewId) {
+    if (!isAdmin) return;
+    const item = appState.pendingAdminSlips.find(x => x.id === reviewId);
+    if (!item) return;
+
+    const note = await showGlassPrompt({
+      title: "พิจารณาตัดยอด & ส่งอีเมลแจ้งผล",
+      message: `ระบุข้อความอธิบายปัญหา/ยืนยันการตัดยอดให้ "${item.studentName}" (ส่งไปยัง: ${item.studentEmail || "ไม่มีอีเมลในระบบ"})`,
+      defaultValue: "ผู้ดูแลระบบได้ตรวจสอบสลิปและดำเนินการตัดยอดให้เรียบร้อยแล้ว ขออภัยในความล่าช้า",
+      icon: "✅"
+    });
+    if (note === null) return;
+
+    let remMoney = item.amount || getActivePart().amountPerSession;
+    const arrears = getStudentArrearsList(item.studentId, "all", "due");
+    for (const a of arrears) {
+      if (remMoney <= 0) break;
+      const payNow = Math.min(remMoney, a.amount);
+      appState.payments[a.key] = a.paid + payNow;
+      remMoney -= payNow;
+    }
+    recordPaymentForStreak(item.studentId);
+    item.status = "resolved";
+    item.adminReply = note;
+
+    if (item.studentEmail && appState.gasUrl) {
+      fetch(appState.gasUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "SEND_SINGLE_EMAIL",
+          to: item.studentEmail,
+          subject: `[รอการตอบกลับจากแอดมิน - แจ้งผลการตรวจสลิป] คุณ ${item.studentName}`,
+          body: `เรียน ${item.studentName}\n\nสถานะ: รอการตอบกลับจากแอดมิน / แจ้งผลการตรวจสอบสลิป\nรายละเอียด: ${note}\nยอดที่ดำเนินการ: ${item.amount} บาท\n\nขอแสดงความนับถือ\nฝ่ายดูแลระบบกองทุนห้องเรียน`
+        })
+      }).catch(() => {});
+    }
+
+    addAuditLog("ADMIN_SLIP", `แอดมินอนุมัติสลิปค้างตรวจของ ${item.studentName}`);
+    saveData(true);
+    renderAdminSlipReviewQueue();
+    showToast("✅ ตัดยอดและส่งอีเมลแจ้งผู้โอนเรียบร้อยแล้ว");
+  };
+
+  function injectAdminSuperControlPanels() {
+    const studioSection = document.getElementById("page-studio");
+    if (!studioSection || document.getElementById("v130-super-admin-panel")) return;
+
+    const panel = document.createElement("div");
+    panel.id = "v130-super-admin-panel";
+    panel.className = "card";
+    panel.style.cssText = "border:2px solid var(--primary); margin-top:18px;";
+    panel.innerHTML = `
+      <h3 style="color:var(--primary-dark); margin-bottom:10px;">👑 ศูนย์ควบคุมอัปเกรด V1.3.0 (คุมทุกฟีเจอร์ สี ข้อความ รูปภาพ อีเมล ระบบไฟ และส่งออกเอกสาร)</h3>
+      <div class="grid-2" style="margin-bottom:14px;">
+        <div class="surface-panel" style="padding:14px; border-radius:14px; border:1px solid var(--border-color); background:var(--surface-soft);">
+          <h4 style="margin-bottom:8px;">🔥 1. ตั้งค่าระบบเติมไฟวินัยการชำระเงิน</h4>
+          <div class="grid-2" style="gap:8px;">
+            <div class="form-group">
+              <label>เปิด/ปิดระบบไฟ</label>
+              <select id="v130-streak-enabled">
+                <option value="true">🟢 เปิดใช้งานระบบไฟ</option>
+                <option value="false">🔴 ปิดระบบไฟ</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>ไอคอนไฟ / สัญลักษณ์</label>
+              <input type="text" id="v130-streak-icon" value="${appState.settings.streakIcon || "🔥"}">
+            </div>
+          </div>
+          <div class="grid-2" style="gap:8px;">
+            <div class="form-group">
+              <label>สีป้ายไฟ</label>
+              <input type="color" id="v130-streak-color" value="${appState.settings.streakColor || "#ea580c"}">
+            </div>
+            <div class="form-group">
+              <label>แสดงผลเมื่อสะสมครบ (วัน)</label>
+              <input type="number" id="v130-streak-mindays" value="${appState.settings.streakMinDays || 3}" min="1">
+            </div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" onclick="saveV130Controls()">💾 บันทึกตั้งค่าไฟ</button>
+            <button type="button" class="btn btn-warning btn-sm" onclick="resetAllStreaks()">🔄 รีเซ็ตไฟทั้งห้อง</button>
+          </div>
+        </div>
+
+        <div class="surface-panel" style="padding:14px; border-radius:14px; border:1px solid var(--border-color); background:var(--surface-soft);">
+          <h4 style="margin-bottom:8px;">📣 2. ตั้งเวลาเปิด-ปิดประกาศใหญ่ & ข้อความระบบ</h4>
+          <div class="grid-2" style="gap:8px;">
+            <div class="form-group">
+              <label>เวลาเริ่มแสดงประกาศใหญ่</label>
+              <input type="datetime-local" id="v130-promo-start" value="${appState.settings.promoStartTime || ""}">
+            </div>
+            <div class="form-group">
+              <label>เวลาปิดประกาศใหญ่อัตโนมัติ</label>
+              <input type="datetime-local" id="v130-promo-end" value="${appState.settings.promoEndTime || ""}">
+            </div>
+          </div>
+          <div class="grid-2" style="gap:8px;">
+            <div class="form-group">
+              <label>ข้อความปุ่มสแกนจ่ายหน้าแรก</label>
+              <input type="text" id="v130-lbl-qrbtn" value="${appState.settings.customLabels?.homeHeroBtn || "📱 สแกนจ่าย & ส่งสลิป"}">
+            </div>
+            <div class="form-group">
+              <label>ข้อความปุ่มอัปเดตมุมขวาบน</label>
+              <input type="text" id="v130-lbl-syncbtn" value="${appState.settings.customLabels?.syncBtnText || "🔄 อัปเดตข้อมูลล่าสุด"}">
+            </div>
+          </div>
+          <button type="button" class="btn btn-sm" onclick="saveV130Controls()">💾 บันทึกเวลาประกาศ & ข้อความ</button>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:14px;">
+        <div class="surface-panel" style="padding:14px; border-radius:14px; border:1px solid var(--border-color); background:var(--surface-soft);">
+          <h4 style="margin-bottom:8px;">📧 3. เทมเพลตอีเมลอิสระ แนบรูป ตั้งเวลา & ส่งรายบุคคล</h4>
+          <div class="grid-2" style="gap:8px;">
+            <div class="form-group">
+              <label>เลือกเทมเพลตที่บันทึกไว้</label>
+              <select id="v130-email-tpl-select" onchange="loadSelectedEmailTemplate(this.value)"></select>
+            </div>
+            <div class="form-group">
+              <label>หมวดหมู่เรื่องที่ส่ง</label>
+              <input type="text" id="v130-email-cat" placeholder="เช่น เชิญชวน, แบบฟอร์ม, แจ้งยอด">
+            </div>
+          </div>
+          <div class="grid-2" style="gap:8px;">
+            <div class="form-group">
+              <label>ชื่อเทมเพลต (สำหรับบันทึก)</label>
+              <input type="text" id="v130-email-tpl-name" placeholder="ตั้งชื่อเทมเพลต...">
+            </div>
+            <div class="form-group">
+              <label>เลือกผู้รับ (ส่งส่วนบุคคล หรือ กลุ่ม)</label>
+              <select id="v130-email-recipient"></select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>หัวข้ออีเมล (Subject)</label>
+            <input type="text" id="v130-email-subj">
+          </div>
+          <div class="form-group">
+            <label>เนื้อหาอีเมล (ใช้ {name}, {nickname}, {no}, {paid}, {arrears} ได้)</label>
+            <textarea id="v130-email-body" rows="3"></textarea>
+          </div>
+          <div class="grid-2" style="gap:8px;">
+            <div class="form-group">
+              <label>🖼️ ลิงก์รูปภาพแนบในอีเมล (URL)</label>
+              <input type="url" id="v130-email-img" placeholder="https://...">
+            </div>
+            <div class="form-group">
+              <label>⏰ ตั้งเวลาส่งอีเมล (เว้นว่าง = ส่งทันที)</label>
+              <input type="datetime-local" id="v130-email-schedule">
+            </div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="saveNewEmailTemplate()">💾 บันทึกเทมเพลตไว้ใช้ซ้ำ</button>
+            <button type="button" class="btn btn-sm" onclick="sendOrScheduleCustomEmail()">🚀 ส่งอีเมล / ตั้งเวลาส่ง</button>
+          </div>
+        </div>
+
+        <div class="surface-panel" style="padding:14px; border-radius:14px; border:1px solid var(--border-color); background:var(--surface-soft);">
+          <h4 style="margin-bottom:8px;">📄 4. ส่งออกเอกสารรวม / แยกเดือน-ปี & คิวสลิปค้างตรวจ</h4>
+          <div class="grid-3" style="gap:6px;">
+            <div class="form-group">
+              <label>รูปแบบช่วงเวลา</label>
+              <select id="v130-export-period">
+                <option value="all">📑 รวมทั้งหมด</option>
+                <option value="month">📅 แยกตามเดือน</option>
+                <option value="year">🗓️ แยกตามปี</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>ระบุเดือน (01-12)</label>
+              <input type="month" id="v130-export-month">
+            </div>
+            <div class="form-group">
+              <label>ระบุปี (ค.ศ.)</label>
+              <input type="number" id="v130-export-year" value="2026">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>หัวกระดาษ / ข้อความท้ายเอกสาร</label>
+            <input type="text" id="v130-export-header" value="${appState.settings.exportCustomHeader || ""}">
+          </div>
+          <button type="button" class="btn btn-sm" style="margin-bottom:12px;" onclick="exportCustomPeriodReport()">🖨️ ส่งออกเอกสารตามช่วงเวลาที่เลือก (พอดีหน้า)</button>
+
+          <hr style="border:none; border-top:1px dashed var(--border-color); margin:8px 0;">
+          <h4 style="font-size:0.88rem; color:#dc2626; margin-bottom:6px;">🚨 คิวสลิปที่มีปัญหา / รอแอดมินพิจารณาตัดยอด</h4>
+          <div id="v130-pending-slips-list" style="max-height:140px; overflow-y:auto; font-size:0.8rem;"></div>
+        </div>
+      </div>
+    `;
+    studioSection.appendChild(panel);
+    refreshV130AdminUI();
+  }
+
+  window.refreshV130AdminUI = function() {
+    const tplSel = document.getElementById("v130-email-tpl-select");
+    if (tplSel) {
+      tplSel.innerHTML = appState.emailTemplates.map(t => `<option value="${t.id}">[${t.category}] ${t.name}</option>`).join("");
+      if (appState.emailTemplates[0]) loadSelectedEmailTemplate(appState.emailTemplates[0].id);
+    }
+    const recSel = document.getElementById("v130-email-recipient");
+    if (recSel) {
+      recSel.innerHTML = `<option value="ALL">👥 ส่งทุกคนที่มีอีเมลในห้อง</option><option value="ARREARS">⚠️ เฉพาะผู้มียอดค้างชำระ</option>` +
+        appState.students.map(st => `<option value="ST_${st.id}">👤 รายบุคคล: เลขที่ ${st.no} ${st.name} (${st.email || "ยังไม่ระบุอีเมล"})</option>`).join("");
+    }
+    renderAdminSlipReviewQueue();
+  };
+
+  window.renderAdminSlipReviewQueue = function() {
+    const listEl = document.getElementById("v130-pending-slips-list");
+    if (!listEl) return;
+    const pending = (appState.pendingAdminSlips || []).filter(x => x.status === "pending");
+    if (pending.length === 0) {
+      listEl.innerHTML = `<div style="color:var(--text-muted); padding:8px;">✅ ไม่มีสลิปค้างตรวจสอบในขณะนี้</div>`;
+      return;
+    }
+    listEl.innerHTML = pending.map(item => `
+      <div style="background:#fff; border:1px solid #fca5a5; border-radius:10px; padding:8px; margin-bottom:6px; color:#0f172a;">
+        <div><strong>${item.studentName}</strong> (${item.amount} ฿) • <span style="color:#dc2626;">${item.reason}</span></div>
+        <div style="font-size:0.74rem; color:#64748b; margin:2px 0;">เวลา: ${item.date}</div>
+        <button type="button" class="btn btn-sm" onclick="approvePendingSlipByAdmin(${item.id})">✅ พิจารณาตัดยอด & ส่งอีเมล</button>
+      </div>
+    `).join("");
+  };
+
+  window.loadSelectedEmailTemplate = function(tplId) {
+    const tpl = appState.emailTemplates.find(t => String(t.id) === String(tplId));
+    if (!tpl) return;
+    document.getElementById("v130-email-cat").value = tpl.category || "";
+    document.getElementById("v130-email-tpl-name").value = tpl.name || "";
+    document.getElementById("v130-email-subj").value = tpl.subject || "";
+    document.getElementById("v130-email-body").value = tpl.body || "";
+    document.getElementById("v130-email-img").value = tpl.imageUrl || "";
+  };
+
+  window.saveNewEmailTemplate = function() {
+    if (!isAdmin) return;
+    const name = document.getElementById("v130-email-tpl-name").value.trim() || "เทมเพลตใหม่";
+    const category = document.getElementById("v130-email-cat").value.trim() || "ทั่วไป";
+    const subject = document.getElementById("v130-email-subj").value.trim();
+    const body = document.getElementById("v130-email-body").value.trim();
+    const imageUrl = document.getElementById("v130-email-img").value.trim();
+
+    appState.emailTemplates.push({ id: Date.now(), category, name, subject, body, imageUrl });
+    saveData(true);
+    refreshV130AdminUI();
+    showToast("💾 บันทึกเทมเพลตอีเมลไว้ใช้งานเรียบร้อยแล้ว");
+  };
+
+  window.sendOrScheduleCustomEmail = function() {
+    if (!isAdmin) return;
+    const target = document.getElementById("v130-email-recipient").value;
+    const subjectTpl = document.getElementById("v130-email-subj").value.trim();
+    const bodyTpl = document.getElementById("v130-email-body").value.trim();
+    const imageUrl = document.getElementById("v130-email-img").value.trim();
+    const scheduleTime = document.getElementById("v130-email-schedule").value;
+
+    let recipients = [];
+    if (target.startsWith("ST_")) {
+      const id = Number(target.replace("ST_", ""));
+      const st = appState.students.find(s => s.id === id);
+      if (st && st.email) recipients.push(st);
+      else return showToast("⚠️ สมาชิกที่เลือกยังไม่ได้ระบุอีเมลในระบบ");
+    } else if (target === "ARREARS") {
+      recipients = appState.students.filter(st => st.email && getStudentArrearsList(st.id, "all", "due").length > 0);
+    } else {
+      recipients = appState.students.filter(st => st.email);
+    }
+
+    if (recipients.length === 0) return showToast("⚠️ ไม่พบรายชื่อผู้รับที่มีอีเมลในกลุ่มเป้าหมาย");
+
+    if (scheduleTime) {
+      appState.scheduledEmails.push({
+        id: Date.now(),
+        sendAt: scheduleTime,
+        recipients: recipients.map(r => r.id),
+        subjectTpl,
+        bodyTpl,
+        imageUrl,
+        sent: false
+      });
+      saveData(true);
+      return showToast(`⏰ ตั้งเวลาส่งอีเมลถึง ${recipients.length} คน ในวันที่ ${scheduleTime} เรียบร้อย`);
+    }
+
+    recipients.forEach(st => {
+      const arrears = getStudentArrearsList(st.id, "all", "due");
+      const arrearSum = arrears.reduce((s, x) => s + x.amount, 0);
+      const subj = subjectTpl.replace(/{name}/g, st.name).replace(/{no}/g, st.no).replace(/{nickname}/g, st.nickname || "");
+      const body = bodyTpl.replace(/{name}/g, st.name).replace(/{no}/g, st.no).replace(/{nickname}/g, st.nickname || "").replace(/{arrears}/g, arrearSum);
+
+      if (appState.gasUrl) {
+        fetch(appState.gasUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "SEND_SINGLE_EMAIL", to: st.email, subject: subj, body, imageUrl })
+        }).catch(() => {});
+      }
+    });
+    addAuditLog("EMAIL", `ส่งอีเมลแบบกำหนดเองถึงผู้รับ ${recipients.length} คน`);
+    saveData(true);
+    showToast(`🚀 ส่งอีเมลสำเร็จถึงผู้รับ ${recipients.length} คน!`);
+  };
+
+  window.saveV130Controls = function() {
+    if (!isAdmin) return;
+    const s = appState.settings;
+    s.streakEnabled = document.getElementById("v130-streak-enabled").value === "true";
+    s.streakIcon = document.getElementById("v130-streak-icon").value.trim() || "🔥";
+    s.streakColor = document.getElementById("v130-streak-color").value;
+    s.streakMinDays = Number(document.getElementById("v130-streak-mindays").value) || 3;
+    s.promoStartTime = document.getElementById("v130-promo-start").value;
+    s.promoEndTime = document.getElementById("v130-promo-end").value;
+    s.exportCustomHeader = document.getElementById("v130-export-header").value.trim();
+
+    s.customLabels = {
+      homeHeroBtn: document.getElementById("v130-lbl-qrbtn").value.trim() || "📱 สแกนจ่าย & ส่งสลิป",
+      syncBtnText: document.getElementById("v130-lbl-syncbtn").value.trim() || "🔄 อัปเดตข้อมูลล่าสุด"
+    };
+
+    const heroQrBtn = document.getElementById("btn-hero-qr");
+    if (heroQrBtn) heroQrBtn.textContent = s.customLabels.homeHeroBtn;
+    const topSyncBtn = document.getElementById("top-quick-sync-btn");
+    if (topSyncBtn) topSyncBtn.textContent = s.customLabels.syncBtnText;
+
+    saveData(true);
+    showToast("✅ บันทึกการตั้งค่า V1.3.0 และซิงค์ทุกเครื่องเรียบร้อยแล้ว!");
+  };
+
+  window.resetAllStreaks = async function() {
+    if (!isAdmin) return;
+    const ok = await showGlassConfirm({ title: "รีเซ็ตระบบไฟทั้งห้อง", message: "ต้องการรีเซ็ตจำนวนวันไฟของสมาชิกทุกคนกลับเป็น 0 ใช่หรือไม่?", icon: "🔥", danger: true });
+    if (!ok) return;
+    appState.studentStreaks = {};
+    saveData(true);
+    showToast("🔄 รีเซ็ตไฟของสมาชิกทุกคนเรียบร้อย");
+  };
+
+  window.exportCustomPeriodReport = function() {
+    if (!isAdmin) return;
+    const period = document.getElementById("v130-export-period").value;
+    const monthVal = document.getElementById("v130-export-month").value;
+    const yearVal = document.getElementById("v130-export-year").value;
+    const customHeader = document.getElementById("v130-export-header").value || appState.settings.orgName;
+
+    let filteredTx = appState.transactions || [];
+    let labelPeriod = "รวมข้อมูลทั้งหมด";
+    if (period === "month" && monthVal) {
+      filteredTx = filteredTx.filter(t => (t.date || "").startsWith(monthVal));
+      labelPeriod = `ประจำเดือน ${monthVal}`;
+    } else if (period === "year" && yearVal) {
+      filteredTx = filteredTx.filter(t => (t.date || "").startsWith(String(yearVal)));
+      labelPeriod = `ประจำปี ${yearVal}`;
+    }
+
+    const win = window.open("", "_blank");
+    if (!win) return showToast("⚠️ กรุณาอนุญาต Pop-up เพื่อพิมพ์เอกสาร");
+
+    const rowsHtml = filteredTx.map((t, i) => `
+      <tr>
+        <td style="text-align:center;">${i + 1}</td>
+        <td>${t.date || "-"}</td>
+        <td>${t.title}</td>
+        <td style="text-align:right; color:${t.type === "income" ? "#16a34a" : "#dc2626"}; font-weight:bold;">
+          ${t.type === "income" ? "+" : "-"}${Number(t.amount || 0).toLocaleString()} บาท
+        </td>
+      </tr>
+    `).join("") || `<tr><td colspan="4" style="text-align:center;">ไม่มีรายการในช่วงเวลาที่เลือก</td></tr>`;
+
+    win.document.write(`
+      <!DOCTYPE html><html lang="th"><head><meta charset="UTF-8"><title>${customHeader}</title>
+      <style>
+        @page { size: A4 portrait; margin: 10mm; }
+        body { font-family: 'Sarabun', sans-serif; color: #0f172a; margin: 0; padding: 0; }
+        .doc-box { border: 1.5px solid #0f172a; padding: 14px 18px; }
+        h2 { margin: 0 0 4px 0; font-size: 18px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+        th, td { border: 1px solid #475569; padding: 6px 8px; }
+        th { background: #f1f5f9; }
+      </style></head><body>
+      <div class="doc-box">
+        <h2>${customHeader}</h2>
+        <div>ช่วงเวลาเอกสาร: <strong>${labelPeriod}</strong> • วันที่ออกเอกสาร: ${new Date().toLocaleDateString("th-TH")}</div>
+        <table>
+          <thead><tr><th style="width:45px;">ลำดับ</th><th style="width:110px;">วันที่</th><th>รายการ</th><th style="width:130px; text-align:right;">จำนวนเงิน</th></tr></thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+        <div style="margin-top:16px; font-size:12px; color:#475569; text-align:right;">${appState.settings.exportCustomFooter || ""}</div>
+      </div>
+      <script>window.onload = () => { window.print(); };<\/script>
+      </body></html>
+    `);
+    win.document.close();
+  };
+
+  setInterval(() => {
+    if (!isAdmin || !Array.isArray(appState.scheduledEmails)) return;
+    const now = Date.now();
+    let changed = false;
+    appState.scheduledEmails.forEach(job => {
+      if (!job.sent && new Date(job.sendAt).getTime() <= now) {
+        job.sent = true;
+        changed = true;
+        job.recipients.forEach(stId => {
+          const st = appState.students.find(s => s.id === stId);
+          if (st && st.email && appState.gasUrl) {
+            const subj = job.subjectTpl.replace(/{name}/g, st.name).replace(/{no}/g, st.no);
+            const body = job.bodyTpl.replace(/{name}/g, st.name).replace(/{no}/g, st.no);
+            fetch(appState.gasUrl, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({ action: "SEND_SINGLE_EMAIL", to: st.email, subject: subj, body, imageUrl: job.imageUrl })
+            }).catch(() => {});
+          }
+        });
+      }
+    });
+    if (changed) saveData(true);
+  }, 15000);
+
+  injectAdminSuperControlPanels();
+  renderAll();
+})();
+</script>
+
 </body>
 </html>
