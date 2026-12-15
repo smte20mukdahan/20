@@ -9630,5 +9630,280 @@
 })();
 </script>
 
+
+<!-- PATCH V1.3.1: LIGHT MASTER CONTROL, SYNC GUARD & IMPROVED EMAIL BLAST UI -->
+<script>
+(function () {
+  if (typeof window.appState === "undefined") return;
+
+  window.appState.settings = Object.assign({
+    lightMasterEnabled: true,
+    lightAuroraOverlay: true,
+    lightAuroraBorders: true,
+    lightAuraFrame: true
+  }, window.appState.settings || {});
+
+  function isLightMasterOn() {
+    const s = window.appState.settings || {};
+    if (s.lightMasterEnabled === false || s.lightMasterEnabled === "false") return false;
+    return s.auroraEnabled !== false && s.auroraEnabled !== "false";
+  }
+
+  function ensureLightMasterUI() {
+    const panel = document.getElementById("studio-panel-fx-aurora");
+    if (!panel || document.getElementById("light-master-control-box")) return;
+    const firstCard = panel.querySelector(".card");
+    if (!firstCard) return;
+
+    const box = document.createElement("div");
+    box.id = "light-master-control-box";
+    box.style.cssText = "background:var(--surface-soft);border:1.5px solid var(--primary);border-radius:14px;padding:12px 14px;margin-bottom:12px;";
+    box.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+        <div>
+          <strong style="font-size:0.92rem;color:var(--primary-dark);">💡 ศูนย์ควบคุมไฟทั้งหมดของเว็บไซต์</strong>
+          <div id="light-status-indicator" style="font-size:0.78rem;color:var(--text-muted);">สถานะปัจจุบัน: กำลังตรวจสอบ...</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm" id="btn-light-toggle-quick" onclick="quickToggleAllLights()">🔌 ปิด/เปิดการแสดงไฟ</button>
+          <button type="button" class="btn btn-sm" onclick="saveLightSettingsNow()">💾 บันทึกการตั้งค่าไฟ</button>
+        </div>
+      </div>
+      <div class="grid-3" style="gap:8px;">
+        <label style="display:flex;align-items:center;gap:6px;font-size:0.8rem;font-weight:600;cursor:pointer;">
+          <input type="checkbox" id="cfg-light-master" style="width:auto;" onchange="syncLightSubControlsState()"> เปิดการแสดงไฟทั้งหมด
+        </label>
+        <label style="display:flex;align-items:center;gap:6px;font-size:0.8rem;font-weight:600;cursor:pointer;">
+          <input type="checkbox" id="cfg-light-aurora-overlay" style="width:auto;"> แสงเหนือบนหน้าจอ
+        </label>
+        <label style="display:flex;align-items:center;gap:6px;font-size:0.8rem;font-weight:600;cursor:pointer;">
+          <input type="checkbox" id="cfg-light-aurora-borders" style="width:auto;"> ไฟเลื้อยตามกรอบ
+        </label>
+      </div>
+    `;
+    const heading = firstCard.querySelector("h3");
+    if (heading && heading.nextSibling) {
+      firstCard.insertBefore(box, heading.nextSibling);
+    } else {
+      firstCard.prepend(box);
+    }
+  }
+
+  window.syncLightSubControlsState = function () {
+    const masterChecked = !!document.getElementById("cfg-light-master")?.checked;
+    ["cfg-light-aurora-overlay", "cfg-light-aurora-borders"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.disabled = !masterChecked;
+    });
+  };
+
+  function refreshLightFormValues() {
+    ensureLightMasterUI();
+    const s = window.appState.settings || {};
+    const on = isLightMasterOn();
+    const masterEl = document.getElementById("cfg-light-master");
+    const ovEl = document.getElementById("cfg-light-aurora-overlay");
+    const bdEl = document.getElementById("cfg-light-aurora-borders");
+    const aurSel = document.getElementById("cfg-aurora-enabled");
+    const auraModeSel = document.getElementById("cfg-aura-mode");
+    const indEl = document.getElementById("light-status-indicator");
+
+    if (masterEl) masterEl.checked = on;
+    if (ovEl) ovEl.checked = s.lightAuroraOverlay !== false && s.lightAuroraOverlay !== "false";
+    if (bdEl) bdEl.checked = s.lightAuroraBorders !== false && s.lightAuroraBorders !== "false";
+    if (aurSel) aurSel.value = on ? (s.auroraEnabled === "overlay_only" ? "overlay_only" : "true") : "false";
+    if (!on && auraModeSel) auraModeSel.value = "none";
+    if (indEl) {
+      indEl.textContent = on ? "สถานะปัจจุบัน: 🟢 เปิดการแสดงไฟอยู่" : "สถานะปัจจุบัน: 🔴 ปิดการแสดงไฟอยู่";
+    }
+    window.syncLightSubControlsState();
+  }
+
+  window.quickToggleAllLights = function () {
+    const currentlyOn = isLightMasterOn();
+    const nextOn = !currentlyOn;
+    const s = window.appState.settings;
+    s.lightMasterEnabled = nextOn;
+    s.auroraEnabled = nextOn ? (s.auroraEnabled && s.auroraEnabled !== "false" ? s.auroraEnabled : "true") : "false";
+    if (!nextOn) s.auraMode = "none";
+    refreshLightFormValues();
+    applyLightVisuals();
+    if (typeof saveData === "function") saveData(true);
+    if (typeof showToast === "function") {
+      showToast(nextOn ? "💡 เปิดการแสดงไฟและบันทึกแล้ว" : "🌑 ปิดการแสดงไฟทั้งหมดและบันทึกแล้ว");
+    }
+  };
+
+  window.saveLightSettingsNow = function () {
+    const s = window.appState.settings;
+    const masterChecked = !!document.getElementById("cfg-light-master")?.checked;
+    const ovChecked = !!document.getElementById("cfg-light-aurora-overlay")?.checked;
+    const bdChecked = !!document.getElementById("cfg-light-aurora-borders")?.checked;
+    const aurSelVal = document.getElementById("cfg-aurora-enabled")?.value || "true";
+    const auraModeVal = document.getElementById("cfg-aura-mode")?.value || "none";
+    const c1 = document.getElementById("cfg-aurora-c1")?.value;
+    const c2 = document.getElementById("cfg-aurora-c2")?.value;
+    const c3 = document.getElementById("cfg-aurora-c3")?.value;
+    const op = document.getElementById("cfg-aurora-opacity")?.value;
+    const spd = document.getElementById("cfg-aurora-speed")?.value;
+
+    s.lightMasterEnabled = masterChecked;
+    s.lightAuroraOverlay = ovChecked;
+    s.lightAuroraBorders = bdChecked;
+    s.auroraEnabled = masterChecked ? (aurSelVal === "false" ? "true" : aurSelVal) : "false";
+    s.auraMode = masterChecked ? auraModeVal : "none";
+    if (c1) s.auroraColor1 = c1;
+    if (c2) s.auroraColor2 = c2;
+    if (c3) s.auroraColor3 = c3;
+    if (op !== undefined) s.auroraOpacity = Number(op);
+    if (spd !== undefined) s.auroraSpeed = Number(spd);
+
+    applyLightVisuals();
+    if (typeof saveData === "function") saveData(true);
+    if (typeof showToast === "function") showToast("💾 บันทึกการตั้งค่าไฟเรียบร้อยแล้ว");
+  };
+
+  function applyLightVisuals() {
+    const s = window.appState.settings || {};
+    const masterOn = isLightMasterOn();
+    const showOverlay = masterOn && (s.lightAuroraOverlay !== false && s.lightAuroraOverlay !== "false") && s.auroraEnabled !== "false";
+    const showBorders = masterOn && (s.lightAuroraBorders !== false && s.lightAuroraBorders !== "false") && s.auroraEnabled === "true";
+    const auraMode = masterOn ? (s.auraMode || "none") : "none";
+
+    const rootStyle = document.documentElement.style;
+    if (s.auroraColor1) rootStyle.setProperty("--aurora-c1", s.auroraColor1);
+    if (s.auroraColor2) rootStyle.setProperty("--aurora-c2", s.auroraColor2);
+    if (s.auroraColor3) rootStyle.setProperty("--aurora-c3", s.auroraColor3);
+    if (s.auroraOpacity !== undefined) rootStyle.setProperty("--aurora-opacity", String(Number(s.auroraOpacity) / 100));
+    if (s.auroraSpeed !== undefined) rootStyle.setProperty("--aurora-speed", `${Number(s.auroraSpeed)}s`);
+    if (s.auroraColor1) rootStyle.setProperty("--aura-color-1", s.auroraColor1);
+    if (s.auroraColor2) rootStyle.setProperty("--aura-color-2", s.auroraColor2);
+
+    const auroraEl = document.getElementById("global-aurora-layer");
+    if (auroraEl) auroraEl.classList.toggle("active", !!showOverlay);
+    document.body.classList.toggle("aurora-borders-active", !!showBorders);
+
+    const auraFrame = document.getElementById("screen-aura-frame");
+    if (auraFrame) {
+      auraFrame.classList.remove("active", "aura-pulse", "aura-rainbow");
+      if (auraMode === "pulse") auraFrame.classList.add("active", "aura-pulse");
+      else if (auraMode === "rainbow") auraFrame.classList.add("active", "aura-rainbow");
+    }
+  }
+
+  function enhanceEmailBlastPanel() {
+    const panel = document.getElementById("studio-panel-email-blast");
+    if (!panel || document.getElementById("email-quick-toolbar")) return;
+    const bodyTa = document.getElementById("email-body-tpl");
+    if (!bodyTa || !bodyTa.parentNode) return;
+
+    const toolbar = document.createElement("div");
+    toolbar.id = "email-quick-toolbar";
+    toolbar.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center;";
+    const vars = [
+      ["{name}", "ชื่อ-สกุล"],
+      ["{nickname}", "ชื่อเล่น"],
+      ["{no}", "เลขที่"],
+      ["{paid}", "ยอดชำระแล้ว"],
+      ["{arrears}", "ยอดค้าง"],
+      ["{arrears_detail}", "รายการค้าง"]
+    ];
+    toolbar.innerHTML =
+      `<span style="font-size:0.75rem;color:var(--text-muted);font-weight:700;">แทรกตัวแปร:</span>` +
+      vars.map(([tok, label]) =>
+        `<button type="button" class="btn btn-outline btn-sm" style="padding:3px 8px;font-size:0.74rem;" onclick="insertEmailToken('${tok}')">${label} (${tok})</button>`
+      ).join("");
+    bodyTa.parentNode.insertBefore(toolbar, bodyTa.nextSibling);
+
+    const summaryBar = document.createElement("div");
+    summaryBar.id = "email-recipient-summary";
+    summaryBar.style.cssText = "margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--surface-soft);border:1px solid var(--border-color);font-size:0.8rem;";
+    const sendBtn = document.getElementById("btn-send-batch-emails");
+    if (sendBtn && sendBtn.parentNode) {
+      sendBtn.parentNode.insertBefore(summaryBar, sendBtn.nextSibling);
+    }
+  }
+
+  window.insertEmailToken = function (token) {
+    const ta = document.getElementById("email-body-tpl");
+    if (!ta) return;
+    const start = ta.selectionStart ?? ta.value.length;
+    const end = ta.selectionEnd ?? ta.value.length;
+    ta.value = ta.value.slice(0, start) + token + ta.value.slice(end);
+    ta.focus();
+    ta.selectionStart = ta.selectionEnd = start + token.length;
+    if (typeof window.previewPersonalizedEmails === "function") window.previewPersonalizedEmails();
+  };
+
+  function updateEmailSummaryCounts() {
+    const sumEl = document.getElementById("email-recipient-summary");
+    if (!sumEl || !Array.isArray(window.appState.students)) return;
+    const group = document.getElementById("email-target-group")?.value || "arrears_only";
+    const allStudents = window.appState.students;
+    const withEmail = allStudents.filter((s) => (s.email || "").trim() !== "");
+    const withoutEmail = allStudents.filter((s) => (s.email || "").trim() === "");
+
+    const matched = withEmail.filter((st) => {
+      const arrearsList = typeof getStudentArrearsList === "function" ? getStudentArrearsList(st.id, "all", "due") : [];
+      const arrearsAmt = arrearsList.reduce((acc, x) => acc + (Number(x.amount) || 0), 0);
+      if (group === "arrears_only") return arrearsAmt > 0;
+      if (group === "paid_only") return arrearsAmt === 0;
+      return true;
+    });
+
+    sumEl.innerHTML =
+      `📊 กลุ่มที่เลือก: <strong>${matched.length}</strong> คน (มีอีเมลทั้งหมด ${withEmail.length}/${allStudents.length} คน` +
+      (withoutEmail.length > 0 ? ` • ยังไม่กรอกอีเมล ${withoutEmail.length} คน` : "") + `)`;
+  }
+
+  const prevPopulate = window.populateSettingsForm;
+  window.populateSettingsForm = function () {
+    if (typeof prevPopulate === "function") prevPopulate.apply(this, arguments);
+    refreshLightFormValues();
+    enhanceEmailBlastPanel();
+    updateEmailSummaryCounts();
+  };
+
+  const prevSave = window.saveSettings;
+  window.saveSettings = function () {
+    const s = window.appState.settings;
+    const masterEl = document.getElementById("cfg-light-master");
+    if (masterEl) {
+      s.lightMasterEnabled = !!masterEl.checked;
+      s.lightAuroraOverlay = !!document.getElementById("cfg-light-aurora-overlay")?.checked;
+      s.lightAuroraBorders = !!document.getElementById("cfg-light-aurora-borders")?.checked;
+      if (!s.lightMasterEnabled) {
+        s.auroraEnabled = "false";
+        s.auraMode = "none";
+      }
+    }
+    if (typeof prevSave === "function") prevSave.apply(this, arguments);
+    applyLightVisuals();
+    refreshLightFormValues();
+  };
+
+  const prevApply = window.applyAllSettings;
+  window.applyAllSettings = function () {
+    if (typeof prevApply === "function") prevApply.apply(this, arguments);
+    applyLightVisuals();
+  };
+
+  const prevPreviewEmail = window.previewPersonalizedEmails;
+  if (typeof prevPreviewEmail === "function") {
+    window.previewPersonalizedEmails = function () {
+      enhanceEmailBlastPanel();
+      prevPreviewEmail.apply(this, arguments);
+      updateEmailSummaryCounts();
+    };
+  }
+
+  enhanceLightMasterUI();
+  enhanceEmailBlastPanel();
+  refreshLightFormValues();
+  applyLightVisuals();
+  updateEmailSummaryCounts();
+})();
+</script>
+
 </body>
 </html>
