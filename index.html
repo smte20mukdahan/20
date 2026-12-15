@@ -4684,7 +4684,7 @@
     window.addEventListener("orientationchange", () => setTimeout(detectAndApplyDeviceLayout, 150));
 
     // ==================== INITIALIZATION & MULTI-DEVICE REAL-TIME SYNC ====================
-    let lastKnownServerHash = "";
+   let lastKnownServerHash = "";
     window.addEventListener("DOMContentLoaded", () => {
       detectAndApplyDeviceLayout();
       loadFromCache();
@@ -4696,43 +4696,25 @@
       applyAllSettings();
       renderAll();
 
-      pullFromGoogleSheets(true);
-
-      // Faster 4-second adaptive background sync across all devices
-      setInterval(() => {
-        if (appState.gasUrl && !isPushing && !isPulling && !pendingPushAgain && document.visibilityState === "visible") {
-          pullFromGoogleSheets(true);
-        }
-      }, 4000);
+      // ดึงข้อมูลล่าสุดเฉพาะตอนเปิดหน้าเว็บครั้งแรกเท่านั้น (ไม่รบกวนหน้าจอ)
+      pullFromGoogleSheets(true, true);
 
       startMaintenanceCountdownTicker();
 
-      document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible" && appState.gasUrl && !isPushing) {
-          pullFromGoogleSheets(true);
-        }
-      });
-
-      window.addEventListener("focus", () => {
-        if (appState.gasUrl && !isPushing && !isPulling) {
-          pullFromGoogleSheets(true);
-        }
-      });
-
       window.addEventListener("online", () => {
-        setSyncStatus("syncing", "กำลังเชื่อมต่อข้อมูลใหม่...");
-        pullFromGoogleSheets(false);
+        setSyncStatus("synced", "ระบบพร้อมใช้งาน");
       });
 
       window.addEventListener("offline", () => {
         setSyncStatus("error", "ออฟไลน์ (ไม่มีอินเทอร์เน็ต)");
+        showToast("⚠️ ขาดการเชื่อมต่ออินเทอร์เน็ต ข้อมูลจะบันทึกไว้ในเครื่องชั่วคราว");
       });
     });
 
     const syncChannel = ("BroadcastChannel" in window) ? new BroadcastChannel("class_fund_v140_realtime") : null;
     if (syncChannel) {
       syncChannel.onmessage = (ev) => {
-        if (ev.data && ev.data.type === "STATE_UPDATED" && ev.data.payload) {
+        if (ev.data && ev.data.type === "STATE_UPDATED" && ev.data.payload && !isUserBusyEditing()) {
           appState = { ...appState, ...ev.data.payload };
           sanitizeAppState();
           applyAllSettings();
@@ -4742,7 +4724,7 @@
     }
 
     window.addEventListener("storage", (ev) => {
-      if (ev.key === STORAGE_KEY && ev.newValue) {
+      if (ev.key === STORAGE_KEY && ev.newValue && !isUserBusyEditing()) {
         try {
           const parsed = JSON.parse(ev.newValue);
           if (parsed && Number(parsed.lastModified || 0) > Number(appState.lastModified || 0)) {
@@ -5000,11 +4982,27 @@
       return jsonStr;
     }
 
-    async function pushToGoogleSheets(retryCount = 0) {
+    // ตรวจสอบว่าแอดมินกำลังพิมพ์หรือเปิดหน้าต่างแก้ไขอยู่หรือไม่
+    function isUserBusyEditing() {
+      const active = document.activeElement;
+      if (active && ["INPUT", "TEXTAREA", "SELECT"].includes(active.tagName)) {
+        return true;
+      }
+      if (document.querySelector(".modal-backdrop.open")) {
+        return true;
+      }
+      const studioPage = document.getElementById("page-studio");
+      if (isAdmin && studioPage && studioPage.classList.contains("active")) {
+        return true;
+      }
+      return false;
+    }
+
+    async function pushToGoogleSheets(retryCount = 0, notifyOnSuccess = false) {
       if (!appState.gasUrl) return;
       isPushing = true;
       pendingPushAgain = false;
-      setSyncStatus("syncing", "ระบบกำลังประมวลผล");
+      setSyncStatus("syncing", "กำลังบันทึกข้อมูล...");
 
       try {
         const payload = {
@@ -5041,29 +5039,45 @@
           }
         }
         setSyncStatus("synced", "ระบบพร้อมใช้งาน");
+        if (notifyOnSuccess) {
+          showToast("✅ บันทึกข้อมูลเรียบร้อยแล้ว");
+        }
       } catch (err) {
         if (retryCount < 2) {
-          setTimeout(() => pushToGoogleSheets(retryCount + 1), 900 * (retryCount + 1));
+          setTimeout(() => pushToGoogleSheets(retryCount + 1, notifyOnSuccess), 900 * (retryCount + 1));
           return;
         }
         setSyncStatus("error", "ระบบขัดข้อง");
-        showToast("🚨 แจ้งเตือน: ขณะนี้ระบบขัดข้อง ไม่สามารถบันทึกข้อมูลขึ้นเซิร์ฟเวอร์ได้");
+        showToast("🚨 บันทึกข้อมูลขึ้นเซิร์ฟเวอร์ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง");
       } finally {
         setTimeout(() => {
           isPushing = false;
-          if (pendingPushAgain) { pendingPushAgain = false; pushToGoogleSheets(0); }
+          if (pendingPushAgain) {
+            pendingPushAgain = false;
+            pushToGoogleSheets(0, notifyOnSuccess);
+          }
         }, 450);
       }
     }
 
-    async function pullFromGoogleSheets(silent = false) {
+    async function pullFromGoogleSheets(silent = false, isInitialLoad = false) {
       if (!appState.gasUrl || isPushing || isPulling || pendingPushAgain) return;
-      if (typeof navigator !== "undefined" && navigator.onLine === false) {
-        if (!silent) setSyncStatus("error", "ไม่มีการเชื่อมต่ออินเทอร์เน็ต");
+      if (!isInitialLoad && silent) return;
+      if (!isInitialLoad && isUserBusyEditing()) {
+        if (!silent) showToast("ℹ️ กรุณาบันทึกหรือปิดหน้าต่างที่กำลังกรอกข้อมูลก่อนอัปเดต");
         return;
       }
+
+      if (typeof navigator !== "undefined" && navigator.onLine === false) {
+        if (!silent) {
+          setSyncStatus("error", "ไม่มีการเชื่อมต่ออินเทอร์เน็ต");
+          showToast("⚠️ ไม่มีการเชื่อมต่ออินเทอร์เน็ต");
+        }
+        return;
+      }
+
       isPulling = true;
-      if (!silent) setSyncStatus("syncing", "ระบบกำลังประมวลผล");
+      if (!silent) setSyncStatus("syncing", "กำลังตรวจสอบข้อมูลล่าสุด...");
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 16000);
 
@@ -5087,9 +5101,9 @@
           const localTs = Number(appState.lastModified || 0);
           const remoteSig = `${remoteTs}_${Object.keys(data.payments || {}).length}_${(data.transactions || []).length}_${(data.issueReports || []).length}_${JSON.stringify(data.poll || {})}`;
 
-          // Always accept newer remote state, or if local has never synced with server yet
-          if (silent && lastKnownServerHash === remoteSig && localTs > 0 && remoteTs <= localTs) {
+          if (lastKnownServerHash === remoteSig && localTs > 0 && remoteTs <= localTs) {
             setSyncStatus("synced", "ระบบพร้อมใช้งาน");
+            if (!silent) showToast("ℹ️ ข้อมูลเป็นเวอร์ชันล่าสุดอยู่แล้ว");
             return;
           }
 
@@ -5111,24 +5125,20 @@
           const serialized = JSON.stringify(appState);
           sessionStorage.setItem(STORAGE_KEY, serialized);
           localStorage.setItem(STORAGE_KEY, serialized);
-          if (syncChannel) syncChannel.postMessage({ type: "STATE_UPDATED", payload: appState });
           applyAllSettings();
           renderAll();
           setSyncStatus("synced", "ระบบพร้อมใช้งาน");
-          if (!silent) showToast("✅ อัปเดตข้อมูลล่าสุดจากฐานข้อมูลกลางเรียบร้อย");
+          if (!silent) showToast("✅ อัปเดตข้อมูลล่าสุดเรียบร้อยแล้ว");
         } else {
           setSyncStatus("synced", "ระบบพร้อมใช้งาน");
-          pushToGoogleSheets();
         }
       } catch (err) {
         clearTimeout(timeoutId);
         consecutivePullFailures++;
-        if (!silent || consecutivePullFailures >= 3) {
+        if (!silent) {
           setSyncStatus("error", "ระบบขัดข้อง");
-          if (!silent) {
-            playSound("error");
-            showToast("🚨 แจ้งเตือน: ขณะนี้ระบบขัดข้อง ไม่สามารถเชื่อมต่อฐานข้อมูลได้");
-          }
+          playSound("error");
+          showToast("🚨 ไม่สามารถเชื่อมต่อฐานข้อมูลได้ กรุณาลองใหม่อีกครั้ง");
         }
       } finally {
         isPulling = false;
@@ -5137,9 +5147,8 @@
 
     function manualPullSync(silent = false) {
       playSound("click");
-      pullFromGoogleSheets(silent);
+      pullFromGoogleSheets(silent, false);
     }
-
     function saveGasUrlAndSync() {
       const url = document.getElementById("cfg-gas-url").value.trim();
       appState.gasUrl = url || EMBEDDED_GAS_URL;
@@ -9385,6 +9394,7 @@
 
   // ตัวประมวลผลคิวอีเมลตั้งเวลาล่วงหน้า
   setInterval(() => {
+  if (!isAdmin) return;
     ensureV130State();
     const now = Date.now();
     (appState.scheduledEmails || []).forEach(job => {
