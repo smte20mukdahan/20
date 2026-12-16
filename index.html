@@ -12516,5 +12516,178 @@
   }, 500);
 })();
 </script>
+<script id="cf-realtime-autosync-fix">
+(function () {
+  // 1. สร้างลายเซ็นข้อมูล (Hash) ที่ครอบคลุมทั้งการเงิน รายชื่อ และการตั้งค่าหน้าเว็บทั้งหมด
+  function buildStateSignature(data) {
+    if (!data) return "";
+    return JSON.stringify({
+      ts: Number(data.lastModified || 0),
+      st: (data.students || []).length,
+      stSample: (data.students || []).map(s => `${s.id}:${s.name}:${s.nickname}:${s.role}:${s.customBadge}`).join("|"),
+      pt: (data.parts || []).length,
+      pay: Object.keys(data.payments || {}).length,
+      payHash: Object.entries(data.payments || {}).filter(([, v]) => v).map(([k]) => k).sort().join(","),
+      tx: (data.transactions || []).length,
+      txSum: (data.transactions || []).reduce((acc, t) => acc + Number(t.amount || 0), 0),
+      rep: (data.issueReports || []).length,
+      pn: (data.patchNotes || []).length,
+      poll: data.poll || {},
+      cfg: data.settings || {}
+    });
+  }
+
+  // 2. เขียนทับฟังก์ชัน pullFromGoogleSheets ให้รองรับ Auto-Sync เบื้องหลังและแก้ปัญหาเวลาเครื่องไม่ตรงกัน
+  window.pullFromGoogleSheets = async function (silent = false, isInitialLoad = false) {
+    const targetUrl = (appState.gasUrl || EMBEDDED_GAS_URL || "").trim();
+    if (!targetUrl || isPushing || isPulling || pendingPushAgain) return;
+
+    // ระหว่างพิมพ์ข้อมูลหรือเปิดหน้าต่างแก้ไข ให้ข้ามการซิงค์อัตโนมัติชั่วคราวเพื่อไม่ให้ค่าที่พิมพ์หาย
+    if (!isInitialLoad && typeof isUserBusyEditing === "function" && isUserBusyEditing()) {
+      if (!silent) showToast("ℹ️ กรุณาบันทึกหรือปิดหน้าต่างที่กำลังกรอกข้อมูลก่อนอัปเดต");
+      return;
+    }
+
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      setSyncStatus("error", "ออฟไลน์ (ไม่มีอินเทอร์เน็ต)");
+      if (!silent) showToast("⚠️ ไม่มีการเชื่อมต่ออินเทอร์เน็ต");
+      return;
+    }
+
+    isPulling = true;
+    if (!silent) setSyncStatus("syncing", "กำลังตรวจสอบข้อมูลล่าสุด...");
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15000);
+
+    try {
+      const separator = targetUrl.includes("?") ? "&" : "?";
+      const res = await fetch(`${targetUrl}${separator}t=${Date.now()}`, {
+        method: "GET",
+        redirect: "follow",
+        cache: "no-store",
+        signal: controller.signal
+      });
+      clearTimeout(timeoutId);
+
+      if (!res.ok) throw new Error("HTTP Error " + res.status);
+      const rawText = await res.text();
+      if (!rawText || rawText.trim().startsWith("<")) {
+        throw new Error("GAS Permission Error: กรุณาตั้งค่าสิทธิ์ Anyone ใน Google Apps Script");
+      }
+
+      const data = JSON.parse(rawText);
+      consecutivePullFailures = 0;
+
+      if (data && Array.isArray(data.students) && data.students.length > 0) {
+        const remoteTs = Number(data.lastModified || 0);
+        const localTs = Number(appState.lastModified || 0);
+        const remoteSig = buildStateSignature(data);
+        const currentSig = buildStateSignature(appState);
+
+        // ป้องกันการเขียนทับข้อมูลใหม่กว่าที่เครื่องนี้เพิ่งบันทึกและกำลังรอคิวส่ง
+        if (!isInitialLoad && localTs > remoteTs && (localTs - remoteTs) < 8000 && currentSig === lastKnownServerHash) {
+          setSyncStatus("synced", "ระบบพร้อมใช้งาน");
+          return;
+        }
+
+        // ถ้าข้อมูลตรงกับฐานข้อมูลกลางอยู่แล้ว ไม่ต้อง Re-render ซ้ำให้กระตุก
+        if (remoteSig === currentSig && remoteSig === lastKnownServerHash) {
+          setSyncStatus("synced", "ระบบพร้อมใช้งาน");
+          if (!silent) showToast("ℹ️ ข้อมูลเป็นเวอร์ชันล่าสุดอยู่แล้ว");
+          return;
+        }
+
+        lastKnownServerHash = remoteSig;
+        appState.lastModified = remoteTs || Date.now();
+        appState.students = data.students;
+        if (Array.isArray(data.parts) && data.parts.length > 0) appState.parts = data.parts;
+        appState.payments = data.payments || {};
+        appState.verifiedSlips = data.verifiedSlips || {};
+        appState.issueReports = data.issueReports || [];
+        appState.auditLogs = data.auditLogs || [];
+        if (data.poll) appState.poll = data.poll;
+        if (Array.isArray(data.transactions)) appState.transactions = data.transactions;
+        if (Array.isArray(data.patchNotes)) appState.patchNotes = data.patchNotes;
+        if (data.settings && typeof data.settings === "object") {
+          appState.settings = { ...appState.settings, ...data.settings };
+        }
+        if (data.adminPass) appState.adminPass = data.adminPass;
+
+        if (typeof sanitizeAppState === "function") sanitizeAppState();
+
+        try {
+          const serialized = JSON.stringify(appState);
+          sessionStorage.setItem(STORAGE_KEY, serialized);
+          localStorage.setItem(STORAGE_KEY, serialized);
+        } catch (storageErr) {}
+
+        if (typeof applyAllSettings === "function") applyAllSettings();
+        if (typeof renderAll === "function") renderAll();
+
+        setSyncStatus("synced", "ระบบพร้อมใช้งาน");
+        if (!silent) {
+          if (typeof playSound === "function") playSound("success");
+          showToast("✅ อัปเดตข้อมูลล่าสุดเรียบร้อยแล้ว");
+        }
+      } else {
+        setSyncStatus("synced", "ระบบพร้อมใช้งาน");
+      }
+    } catch (err) {
+      clearTimeout(timeoutId);
+      consecutivePullFailures = (typeof consecutivePullFailures === "number" ? consecutivePullFailures : 0) + 1;
+
+      // แสดงสถานะสีแดงทันทีเมื่อเปิดเว็บครั้งแรกแล้วดึงข้อมูลไม่ได้ หรือหลุดต่อเนื่อง 2 ครั้ง
+      if (isInitialLoad || !silent || consecutivePullFailures >= 2) {
+        setSyncStatus("error", "ซิงค์ข้อมูลไม่สำเร็จ");
+      }
+      if (!silent) {
+        if (typeof playSound === "function") playSound("error");
+        showToast("🚨 เชื่อมต่อฐานข้อมูลกลางไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ตหรือสิทธิ์ Apps Script");
+      }
+    } finally {
+      isPulling = false;
+    }
+  };
+
+  // 3. ตั้งระบบ Auto-Sync เบื้องหลังทุก 4 วินาที + ซิงค์ทันทีเมื่อสลับกลับมาเปิดหน้าจอ
+  let autoSyncIntervalId = null;
+  function startRealtimeAutoSync() {
+    if (autoSyncIntervalId) clearInterval(autoSyncIntervalId);
+
+    // ดึงข้อมูลทันที 1 ครั้งหลังโหลดสคริปต์เสร็จ (บังคับอัปเดตทับข้อมูลเก่าในเครื่อง)
+    lastKnownServerHash = "";
+    pullFromGoogleSheets(true, true);
+
+    // ซิงค์อัตโนมัติทุก 4 วินาที
+    autoSyncIntervalId = setInterval(() => {
+      if (document.visibilityState === "visible") {
+        pullFromGoogleSheets(true, false);
+      }
+    }, 4000);
+
+    // ซิงค์ทันทีเมื่อสลับแท็บหรือเปิดหน้าจอมือถือกลับมา
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        pullFromGoogleSheets(true, false);
+      }
+    });
+
+    window.addEventListener("focus", () => {
+      pullFromGoogleSheets(true, false);
+    });
+
+    window.addEventListener("online", () => {
+      pullFromGoogleSheets(true, false);
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", startRealtimeAutoSync);
+  } else {
+    startRealtimeAutoSync();
+  }
+})();
+</script>
 </body>
 </html>
