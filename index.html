@@ -110,20 +110,25 @@
       z-index: -2;
     }
 
-    /* Aurora Layer */
+    /* Aurora Layer & Screen Aura Frame (Upgraded for Light & Dark Modes) */
     #global-aurora-layer {
       position: fixed;
-      inset: 0;
+      inset: -8%;
       pointer-events: none;
-      z-index: -1;
+      z-index: 845;
       display: none;
-      opacity: var(--aurora-opacity);
+      opacity: var(--aurora-opacity, 0.45);
+      mix-blend-mode: normal;
       background:
-        radial-gradient(ellipse 80% 50% at 20% 15%, var(--aurora-c1), transparent 65%),
-        radial-gradient(ellipse 70% 55% at 80% 25%, var(--aurora-c2), transparent 65%),
-        radial-gradient(ellipse 90% 50% at 50% 85%, var(--aurora-c3), transparent 70%);
-      filter: blur(36px);
-      animation: auroraFloat var(--aurora-speed) ease-in-out infinite alternate;
+        radial-gradient(ellipse 85% 45% at 15% 12%, var(--aurora-c1), transparent 62%),
+        radial-gradient(ellipse 80% 50% at 85% 22%, var(--aurora-c2), transparent 64%),
+        radial-gradient(ellipse 90% 55% at 50% 88%, var(--aurora-c3), transparent 68%),
+        conic-gradient(from 120deg at 50% 30%, transparent 0deg, var(--aurora-c1) 70deg, transparent 150deg, var(--aurora-c2) 230deg, transparent 360deg);
+      filter: blur(36px) saturate(140%);
+      animation: realAuroraIntermittent var(--aurora-speed, 12s) ease-in-out infinite;
+    }
+    body.theme-dark #global-aurora-layer {
+      mix-blend-mode: screen;
     }
     #global-aurora-layer.active { display: block; }
     @keyframes auroraFloat {
@@ -138,21 +143,22 @@
       pointer-events: none;
       z-index: 880;
       display: none;
-      box-shadow: inset 0 0 28px var(--aura-color-1), inset 0 0 12px var(--aura-color-2);
+      box-shadow: inset 0 0 var(--aura-size, 36px) var(--aura-color-1), inset 0 0 calc(var(--aura-size, 36px) * 0.55) var(--aura-color-2);
+      transition: box-shadow 0.25s ease;
     }
     #screen-aura-frame.active { display: block; }
     #screen-aura-frame.aura-pulse { animation: auraPulse 3s ease-in-out infinite; }
     #screen-aura-frame.aura-rainbow { animation: auraRainbow 6s linear infinite; }
     @keyframes auraPulse {
-      0%, 100% { box-shadow: inset 0 0 18px var(--aura-color-1), inset 0 0 8px var(--aura-color-2); opacity: 0.7; }
-      50% { box-shadow: inset 0 0 46px var(--aura-color-1), inset 0 0 24px var(--aura-color-2); opacity: 1; }
+      0%, 100% { box-shadow: inset 0 0 calc(var(--aura-size, 36px) * 0.65) var(--aura-color-1), inset 0 0 calc(var(--aura-size, 36px) * 0.35) var(--aura-color-2); opacity: 0.72; }
+      50% { box-shadow: inset 0 0 calc(var(--aura-size, 36px) * 1.45) var(--aura-color-1), inset 0 0 calc(var(--aura-size, 36px) * 0.85) var(--aura-color-2); opacity: 1; }
     }
     @keyframes auraRainbow {
-      0% { box-shadow: inset 0 0 34px #ef4444; }
-      25% { box-shadow: inset 0 0 34px #f59e0b; }
-      50% { box-shadow: inset 0 0 34px #10b981; }
-      75% { box-shadow: inset 0 0 34px #3b82f6; }
-      100% { box-shadow: inset 0 0 34px #ef4444; }
+      0% { box-shadow: inset 0 0 var(--aura-size, 38px) #ef4444, inset 0 0 18px #f59e0b; }
+      25% { box-shadow: inset 0 0 var(--aura-size, 38px) #f59e0b, inset 0 0 18px #10b981; }
+      50% { box-shadow: inset 0 0 var(--aura-size, 38px) #10b981, inset 0 0 18px #06b6d4; }
+      75% { box-shadow: inset 0 0 var(--aura-size, 38px) #3b82f6, inset 0 0 18px #8b5cf6; }
+      100% { box-shadow: inset 0 0 var(--aura-size, 38px) #ef4444, inset 0 0 18px #f59e0b; }
     }
 
     #festival-canvas {
@@ -1573,27 +1579,11 @@
     }
 
     /* Realistic Intermittent Aurora Borealis Curtain Overlay */
-    #global-aurora-layer {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 845;
-      display: none;
-      mix-blend-mode: screen;
-      background:
-        radial-gradient(ellipse 90% 45% at 15% 10%, var(--aurora-c1), transparent 68%),
-        radial-gradient(ellipse 85% 50% at 85% 18%, var(--aurora-c2), transparent 68%),
-        radial-gradient(ellipse 95% 45% at 50% 5%, var(--aurora-c3), transparent 72%);
-      filter: blur(32px);
-      animation: realAuroraIntermittent 16s ease-in-out infinite;
-    }
-    #global-aurora-layer.active { display: block; }
-
     @keyframes realAuroraIntermittent {
-      0%, 100% { opacity: 0.08; transform: translateX(-6%) translateY(-4%) scaleY(0.9); }
-      22% { opacity: var(--aurora-opacity); transform: translateX(4%) translateY(2%) scaleY(1.12); }
-      48% { opacity: calc(var(--aurora-opacity) * 0.45); transform: translateX(-2%) translateY(0%) scaleY(0.98); }
-      74% { opacity: calc(var(--aurora-opacity) * 1.15); transform: translateX(6%) translateY(3%) scaleY(1.18); }
+      0%, 100% { opacity: calc(var(--aurora-opacity, 0.45) * 0.35); transform: translateX(-5%) translateY(-3%) scaleY(0.94); }
+      25% { opacity: var(--aurora-opacity, 0.45); transform: translateX(4%) translateY(2%) scaleY(1.1); }
+      52% { opacity: calc(var(--aurora-opacity, 0.45) * 0.65); transform: translateX(-2%) translateY(0%) scaleY(0.98); }
+      78% { opacity: min(1, calc(var(--aurora-opacity, 0.45) * 1.25)); transform: translateX(5%) translateY(3%) scaleY(1.14); }
     }
 
     /* Crawling Aurora Border on Cards, Category Tabs & Banners */
@@ -1621,16 +1611,17 @@
     body.aurora-borders-active .active-part-bar::after {
       content: "";
       position: absolute;
-      inset: -2px;
+      inset: 0;
       border-radius: inherit;
-      padding: 2px;
-      background: conic-gradient(from var(--aurora-angle), transparent 15%, var(--aurora-c1), var(--aurora-c2), var(--aurora-c3), transparent 85%);
+      padding: 2.5px;
+      background: conic-gradient(from var(--aurora-angle), transparent 10%, var(--aurora-c1), var(--aurora-c2), var(--aurora-c3), transparent 90%);
       -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
       -webkit-mask-composite: xor;
       mask-composite: exclude;
       pointer-events: none;
-      animation: auroraBorderCrawl 6s linear infinite;
-      opacity: 0.85;
+      animation: auroraBorderCrawl 5s linear infinite;
+      opacity: 0.92;
+      z-index: 4;
     }
     body.aurora-borders-active .nav-btn:hover,
     body.aurora-borders-active .nav-btn.active {
@@ -1892,9 +1883,14 @@
           </div>
         </div>
       </div>
-      <button type="button" class="btn btn-white" style="font-size: 0.92rem; padding: 11px 24px;" onclick="handleAuthClick()">
-        🔐 เข้าสู่ระบบสำหรับผู้ดูแลระบบ (แอดมิน)
-      </button>
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <button type="button" class="btn btn-white" style="font-size: 0.92rem; padding: 11px 24px;" onclick="handleAuthClick()">
+          🔐 เข้าสู่ระบบสำหรับผู้ดูแลระบบ (แอดมิน)
+        </button>
+        <button type="button" id="btn-exit-maint-preview" class="btn btn-outline" style="display:none; color:#fbbf24; border-color:#fbbf24; font-size:0.9rem; padding:11px 20px;" onclick="exitMaintenancePreview()">
+          ✕ ปิดโหมดตัวอย่าง (กลับหน้าแอดมิน)
+        </button>
+      </div>
     </div>
   </div>
 
@@ -2972,11 +2968,11 @@
       <div id="studio-panel-fx-aurora" class="studio-panel">
         <div class="grid-2">
           <div class="card" style="border: 2px solid #06b6d4;">
-            <h3 style="margin-bottom: 10px; color: #0284c7;">🌌 เอฟเฟกต์แสงเหนือ (Aurora) &amp; ออร่าหน้าเว็บ</h3>
+            <h3 style="margin-bottom: 10px; color: #0284c7;">🌌 เอฟเฟกต์แสงเหนือ (Aurora) &amp; ออร่าหน้าเว็บ (แสดงผลสดทันที)</h3>
             <div class="grid-2">
               <div class="form-group">
                 <label>รูปแบบแสงเหนือ &amp; ขอบเรืองแสง</label>
-                <select id="cfg-aurora-enabled">
+                <select id="cfg-aurora-enabled" onchange="previewLiveLightingSettings()">
                   <option value="false">ปิดเอฟเฟกต์แสงเหนือ</option>
                   <option value="true">🌌 แสงเหนือพาดผ่าน + เลื้อยตามกรอบ &amp; แท็บหมวดหมู่</option>
                   <option value="overlay_only">🌌 เฉพาะแสงเหนือพาดผ่านหน้าจอเป็นระยะ</option>
@@ -2984,7 +2980,7 @@
               </div>
               <div class="form-group">
                 <label>เอฟเฟกต์ออร่ากรอบเว็บไซต์</label>
-                <select id="cfg-aura-mode">
+                <select id="cfg-aura-mode" onchange="previewLiveLightingSettings()">
                   <option value="none">ปิดออร่ากรอบเว็บ</option>
                   <option value="pulse">✨ ออร่าแสงเรืองรองเต้นเป็นจังหวะ</option>
                   <option value="rainbow">🌈 ออร่าสีรุ้งหมุนวน (RGB)</option>
@@ -2992,18 +2988,26 @@
               </div>
             </div>
             <div class="grid-3">
-              <div class="form-group"><label>สีแสงเหนือ 1</label><input type="color" id="cfg-aurora-c1" value="#10b981"></div>
-              <div class="form-group"><label>สีแสงเหนือ 2</label><input type="color" id="cfg-aurora-c2" value="#06b6d4"></div>
-              <div class="form-group"><label>สีแสงเหนือ 3</label><input type="color" id="cfg-aurora-c3" value="#8b5cf6"></div>
+              <div class="form-group"><label>สีแสงเหนือ 1</label><input type="color" id="cfg-aurora-c1" value="#10b981" oninput="previewLiveLightingSettings()"></div>
+              <div class="form-group"><label>สีแสงเหนือ 2</label><input type="color" id="cfg-aurora-c2" value="#06b6d4" oninput="previewLiveLightingSettings()"></div>
+              <div class="form-group"><label>สีแสงเหนือ 3</label><input type="color" id="cfg-aurora-c3" value="#8b5cf6" oninput="previewLiveLightingSettings()"></div>
+            </div>
+            <div class="grid-3" style="gap:8px; margin-bottom:8px;">
+              <div class="form-group" style="margin-bottom:0;"><label style="font-size:0.78rem;">สีออร่าขอบ 1</label><input type="color" id="cfg-aura-c1" value="#10b981" oninput="previewLiveLightingSettings()"></div>
+              <div class="form-group" style="margin-bottom:0;"><label style="font-size:0.78rem;">สีออร่าขอบ 2</label><input type="color" id="cfg-aura-c2" value="#0284c7" oninput="previewLiveLightingSettings()"></div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label style="font-size:0.78rem;">ความฟุ้งออร่า (<span id="val-aura-size">36</span>px)</label>
+                <input type="range" id="cfg-aura-size" min="12" max="80" value="36" oninput="document.getElementById('val-aura-size').textContent=this.value; previewLiveLightingSettings()">
+              </div>
             </div>
             <div class="grid-2" style="gap:8px; margin-bottom:10px;">
               <div>
                 <label style="font-size:0.78rem;">ความเข้มแสงเหนือ (<span id="val-aurora-op">45</span>%)</label>
-                <input type="range" id="cfg-aurora-opacity" min="10" max="95" value="45" oninput="document.getElementById('val-aurora-op').textContent=this.value">
+                <input type="range" id="cfg-aurora-opacity" min="10" max="95" value="45" oninput="document.getElementById('val-aurora-op').textContent=this.value; previewLiveLightingSettings()">
               </div>
               <div>
                 <label style="font-size:0.78rem;">ความเร็วคลื่นแสง (<span id="val-aurora-spd">12</span> วินาที)</label>
-                <input type="range" id="cfg-aurora-speed" min="4" max="30" value="12" oninput="document.getElementById('val-aurora-spd').textContent=this.value">
+                <input type="range" id="cfg-aurora-speed" min="4" max="30" value="12" oninput="document.getElementById('val-aurora-spd').textContent=this.value; previewLiveLightingSettings()">
               </div>
             </div>
             <button type="button" class="btn" onclick="saveSettings()">💾 บันทึกแสงเหนือ &amp; ออร่า</button>
@@ -4101,8 +4105,11 @@
         sfxEnabled: true,
         sfxPack: "modern",
         sfxVolume: 70,
+        auraColor1: "#10b981",
+        auraColor2: "#0284c7",
+        auraSize: 36,
         bgmEnabled: false,
-        bgmAutoplay: false,
+        bgmAutoplay: "home_only",
         bgmTitle: "Calm Study Ambient",
         bgmSourceType: "synth_lofi",
         bgmUrl: "",
@@ -4177,16 +4184,37 @@
 
     // ==================== AUDIO UNLOCKER ON FIRST GESTURE ====================
     let bgmUserPaused = false;
+    function getNormalizedBgmMode(val) {
+      if (val === "home_only") return "home_only";
+      if (val === true || val === "true") return "true";
+      return "false";
+    }
+    function shouldAutoPlayBgmNow() {
+      const s = appState.settings || {};
+      if (!s.bgmEnabled || isMuted || bgmUserPaused || !hasEnteredApp) return false;
+      if (document.visibilityState !== "visible") return false;
+      const mode = getNormalizedBgmMode(s.bgmAutoplay);
+      if (mode === "true") return true;
+      if (mode === "home_only") {
+        const homeSec = document.getElementById("page-home");
+        return !!(homeSec && homeSec.classList.contains("active"));
+      }
+      return false;
+    }
     function unlockAudioEngine() {
       if (!audioCtx) {
         const AudioContext = window.AudioContext || window.webkitAudioContext;
         if (AudioContext) audioCtx = new AudioContext();
       }
       if (audioCtx && audioCtx.state === "suspended") {
-        audioCtx.resume().catch(() => {});
+        audioCtx.resume().then(() => {
+          if (shouldAutoPlayBgmNow() && !isBgmPlaying) {
+            startBgmPlayback(true);
+          }
+        }).catch(() => {});
       }
       audioUnlocked = true;
-      if (appState.settings.bgmEnabled && appState.settings.bgmAutoplay && !isBgmPlaying && !isMuted && !bgmUserPaused) {
+      if (shouldAutoPlayBgmNow() && !isBgmPlaying) {
         startBgmPlayback(true);
       }
     }
@@ -4718,6 +4746,9 @@
           appState = { ...appState, ...ev.data.payload };
           sanitizeAppState();
           applyAllSettings();
+          if (typeof handleSmartHomeBgm === "function") {
+            handleSmartHomeBgm(!!document.getElementById("page-home")?.classList.contains("active"));
+          }
           renderAll();
         }
       };
@@ -4821,6 +4852,8 @@
       if (!appState.settings.activePartId || !appState.parts.some(p => p.id === Number(appState.settings.activePartId))) {
         appState.settings.activePartId = appState.parts[0].id;
       }
+      if (!Array.isArray(appState.pendingSlips)) appState.pendingSlips = [];
+      if (!appState.fireStreaks || typeof appState.fireStreaks !== "object") appState.fireStreaks = {};
       if (!appState.settings.collectionViewPartId || !appState.parts.some(p => p.id === Number(appState.settings.collectionViewPartId))) {
         appState.settings.collectionViewPartId = appState.settings.activePartId;
       }
@@ -4963,6 +4996,22 @@
         }
         jsonStr = JSON.stringify(payload);
       }
+      if (jsonStr.length > SAFE_CHAR_LIMIT && payload.settings && Array.isArray(payload.settings.promoPages)) {
+        for (const pg of payload.settings.promoPages) {
+          if (pg.image && pg.image.startsWith("data:")) {
+            pg.image = await recompressDataUrlSync(pg.image, 600, 0.6);
+          }
+        }
+        jsonStr = JSON.stringify(payload);
+      }
+      if (jsonStr.length > SAFE_CHAR_LIMIT && Array.isArray(payload.pendingSlips)) {
+        for (const ps of payload.pendingSlips) {
+          if (ps.thumb && ps.thumb.startsWith("data:")) {
+            ps.thumb = await recompressDataUrlSync(ps.thumb, 180, 0.45);
+          }
+        }
+        jsonStr = JSON.stringify(payload);
+      }
       if (jsonStr.length > SAFE_CHAR_LIMIT && Array.isArray(payload.auditLogs)) {
         payload.auditLogs = payload.auditLogs.slice(0, 20);
         jsonStr = JSON.stringify(payload);
@@ -5011,6 +5060,8 @@
           parts: appState.parts,
           payments: appState.payments,
           verifiedSlips: appState.verifiedSlips,
+          pendingSlips: appState.pendingSlips || [],
+          fireStreaks: appState.fireStreaks || {},
           issueReports: appState.issueReports,
           auditLogs: appState.auditLogs,
           poll: appState.poll,
@@ -5262,14 +5313,31 @@
 
     function onLiveBgmSettingChange() {
       const enabled = document.getElementById("cfg-bgm-enabled")?.value === "true";
-      const autoplay = document.getElementById("cfg-bgm-autoplay")?.value === "true";
+      const rawMode = document.getElementById("cfg-bgm-autoplay")?.value || "false";
+      const mode = getNormalizedBgmMode(rawMode);
+      appState.settings.bgmEnabled = enabled;
+      appState.settings.bgmAutoplay = mode;
+
       const bgmPlayer = document.getElementById("floating-bgm-player");
       if (bgmPlayer) bgmPlayer.classList.toggle("visible", enabled);
-      if (enabled && autoplay && !isMuted) {
-        bgmUserPaused = false;
-        startBgmPlayback(false);
-      } else if (!enabled && isBgmPlaying) {
-        pauseBgmPlayback(false);
+      updateBgmWidgetUI(isBgmPlaying);
+
+      if (!enabled) {
+        if (isBgmPlaying) pauseBgmPlayback(false);
+        return;
+      }
+
+      bgmUserPaused = false;
+      const isOnHome = !!document.getElementById("page-home")?.classList.contains("active");
+      if (mode === "true") {
+        if (!isMuted) startBgmPlayback(false);
+      } else if (mode === "home_only") {
+        if (isOnHome && hasEnteredApp && !isMuted) {
+          startBgmPlayback(false);
+        } else {
+          if (isBgmPlaying) pauseBgmPlayback(false);
+          showToast("🏠 ตั้งค่าเล่นเฉพาะหน้าหลักแล้ว — เพลงจะเล่นอัตโนมัติทันทีเมื่ออยู่ที่หน้าหลัก");
+        }
       }
     }
 
@@ -5375,8 +5443,16 @@
       } else {
         if (audioEl) audioEl.pause();
         if (audioCtx && audioCtx.state === "suspended") {
-          isBgmPlaying = false;
-          updateBgmWidgetUI(false);
+          audioCtx.resume().then(() => {
+            if (!isMuted && !bgmUserPaused) {
+              isBgmPlaying = true;
+              updateBgmWidgetUI(true);
+              startSynthBgm(srcType === "synth_musicbox" ? "synth_musicbox" : "synth_lofi");
+            }
+          }).catch(() => {
+            isBgmPlaying = false;
+            updateBgmWidgetUI(false);
+          });
           return;
         }
         isBgmPlaying = true;
@@ -5407,6 +5483,13 @@
     function updateBgmWidgetUI(playing) {
       const btn = document.getElementById("btn-bgm-playpause");
       const disc = document.getElementById("ui-bgm-disc");
+      const titleEl = document.getElementById("ui-bgm-title");
+      const s = appState.settings || {};
+      const mode = getNormalizedBgmMode(s.bgmAutoplay);
+      if (titleEl) {
+        const baseTitle = s.bgmTitle || "เพลงพื้นหลัง";
+        titleEl.textContent = mode === "home_only" ? `🏠 ${baseTitle}` : baseTitle;
+      }
       if (btn) btn.textContent = playing ? "⏸️ หยุด" : "▶️ เล่น";
       if (disc) disc.classList.toggle("paused", !playing);
     }
@@ -6561,13 +6644,13 @@
                 ${st.email ? `<div style="font-size:0.76rem; color:var(--text-muted); margin-top:2px;">📧 ${st.email}</div>` : ""}
                 ${st.note ? `<div style="font-size:0.74rem; color:#d97706; margin-top:1px;">📝 ${st.note}</div>` : ""}
               </td>
-              <td>
+              <td class="col-hide-checklist">
                 <div style="display:flex; gap:4px; flex-wrap:wrap; align-items:center;">${roleBadge} ${customTitleBadge}</div>
               </td>
-              <td>${roundStatusHtml}</td>
-              <td style="text-align:right; color: var(--primary); font-weight: 700;">${totalPaidAllParts.toLocaleString()} ฿</td>
-              <td style="text-align:right; color: ${totalArrears > 0 ? "#dc2626" : "#16a34a"}; font-weight: 700;">${totalArrears.toLocaleString()} ฿</td>
-              <td style="text-align:center;">${slipBtnHtml}</td>
+              <td class="col-hide-checklist">${roundStatusHtml}</td>
+              <td class="col-hide-checklist" style="text-align:right; color: var(--primary); font-weight: 700;">${totalPaidAllParts.toLocaleString()} ฿</td>
+              <td class="col-hide-checklist" style="text-align:right; color: ${totalArrears > 0 ? "#dc2626" : "#16a34a"}; font-weight: 700;">${totalArrears.toLocaleString()} ฿</td>
+              <td class="col-hide-checklist no-export" style="text-align:center;">${slipBtnHtml}</td>
               <td class="admin-only" style="text-align:center; white-space:nowrap;">
                 <button type="button" class="btn btn-outline btn-sm" onclick="openMemberEditModal(${st.id})" title="แก้ไขข้อมูลสมาชิก">✏️</button>
                 <button type="button" class="btn btn-danger btn-sm" onclick="removeMember(${st.id})" title="ลบสมาชิก">🗑️</button>
@@ -6976,11 +7059,15 @@
       const count = Math.min(50, Math.max(1, Number(document.getElementById("edit-part-sessions").value) || 1));
       const defaultAmt = Number(document.getElementById("edit-part-amount").value) || 0;
       const container = document.getElementById("session-details-container");
+      const draftLabels = {}, draftDates = {}, draftAmts = {};
+      container.querySelectorAll(".ses-label-inp").forEach(el => { draftLabels[el.dataset.idx] = el.value; });
+      container.querySelectorAll(".ses-date-inp").forEach(el => { draftDates[el.dataset.idx] = el.value; });
+      container.querySelectorAll(".ses-amt-inp").forEach(el => { draftAmts[el.dataset.idx] = el.value; });
       let html = "";
       for (let i = 1; i <= count; i++) {
-        const lbl = (part.labels && part.labels[i]) ? part.labels[i] : `รอบที่ ${i}`;
-        const dt = (part.dates && part.dates[i]) ? part.dates[i] : "";
-        const amt = (part.customAmounts && part.customAmounts[i] !== undefined) ? part.customAmounts[i] : defaultAmt;
+        const lbl = draftLabels[i] !== undefined ? draftLabels[i] : ((part.labels && part.labels[i]) ? part.labels[i] : `รอบที่ ${i}`);
+        const dt = draftDates[i] !== undefined ? draftDates[i] : ((part.dates && part.dates[i]) ? part.dates[i] : "");
+        const amt = draftAmts[i] !== undefined ? draftAmts[i] : ((part.customAmounts && part.customAmounts[i] !== undefined) ? part.customAmounts[i] : defaultAmt);
         html += `
           <div class="session-edit-row">
             <span style="font-size:0.78rem; font-weight:700; color:var(--text-muted);">#${i}</span>
@@ -7433,12 +7520,25 @@
       showToast("🗑️ ลบรูปหน้าปิดปรับปรุงเรียบร้อย");
     }
 
+    let isPreviewingMaintenance = false;
     function previewMaintenanceOverlay() {
       const maintOverlay = document.getElementById("maintenance-overlay");
       if (!maintOverlay) return;
+      isPreviewingMaintenance = true;
       document.body.classList.remove("is-admin");
       maintOverlay.classList.add("active");
-      showToast("👁️ กำลังแสดงตัวอย่างหน้าปิดปรับปรุง (กดปุ่มเข้าสู่ระบบแอดมินด้านล่างเพื่อกลับ)");
+      const exitBtn = document.getElementById("btn-exit-maint-preview");
+      if (exitBtn) exitBtn.style.display = "inline-flex";
+      showToast("👁️ กำลังแสดงตัวอย่างหน้าปิดปรับปรุง");
+    }
+    function exitMaintenancePreview() {
+      isPreviewingMaintenance = false;
+      const maintOverlay = document.getElementById("maintenance-overlay");
+      if (maintOverlay) maintOverlay.classList.remove("active");
+      const exitBtn = document.getElementById("btn-exit-maint-preview");
+      if (exitBtn) exitBtn.style.display = "none";
+      if (isAdmin) document.body.classList.add("is-admin");
+      showToast("✅ กลับสู่หน้าผู้ดูแลระบบแล้ว");
     }
 
     function populateSettingsForm() {
@@ -7487,19 +7587,26 @@
       setVal("cfg-sfx-enabled", String(s.sfxEnabled !== false));
       setVal("cfg-sfx-pack", s.sfxPack || "modern");
       setVal("cfg-sfx-volume", s.sfxVolume || 70);
+      if (document.getElementById("val-sfx-vol")) document.getElementById("val-sfx-vol").textContent = s.sfxVolume || 70;
       setVal("cfg-bgm-enabled", String(!!s.bgmEnabled));
-      setVal("cfg-bgm-autoplay", String(!!s.bgmAutoplay));
+      setVal("cfg-bgm-autoplay", getNormalizedBgmMode(s.bgmAutoplay));
       setVal("cfg-bgm-title", s.bgmTitle || "Calm Study Ambient");
       setVal("cfg-bgm-source-type", s.bgmSourceType || "synth_lofi");
       setVal("cfg-bgm-url", s.bgmUrl || "");
       setVal("cfg-bgm-volume", s.bgmVolume || 35);
+      if (document.getElementById("val-bgm-vol")) document.getElementById("val-bgm-vol").textContent = s.bgmVolume || 35;
       onBgmSourceTypeChange();
 
-      setVal("cfg-aurora-enabled", String(!!s.auroraEnabled));
+      const auroraVal = (s.auroraEnabled === "overlay_only") ? "overlay_only" : (s.auroraEnabled === true || s.auroraEnabled === "true" ? "true" : "false");
+      setVal("cfg-aurora-enabled", auroraVal);
       setVal("cfg-aurora-c1", s.auroraColor1 || "#10b981");
       setVal("cfg-aurora-c2", s.auroraColor2 || "#06b6d4");
       setVal("cfg-aurora-c3", s.auroraColor3 || "#8b5cf6");
       setVal("cfg-aura-mode", s.auraMode || "none");
+      setVal("cfg-aura-c1", s.auraColor1 || "#10b981");
+      setVal("cfg-aura-c2", s.auraColor2 || "#0284c7");
+      setVal("cfg-aura-size", s.auraSize ?? 36);
+      if (document.getElementById("val-aura-size")) document.getElementById("val-aura-size").textContent = s.auraSize ?? 36;
       setVal("cfg-festival", s.festival || "none");
       setVal("cfg-custom-emojis", s.customEmojis || "❄️ ❅ ❆");
       setVal("cfg-effect-dir", s.effectDirection || "fall");
@@ -7583,17 +7690,21 @@
       s.sfxPack = getVal("cfg-sfx-pack") || "modern";
       s.sfxVolume = Number(getVal("cfg-sfx-volume")) || 70;
       s.bgmEnabled = getVal("cfg-bgm-enabled") === "true";
-      s.bgmAutoplay = getVal("cfg-bgm-autoplay") === "true";
+      s.bgmAutoplay = getNormalizedBgmMode(getVal("cfg-bgm-autoplay"));
       s.bgmTitle = getVal("cfg-bgm-title")?.trim() || "Calm Study Ambient";
       s.bgmSourceType = getVal("cfg-bgm-source-type") || "synth_lofi";
       s.bgmUrl = (getVal("cfg-bgm-url") || "").trim();
       s.bgmVolume = Number(getVal("cfg-bgm-volume")) || 35;
 
-      s.auroraEnabled = getVal("cfg-aurora-enabled") === "true";
+      const rawAurora = getVal("cfg-aurora-enabled");
+      s.auroraEnabled = (rawAurora === "overlay_only") ? "overlay_only" : (rawAurora === "true" ? "true" : "false");
       s.auroraColor1 = getVal("cfg-aurora-c1") || "#10b981";
       s.auroraColor2 = getVal("cfg-aurora-c2") || "#06b6d4";
       s.auroraColor3 = getVal("cfg-aurora-c3") || "#8b5cf6";
       s.auraMode = getVal("cfg-aura-mode") || "none";
+      s.auraColor1 = getVal("cfg-aura-c1") || "#10b981";
+      s.auraColor2 = getVal("cfg-aura-c2") || "#0284c7";
+      s.auraSize = Number(getVal("cfg-aura-size")) || 36;
       s.festival = getVal("cfg-festival");
       s.customEmojis = getVal("cfg-custom-emojis")?.trim() || "❄️ ❅ ❆";
       s.effectDirection = getVal("cfg-effect-dir");
@@ -7633,8 +7744,12 @@
 
       bgmUserPaused = false;
       applyAllSettings();
-      if (s.bgmEnabled && s.bgmAutoplay && !isMuted) {
+      const isOnHomeNow = !!document.getElementById("page-home")?.classList.contains("active");
+      const bgmMode = getNormalizedBgmMode(s.bgmAutoplay);
+      if (s.bgmEnabled && !isMuted && (bgmMode === "true" || (bgmMode === "home_only" && isOnHomeNow))) {
         startBgmPlayback(false);
+      } else if (!s.bgmEnabled || (bgmMode === "home_only" && !isOnHomeNow)) {
+        pauseBgmPlayback(false);
       }
       saveData(true);
       playSound("success");
@@ -7702,15 +7817,20 @@
       syncAdaptiveVideos();
 
       const auroraLayer = document.getElementById("global-aurora-layer");
+      const auroraModeVal = (s.auroraEnabled === "overlay_only") ? "overlay_only" : (s.auroraEnabled === true || s.auroraEnabled === "true" ? "true" : "false");
       if (auroraLayer) {
         root.style.setProperty("--aurora-c1", s.auroraColor1 || "#10b981");
         root.style.setProperty("--aurora-c2", s.auroraColor2 || "#06b6d4");
         root.style.setProperty("--aurora-c3", s.auroraColor3 || "#8b5cf6");
-        auroraLayer.classList.toggle("active", !!s.auroraEnabled && !devicePrefs.lowSpec);
+        auroraLayer.classList.toggle("active", (auroraModeVal === "true" || auroraModeVal === "overlay_only") && !devicePrefs.lowSpec);
       }
+      document.body.classList.toggle("aurora-borders-active", auroraModeVal === "true" && !devicePrefs.lowSpec);
 
       const auraFrame = document.getElementById("screen-aura-frame");
       if (auraFrame) {
+        root.style.setProperty("--aura-color-1", s.auraColor1 || "#10b981");
+        root.style.setProperty("--aura-color-2", s.auraColor2 || "#0284c7");
+        root.style.setProperty("--aura-size", `${Number(s.auraSize) || 36}px`);
         auraFrame.className = "";
         if (s.auraMode && s.auraMode !== "none" && !devicePrefs.lowSpec) {
           auraFrame.classList.add("active", "aura-" + s.auraMode);
@@ -7727,9 +7847,13 @@
       if (bgmPlayer) {
         if (s.bgmEnabled) {
           bgmPlayer.classList.add("visible");
-          document.getElementById("ui-bgm-title").textContent = s.bgmTitle || "เพลงพื้นหลัง";
-          if (s.bgmAutoplay && !isBgmPlaying && !isMuted && !bgmUserPaused) {
+          updateBgmWidgetUI(isBgmPlaying);
+          const bgmMode = getNormalizedBgmMode(s.bgmAutoplay);
+          const isOnHomeNow = !!document.getElementById("page-home")?.classList.contains("active");
+          if (shouldAutoPlayBgmNow() && !isBgmPlaying) {
             startBgmPlayback(true);
+          } else if (bgmMode === "home_only" && !isOnHomeNow && isBgmPlaying) {
+            pauseBgmPlayback(false);
           }
         } else {
           bgmPlayer.classList.remove("visible");
@@ -7793,6 +7917,45 @@
 
       updateEntryGateUI();
       startFestivalEffect();
+    }
+
+
+    function previewLiveLightingSettings() {
+      const root = document.documentElement;
+      const getVal = id => document.getElementById(id)?.value;
+      const auroraModeVal = getVal("cfg-aurora-enabled") || "false";
+      const auraModeVal = getVal("cfg-aura-mode") || "none";
+      const c1 = getVal("cfg-aurora-c1") || "#10b981";
+      const c2 = getVal("cfg-aurora-c2") || "#06b6d4";
+      const c3 = getVal("cfg-aurora-c3") || "#8b5cf6";
+      const op = Number(getVal("cfg-aurora-opacity") || 45);
+      const spd = Number(getVal("cfg-aurora-speed") || 12);
+      const ac1 = getVal("cfg-aura-c1") || "#10b981";
+      const ac2 = getVal("cfg-aura-c2") || "#0284c7";
+      const asize = Number(getVal("cfg-aura-size") || 36);
+
+      root.style.setProperty("--aurora-c1", c1);
+      root.style.setProperty("--aurora-c2", c2);
+      root.style.setProperty("--aurora-c3", c3);
+      root.style.setProperty("--aurora-opacity", String(op / 100));
+      root.style.setProperty("--aurora-speed", `${spd}s`);
+      root.style.setProperty("--aura-color-1", ac1);
+      root.style.setProperty("--aura-color-2", ac2);
+      root.style.setProperty("--aura-size", `${asize}px`);
+
+      const auroraLayer = document.getElementById("global-aurora-layer");
+      if (auroraLayer) {
+        auroraLayer.classList.toggle("active", (auroraModeVal === "true" || auroraModeVal === "overlay_only") && !devicePrefs.lowSpec);
+      }
+      document.body.classList.toggle("aurora-borders-active", auroraModeVal === "true" && !devicePrefs.lowSpec);
+
+      const auraFrame = document.getElementById("screen-aura-frame");
+      if (auraFrame) {
+        auraFrame.className = "";
+        if (auraModeVal !== "none" && !devicePrefs.lowSpec) {
+          auraFrame.classList.add("active", "aura-" + auraModeVal);
+        }
+      }
     }
 
     // ==================== PARTICLE ENGINE ====================
@@ -7914,10 +8077,13 @@
 
     function handleSmartHomeBgm(isOnHome) {
       const s = appState.settings;
-      if (!s.bgmEnabled) return;
-      const mode = String(s.bgmAutoplay);
+      if (!s.bgmEnabled) {
+        if (isBgmPlaying) pauseBgmPlayback(false);
+        return;
+      }
+      const mode = getNormalizedBgmMode(s.bgmAutoplay);
+      const audioEl = document.getElementById("bgm-audio-element");
       if (mode === "home_only") {
-        const audioEl = document.getElementById("bgm-audio-element");
         if (isOnHome && hasEnteredApp && document.visibilityState === "visible" && !isMuted && !bgmUserPaused) {
           if (audioEl) {
             try { audioEl.currentTime = 0; } catch (e) {}
@@ -7929,19 +8095,25 @@
             try { audioEl.currentTime = 0; } catch (e) {}
           }
         }
+      } else if (mode === "true") {
+        if (hasEnteredApp && document.visibilityState === "visible" && !isMuted && !bgmUserPaused && !isBgmPlaying) {
+          startBgmPlayback(true);
+        }
       }
     }
 
     document.addEventListener("visibilitychange", () => {
       const s = appState.settings;
       if (!s.bgmEnabled) return;
-      const isOnHome = document.getElementById("page-home")?.classList.contains("active");
+      const mode = getNormalizedBgmMode(s.bgmAutoplay);
+      const isOnHome = !!document.getElementById("page-home")?.classList.contains("active");
+      const audioEl = document.getElementById("bgm-audio-element");
       if (document.visibilityState !== "visible") {
-        pauseBgmPlayback(false);
-        const audioEl = document.getElementById("bgm-audio-element");
-        if (audioEl) { try { audioEl.currentTime = 0; } catch (e) {} }
-      } else if (String(s.bgmAutoplay) === "home_only" && isOnHome && hasEnteredApp && !isMuted && !bgmUserPaused) {
-        const audioEl = document.getElementById("bgm-audio-element");
+        if (mode === "home_only") {
+          pauseBgmPlayback(false);
+          if (audioEl) { try { audioEl.currentTime = 0; } catch (e) {} }
+        }
+      } else if (mode === "home_only" && isOnHome && hasEnteredApp && !isMuted && !bgmUserPaused) {
         if (audioEl) { try { audioEl.currentTime = 0; } catch (e) {} }
         startBgmPlayback(true);
       }
@@ -8390,27 +8562,7 @@
       _v128PlaySound(type);
     };
 
-    // 2. Smart BGM Home-Only & Visibility Auto-Pause
-    const _v128SwitchTab = switchTab;
-    switchTab = function(tabName, btnEl) {
-      _v128SwitchTab(tabName, btnEl);
-      const autoMode = String(appState.settings.bgmAutoplay);
-      if (appState.settings.bgmEnabled && autoMode === "home_only" && !isMuted) {
-        if (tabName === "home") {
-          if (!isBgmPlaying) startBgmPlayback(true);
-        } else {
-          if (isBgmPlaying) pauseBgmPlayback(false);
-        }
-      }
-    };
-    document.addEventListener("visibilitychange", () => {
-      if (String(appState.settings.bgmAutoplay) === "home_only") {
-        if (document.hidden && isBgmPlaying) pauseBgmPlayback(false);
-        else if (!document.hidden && document.getElementById("page-home")?.classList.contains("active") && appState.settings.bgmEnabled && !isMuted) {
-          startBgmPlayback(true);
-        }
-      }
-    });
+    // 2. Smart BGM Home-Only handled cleanly by unified handleSmartHomeBgm()
 
     // 3. 6 Classroom Mini-Tools Functions
     function rollClassroomDice() {
@@ -8897,13 +9049,7 @@
     };
   }
 
-  // ==================== 12 & 20. ลดความหน่วงเวลาการกดแท็บ (Fast Frame-Scheduled Tab Switch) ====================
-  if (typeof window.switchTab === "function") {
-    const _origSwitchTab = window.switchTab;
-    window.switchTab = function(tabId, btnEl) {
-      requestAnimationFrame(() => _origSwitchTab(tabId, btnEl));
-    };
-  }
+  // ==================== 12 & 20. สลับแท็บทันทีแบบไร้ความหน่วง (Synchronous Tab Switch) ====================
 
   // ==================== 13. ระบบเติมไฟ (Payment Streak Fire System) ====================
   window.recordPaymentFireEvent = function(studentId, dueDateIso) {
@@ -9014,9 +9160,7 @@
     if (_origRenderHomeSummary) _origRenderHomeSummary();
     const s = appState.settings;
     const descEl = document.getElementById("home-latest-week-desc");
-    if (descEl && s.fireEnabled !== false && s.fireBannerText && !document.getElementById("home-fire-banner")) {
-      descEl.insertAdjacentHTML("afterend", `<div id="home-fire-banner" style="margin-top:6px; padding:6px 12px; border-radius:10px; background:linear-gradient(135deg, rgba(249,115,22,0.12), rgba(239,68,68,0.1)); border:1px solid rgba(249,115,22,0.35); color:#c2410c; font-size:0.8rem; font-weight:700;">${s.fireBannerText}</div>`);
-    }
+    // Unified fire banner handled by injectFireBadgesHome()
     const keyword = (document.getElementById("home-search")?.value || "").toLowerCase();
     const cards = document.querySelectorAll("#home-member-cards > div");
     const visibleStudents = appState.students.filter(st => {
@@ -9476,8 +9620,8 @@
   };
   applyV130VisualCustomizations();
 
-  // ==================== 13 & 14. การ์ดควบคุมระบบเติมไฟ & คิวสลิปรอตรวจใน Studio ====================
-  const slipPanel = document.getElementById("studio-panel-slip-history");
+  // ==================== 13 & 14. ระบบเติมไฟและคิวสลิปรอตรวจมีแท็บเฉพาะใน Studio แล้ว ====================
+  const slipPanel = null;
   if (slipPanel && !document.getElementById("v130-fire-and-review-card")) {
     slipPanel.insertAdjacentHTML("afterbegin", `
       <div id="v130-fire-and-review-card" class="grid-2" style="margin-bottom:14px;">
@@ -10126,33 +10270,53 @@
   function computeEffectiveFireDays(studentId) {
     ensureExtendedState();
     const cfg = appState.settings.fireConfig;
-    if (!cfg.enabled) return { show: false, days: 0, extinguished: false };
+    if (!cfg || cfg.enabled === false || cfg.enabled === "false") {
+      return { show: false, days: 0, extinguished: false };
+    }
 
     const rec = appState.fireStreaks[studentId];
-    if (!rec) return { show: false, days: 0, extinguished: false };
+    const nowMs = Date.now();
 
-    if (!rec.extinguished && typeof getStudentArrearsList === "function") {
+    // Check if student has overdue arrears past 7 days grace period
+    if (typeof getStudentArrearsList === "function") {
       const arrears = getStudentArrearsList(studentId, "all", "due");
-      const nowMs = Date.now();
-      const hasExpiredArrear = arrears.some(a => a.date && (nowMs > new Date(a.date + "T00:00:00").getTime() + 7 * 86400000));
+      const hasExpiredArrear = arrears.some(a => a.date && (nowMs > new Date(a.date + "T23:59:59").getTime() + 7 * 86400000));
       if (hasExpiredArrear) {
-        rec.days = 0;
-        rec.extinguished = true;
-        rec.startDate = null;
+        if (!rec || !rec.extinguished) {
+          appState.fireStreaks[studentId] = { days: 0, startDate: null, lastPayDate: rec?.lastPayDate || null, extinguished: true };
+        }
+        return { show: true, days: 0, extinguished: true };
       }
     }
 
-    if (rec.extinguished) {
+    if (rec && rec.extinguished) {
       return { show: true, days: 0, extinguished: true };
     }
 
-    let days = Number(rec.days) || 0;
-    if (rec.startDate) {
-      const elapsed = Math.floor((Date.now() - new Date(rec.startDate + "T00:00:00").getTime()) / 86400000) + 1;
+    let days = rec ? (Number(rec.days) || 0) : 0;
+    if (rec && rec.startDate) {
+      const elapsed = Math.floor((nowMs - new Date(rec.startDate + "T00:00:00").getTime()) / 86400000) + 1;
       days = Math.max(days, elapsed);
     }
 
-    const minShow = Number(cfg.minDisplayDays) || 3;
+    // Also count consecutive on-time paid sessions in active category if no explicit streak override exists
+    if (!rec && typeof getActivePart === "function" && typeof getPaymentPaidAmount === "function") {
+      const activePart = getActivePart();
+      if (activePart) {
+        const count = Number(activePart.sessions) || 1;
+        let consecutivePaid = 0;
+        for (let i = 1; i <= count; i++) {
+          const req = getSessionRequiredAmount(activePart, i);
+          if (req <= 0) continue;
+          const paid = getPaymentPaidAmount(activePart, studentId, i);
+          if (paid >= req) consecutivePaid++;
+          else break;
+        }
+        if (consecutivePaid > 0) days = Math.max(days, consecutivePaid);
+      }
+    }
+
+    const minShow = Math.max(1, Number(cfg.minDisplayDays) || 3);
     return { show: days >= minShow, days, extinguished: false };
   }
 
@@ -10224,7 +10388,8 @@
       const no = Number(noCell.textContent.trim());
       const st = appState.students.find(s => Number(s.no) === no);
       if (!st) return;
-      const nameCell = tr.cells[2] || tr.cells[1];
+      const showCode = appState.settings.permShowContact !== false || isAdmin;
+      const nameCell = showCode ? tr.cells[2] : tr.cells[1];
       if (!nameCell || nameCell.querySelector(".fire-streak-pill")) return;
       const badge = buildFireBadgeHtml(st.id);
       if (badge) nameCell.insertAdjacentHTML("beforeend", `<div style="margin-top:4px;">${badge}</div>`);
@@ -11365,11 +11530,12 @@
   window.uploadPromoPageImg = function (event, idx) {
     const file = event.target.files?.[0];
     if (!file) return;
+    showToast("⏳ กำลังอัปโหลดรูปหน้าประกาศเข้า Google Drive...");
     const reader = new FileReader();
     reader.onload = e => {
       const img = new Image();
-      img.onload = () => {
-        const maxD = 1000;
+      img.onload = async () => {
+        const maxD = 1100;
         let w = img.width, h = img.height;
         if (w > maxD || h > maxD) {
           if (w > h) { h = Math.round(h * maxD / w); w = maxD; }
@@ -11378,9 +11544,11 @@
         const c = document.createElement("canvas");
         c.width = w; c.height = h;
         c.getContext("2d").drawImage(img, 0, 0, w, h);
+        const dataUrl = typeof encodeHighQualityImage === "function" ? encodeHighQualityImage(c, 0.88) : c.toDataURL("image/jpeg", 0.85);
+        const driveUrl = typeof uploadImageToDrive === "function" ? await uploadImageToDrive(dataUrl, "promoPage") : null;
         const inp = document.querySelector(`.promo-pg-img[data-idx="${idx}"]`);
-        if (inp) inp.value = c.toDataURL("image/jpeg", 0.85);
-        showToast("🖼️ อัปโหลดรูปหน้าประกาศเรียบร้อย");
+        if (inp) inp.value = driveUrl || dataUrl;
+        showToast(driveUrl ? "✅ อัปโหลดรูปหน้าประกาศเข้า Drive เรียบร้อย" : "🖼️ แนบรูปหน้าประกาศเรียบร้อย");
       };
       img.src = e.target.result;
     };
@@ -11545,9 +11713,11 @@
       return `
         <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 6px; border-bottom:1px solid var(--border-color); gap:8px;">
           <div><strong>${st.no}. ${st.name}</strong> <span style="font-size:0.78rem; color:var(--text-muted);">(${badge})</span></div>
-          <div style="display:flex; gap:4px;">
-            <button type="button" class="btn btn-outline btn-sm" onclick="adjustStudentFire(${st.id}, 3)">+3 วัน</button>
-            <button type="button" class="btn btn-danger btn-sm" onclick="resetStudentFire(${st.id})">รีเซ็ต</button>
+          <div style="display:flex; gap:4px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" style="padding:3px 7px; font-size:0.74rem;" onclick="adjustStudentFire(${st.id}, 1)">+1 วัน</button>
+            <button type="button" class="btn btn-outline btn-sm" style="padding:3px 7px; font-size:0.74rem;" onclick="adjustStudentFire(${st.id}, 3)">+3 วัน</button>
+            <button type="button" class="btn btn-warning btn-sm" style="padding:3px 7px; font-size:0.74rem;" onclick="extinguishStudentFire(${st.id})">💨 ดับไฟ</button>
+            <button type="button" class="btn btn-danger btn-sm" style="padding:3px 7px; font-size:0.74rem;" onclick="resetStudentFire(${st.id})">รีเซ็ต</button>
           </div>
         </div>`;
     }).join("");
@@ -11598,8 +11768,14 @@
     renderFireAdminPanel();
   };
 
+  window.extinguishStudentFire = function (studentId) {
+    appState.fireStreaks[studentId] = { days: 0, startDate: null, lastPayDate: null, extinguished: true };
+    saveData(true);
+    renderFireAdminPanel();
+    showToast("💨 ตั้งค่าสถานะไฟดับเรียบร้อย");
+  };
   window.resetStudentFire = function (studentId) {
-    delete appState.fireStreaks[studentId];
+    appState.fireStreaks[studentId] = { days: 0, startDate: null, lastPayDate: null, extinguished: false };
     saveData(true);
     renderFireAdminPanel();
     showToast("🔄 รีเซ็ตไฟของนักเรียนเรียบร้อย");
@@ -12518,26 +12694,28 @@
 </script>
 <script id="cf-realtime-autosync-fix">
 (function () {
-  // 1. สร้างลายเซ็นข้อมูล (Hash) ที่ครอบคลุมทั้งการเงิน รายชื่อ และการตั้งค่าหน้าเว็บทั้งหมด
+  // 1. สร้างลายเซ็นข้อมูล (Hash) ที่ครอบคลุมครบทุกส่วน (การเงิน ยอดชำระ สลิป คิวรอตรวจ ระบบไฟ รายชื่อ การตั้งค่า)
   function buildStateSignature(data) {
     if (!data) return "";
     return JSON.stringify({
       ts: Number(data.lastModified || 0),
       st: (data.students || []).length,
-      stSample: (data.students || []).map(s => `${s.id}:${s.name}:${s.nickname}:${s.role}:${s.customBadge}`).join("|"),
-      pt: (data.parts || []).length,
-      pay: Object.keys(data.payments || {}).length,
-      payHash: Object.entries(data.payments || {}).filter(([, v]) => v).map(([k]) => k).sort().join(","),
+      stSample: (data.students || []).map(s => `${s.id}:${s.no}:${s.studentCode}:${s.name}:${s.nickname}:${s.role}:${s.customBadge}:${s.email || ""}:${s.note || ""}`).join("|"),
+      pt: (data.parts || []).map(p => `${p.id}:${p.title}:${p.sessions}:${p.amountPerSession}:${p.visible !== false}`).join("|"),
+      payHash: Object.entries(data.payments || {}).filter(([, v]) => v).map(([k, v]) => `${k}=${JSON.stringify(v)}`).sort().join(","),
+      slips: Object.keys(data.verifiedSlips || {}).length,
+      pendingSlips: (data.pendingSlips || []).map(p => `${p.id}:${p.status}`).join(","),
+      fireStreaks: data.fireStreaks || {},
       tx: (data.transactions || []).length,
       txSum: (data.transactions || []).reduce((acc, t) => acc + Number(t.amount || 0), 0),
-      rep: (data.issueReports || []).length,
+      rep: (data.issueReports || []).map(r => `${r.id}:${r.resolved}`).join(","),
       pn: (data.patchNotes || []).length,
       poll: data.poll || {},
       cfg: data.settings || {}
     });
   }
 
-  // 2. เขียนทับฟังก์ชัน pullFromGoogleSheets ให้รองรับ Auto-Sync เบื้องหลังและแก้ปัญหาเวลาเครื่องไม่ตรงกัน
+  // 2. เขียนทับฟังก์ชัน pullFromGoogleSheets ให้ซิงค์ครบทุกโมดูลและป้องกันข้อมูลเก่าทับข้อมูลใหม่
   window.pullFromGoogleSheets = async function (silent = false, isInitialLoad = false) {
     const targetUrl = (appState.gasUrl || EMBEDDED_GAS_URL || "").trim();
     if (!targetUrl || isPushing || isPulling || pendingPushAgain) return;
@@ -12585,14 +12763,15 @@
         const remoteSig = buildStateSignature(data);
         const currentSig = buildStateSignature(appState);
 
-        // ป้องกันการเขียนทับข้อมูลใหม่กว่าที่เครื่องนี้เพิ่งบันทึกและกำลังรอคิวส่ง
-        if (!isInitialLoad && localTs > remoteTs && (localTs - remoteTs) < 8000 && currentSig === lastKnownServerHash) {
+        // ป้องกันการเขียนทับข้อมูลใหม่กว่าที่เครื่องนี้เพิ่งบันทึกและกำลังซิงค์ขึ้นเซิร์ฟเวอร์
+        if (!isInitialLoad && localTs > remoteTs && (localTs - remoteTs) < 15000 && currentSig !== lastKnownServerHash) {
           setSyncStatus("synced", "ระบบพร้อมใช้งาน");
           return;
         }
 
         // ถ้าข้อมูลตรงกับฐานข้อมูลกลางอยู่แล้ว ไม่ต้อง Re-render ซ้ำให้กระตุก
-        if (remoteSig === currentSig && remoteSig === lastKnownServerHash) {
+        if (remoteSig === currentSig) {
+          lastKnownServerHash = remoteSig;
           setSyncStatus("synced", "ระบบพร้อมใช้งาน");
           if (!silent) showToast("ℹ️ ข้อมูลเป็นเวอร์ชันล่าสุดอยู่แล้ว");
           return;
@@ -12604,6 +12783,8 @@
         if (Array.isArray(data.parts) && data.parts.length > 0) appState.parts = data.parts;
         appState.payments = data.payments || {};
         appState.verifiedSlips = data.verifiedSlips || {};
+        if (Array.isArray(data.pendingSlips)) appState.pendingSlips = data.pendingSlips;
+        if (data.fireStreaks && typeof data.fireStreaks === "object") appState.fireStreaks = data.fireStreaks;
         appState.issueReports = data.issueReports || [];
         appState.auditLogs = data.auditLogs || [];
         if (data.poll) appState.poll = data.poll;
