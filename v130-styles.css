@@ -1,0 +1,297 @@
+/* ==========================================================================
+   Class Fund V1.3.0 — Modular Upgrade Stylesheet (Part 1 of 3)
+   Non-destructive overlay for Responsive UI, Dark Contrast, Sticky Columns,
+   New Collection Toolbar, SMTE Portal, Financial Calendar & Admin Customizer
+   ========================================================================== */
+
+:root {
+  --v130-smte-color: #6366f1;
+  --v130-calendar-color: #0ea5e9;
+  --v130-wallet-color: #10b981;
+  --v130-queue-color: #f59e0b;
+  --v130-receipt-color: #14b8a6;
+  --v130-anim-speed: 0.24s;
+}
+
+/* 1. Contrast Protection for Dark Mode, Banners & Aurora */
+.hero-banner,
+.hero-banner.has-cover,
+.hero-banner.has-video {
+  position: relative;
+  isolation: isolate;
+}
+.hero-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.62) 0%, rgba(15, 23, 42, 0.35) 55%, rgba(15, 23, 42, 0.55) 100%) !important;
+  z-index: 1 !important;
+  pointer-events: none;
+  border-radius: inherit;
+}
+.hero-banner h2,
+.hero-banner p,
+.hero-banner span {
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+body.theme-dark .card,
+body.theme-dark .stat-card,
+body.theme-dark .active-part-bar {
+  background: rgba(15, 23, 42, 0.92) !important;
+  color: #f1f5f9 !important;
+  border-color: rgba(148, 163, 184, 0.28) !important;
+}
+body.theme-dark .arrear-chip { background: rgba(220, 38, 38, 0.28); color: #fecaca; border: 1px solid rgba(248, 113, 113, 0.4); }
+body.theme-dark .arrear-chip.partial-chip { background: rgba(217, 119, 6, 0.28); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.4); }
+body.theme-dark .role-badge { background: rgba(2, 132, 199, 0.28); color: #bae6fd; border-color: rgba(56, 189, 248, 0.45); }
+body.theme-dark .title-badge-custom { background: rgba(245, 158, 11, 0.26); color: #fef08a; border-color: #f59e0b; }
+
+/* 2. Improved Collection Page (Sticky Columns + Quick UX Bar + Saving Lock) */
+.v130-collect-modern-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  border-radius: 14px;
+  background: var(--surface-soft);
+  border: 1.5px solid var(--border-color);
+}
+.v130-collect-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.v130-mini-kpi {
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.v130-mini-kpi .k-lbl { font-size: 0.75rem; color: var(--text-muted); }
+.v130-mini-kpi .k-val { font-size: 1.15rem; font-weight: 800; margin-top: 2px; }
+
+#page-collect .table-responsive {
+  position: relative;
+  overflow-x: auto;
+  max-height: 70vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+#page-collect thead th {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+}
+#page-collect th.cf-col-no,
+#page-collect td.cf-col-no {
+  position: sticky;
+  left: 0;
+  z-index: 6;
+  min-width: 52px;
+  width: 52px;
+  text-align: center;
+  background: var(--table-bg, #ffffff);
+}
+#page-collect th.cf-col-name,
+#page-collect td.cf-col-name {
+  position: sticky;
+  left: 52px;
+  z-index: 6;
+  min-width: 155px;
+  background: var(--table-bg, #ffffff);
+  box-shadow: 6px 0 12px -6px rgba(15, 23, 42, 0.25);
+}
+#page-collect thead th.cf-col-no,
+#page-collect thead th.cf-col-name {
+  z-index: 9;
+  background: var(--table-head-bg, #f8fafc);
+}
+body.theme-dark #page-collect td.cf-col-no,
+body.theme-dark #page-collect td.cf-col-name { background: #1e293b; color: #f8fafc; }
+body.theme-dark #page-collect thead th.cf-col-no,
+body.theme-dark #page-collect thead th.cf-col-name { background: #0f172a; color: #f8fafc; }
+
+.session-box.is-saving {
+  opacity: 0.72;
+  pointer-events: none;
+  outline: 2px dashed var(--primary);
+  animation: v130Pulse 0.8s infinite alternate;
+}
+@keyframes v130Pulse {
+  from { transform: scale(0.97); }
+  to { transform: scale(1.03); }
+}
+
+/* 3. Offline Queue Indicator Pill */
+#v130-offline-queue-pill {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 99px;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1.5px solid #f59e0b;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+#v130-offline-queue-pill.visible { display: inline-flex; }
+
+/* 4. Privacy Export Masking */
+.v130-mask-totals .v130-export-total-val,
+.v130-mask-totals #doc-collect-total { filter: blur(6px); user-select: none; }
+.v130-mask-emails .v130-email-col { display: none !important; }
+.v130-mask-account .v130-account-text { letter-spacing: 1px; }
+
+/* 5. SMTE Gate Button & Portal */
+.btn-entry-smte {
+  width: 100%;
+  margin-top: 10px;
+  padding: 13px 20px;
+  font-size: 0.98rem;
+  font-weight: 700;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--v130-smte-color), #4f46e5);
+  color: #ffffff;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 10px 24px -6px rgba(79, 70, 229, 0.45);
+  transition: transform var(--v130-anim-speed) ease, filter var(--v130-anim-speed) ease;
+  font-family: inherit;
+}
+.btn-entry-smte:hover { transform: translateY(-2px); filter: brightness(1.06); }
+
+/* 6. Slip Queue Cards & Strict Diagnostics */
+.v130-slip-card {
+  border: 1.5px solid var(--border-color);
+  border-radius: 14px;
+  padding: 14px;
+  background: var(--surface-elevated);
+  margin-bottom: 12px;
+  display: grid;
+  grid-template-columns: 110px 1fr auto;
+  gap: 14px;
+  align-items: start;
+}
+.v130-slip-thumb {
+  width: 110px;
+  height: 140px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1.5px solid var(--border-color);
+  cursor: zoom-in;
+}
+.v130-diag-box {
+  border-radius: 12px;
+  padding: 12px 14px;
+  text-align: left;
+  font-size: 0.84rem;
+  line-height: 1.55;
+  margin-top: 10px;
+}
+.v130-diag-ok { background: #ecfdf5; border: 1.5px solid #10b981; color: #065f46; }
+.v130-diag-warn { background: #fffbeb; border: 1.5px solid #f59e0b; color: #92400e; }
+.v130-diag-err { background: #fef2f2; border: 1.5px solid #ef4444; color: #991b1b; }
+
+/* 7. Financial Calendar Grid */
+.v130-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+.v130-cal-head {
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 6px 2px;
+  color: var(--text-muted);
+}
+.v130-cal-cell {
+  min-height: 82px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 6px;
+  background: var(--surface-elevated);
+  font-size: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.v130-cal-cell.today { border: 2px solid var(--primary); }
+.v130-cal-tag {
+  font-size: 0.68rem;
+  padding: 2px 5px;
+  border-radius: 6px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.v130-cal-tag.collect { background: #dcfce7; color: #166534; }
+.v130-cal-tag.deadline { background: #fee2e2; color: #991b1b; }
+.v130-cal-tag.activity { background: #e0f2fe; color: #075985; }
+
+/* 8. Receipt Paper Card (Student Self-Service) */
+.v130-receipt-paper {
+  border: 2px dashed var(--v130-receipt-color);
+  border-radius: 16px;
+  padding: 16px;
+  background: var(--surface-elevated);
+  position: relative;
+}
+.v130-badge-consistency {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 99px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+  color: #065f46;
+  border: 1px solid #10b981;
+}
+
+/* 9. Cash vs Bank & Wallet Split Cards */
+.v130-wallet-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.v130-wallet-card {
+  border-radius: 14px;
+  padding: 14px 16px;
+  border: 1.5px solid var(--border-color);
+  background: var(--surface-elevated);
+}
+
+/* 10. Responsive Mobile & Tablet Refinements */
+@media (max-width: 768px) {
+  .v130-slip-card { grid-template-columns: 1fr; }
+  .v130-slip-thumb { width: 100%; height: 180px; }
+  .v130-cal-cell { min-height: 62px; padding: 4px; }
+  #page-collect td.cf-col-name,
+  #page-collect th.cf-col-name {
+    min-width: 128px;
+    max-width: 155px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .modal-box {
+    max-height: 90dvh;
+    padding: 16px;
+    border-radius: 20px;
+  }
+  .v130-collect-modern-bar { flex-direction: column; align-items: stretch; }
+}

@@ -1784,6 +1784,150 @@
     .col-show-checklist { display: none; }
 
   </style>
+ <style id="cf-v130-round1-styles">
+  #page-collect .table-responsive {
+    position: relative;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  #page-collect .cf-col-no,
+  #page-collect .cf-col-name {
+    position: sticky;
+    background: var(--surface, #ffffff);
+    z-index: 2;
+  }
+  #page-collect .cf-col-no {
+    left: 0;
+    width: 52px;
+    min-width: 52px;
+    max-width: 52px;
+    text-align: center;
+  }
+  #page-collect .cf-col-name {
+    left: 52px;
+    min-width: 155px;
+    box-shadow: 5px 0 10px -6px rgba(15, 23, 42, 0.24);
+  }
+  #page-collect thead th.cf-col-no,
+  #page-collect thead th.cf-col-name {
+    z-index: 5;
+    background: var(--surface-soft, #f1f5f9);
+  }
+  body.theme-dark #page-collect .cf-col-no,
+  body.theme-dark #page-collect .cf-col-name {
+    background: var(--surface-elevated, #1e293b);
+    color: #f8fafc;
+  }
+  body.theme-dark #page-collect thead th.cf-col-no,
+  body.theme-dark #page-collect thead th.cf-col-name {
+    background: #0f172a;
+    color: #e2e8f0;
+  }
+  .hero-banner { position: relative; isolation: isolate; }
+  .hero-banner::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.45), rgba(15, 23, 42, 0.18));
+    pointer-events: none;
+    z-index: -1;
+    border-radius: inherit;
+  }
+  body.theme-dark .badge,
+  body.theme-dark .streak-dead-badge {
+    background: #334155;
+    color: #f1f5f9;
+  }
+  .session-box.is-saving {
+    opacity: 0.65;
+    pointer-events: none;
+    position: relative;
+    outline: 2px dashed var(--primary, #059669);
+    animation: cfR1Pulse 0.9s infinite alternate;
+  }
+  @keyframes cfR1Pulse {
+    from { filter: brightness(1); }
+    to { filter: brightness(1.12); }
+  }
+  .cf-ocr-confirm-card {
+    background: var(--surface-elevated, #ffffff);
+    color: var(--text-main, #0f172a);
+    border: 2px solid var(--primary, #059669);
+    border-radius: 14px;
+    padding: 14px;
+    text-align: left;
+    box-shadow: 0 10px 24px -10px rgba(15, 23, 42, 0.25);
+  }
+  body.theme-dark .cf-ocr-confirm-card { background: #1e293b; color: #f8fafc; }
+  .cf-check-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    border-radius: 99px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    margin: 2px 4px 2px 0;
+  }
+  .cf-check-ok { background: #dcfce7; color: #166534; }
+  .cf-check-warn { background: #fef3c7; color: #92400e; }
+  .cf-check-err { background: #fee2e2; color: #991b1b; }
+  .cf-queue-filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .cf-queue-status-badge { display: inline-block; padding: 2px 9px; border-radius: 99px; font-size: 0.72rem; font-weight: 700; }
+  .cf-st-pending { background: #fef3c7; color: #92400e; }
+  .cf-st-hold { background: #e0f2fe; color: #075985; }
+  .cf-st-approved { background: #dcfce7; color: #166534; }
+  .cf-st-rejected { background: #fee2e2; color: #991b1b; }
+  #part-shrink-warning {
+    display: none;
+    background: #fef2f2;
+    color: #991b1b;
+    border: 1.5px solid #ef4444;
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 12px;
+    font-size: 0.84rem;
+    line-height: 1.55;
+  }
+  body.theme-dark #part-shrink-warning { background: rgba(153, 27, 27, 0.25); color: #fecaca; }
+  .cf-r1-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    z-index: 99990;
+  }
+  .cf-r1-modal-backdrop.open { display: flex; }
+  .cf-r1-modal-box {
+    width: 100%;
+    max-width: 560px;
+    max-height: 88vh;
+    overflow-y: auto;
+    background: var(--surface-elevated, #ffffff);
+    color: var(--text-main, #0f172a);
+    border: 1.5px solid var(--border-color, #cbd5e1);
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 24px 60px -12px rgba(15, 23, 42, 0.45);
+  }
+  body.theme-dark .cf-r1-modal-box { background: #1e293b; color: #f8fafc; border-color: #334155; }
+  @media (max-width: 768px) {
+    #page-collect .cf-col-name {
+      min-width: 132px;
+      max-width: 165px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cf-r1-modal-backdrop { align-items: flex-end; padding: 0; }
+    .cf-r1-modal-box { border-radius: 20px 20px 0 0; max-height: 86vh; }
+  }
+</style> 
+<link rel="stylesheet" href="./v130-styles.css?v=1.3.0">
 </head>
 <body class="anim-card-hover">
   <div id="bg-tint-overlay"></div>
@@ -5194,7 +5338,505 @@
       } finally {
         isPulling = false;
       }
+    }window.CF_R1 = (function () {
+      const DEVICE_ID_KEY = "class_fund_v130_device_id";
+      const SAFE_CHAR_LIMIT = 48500;
+      const IMG_SETTING_KEYS = [
+        "bgImage", "heroBgImage", "gateBgImage", "qrImage",
+        "logoImage", "maintLogoImage", "maintBgImage"
+      ];
+      const PRESET_SLIP_REASONS = [
+        "ยอดเงินไม่ตรงกับยอดที่ต้องชำระ",
+        "ชื่อ/เลขบัญชีผู้รับไม่ตรงกับบัญชีห้องเรียน",
+        "วัน-เวลาที่โอนผิดปกติหรือเก่าเกินกำหนด",
+        "ภาพสลิปไม่ชัดหรือถูกตัดขอบ",
+        "สลิปซ้ำกับรายการที่เคยส่งแล้ว"
+      ];
+
+      function esc(val) {
+        return String(val === undefined || val === null ? "" : val)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function getDeviceId() {
+        let id = "";
+        try { id = localStorage.getItem(DEVICE_ID_KEY) || ""; } catch (e) {}
+        if (!id) {
+          id = "dev_" + Math.random().toString(36).slice(2, 8) + "_" + Date.now().toString(36);
+          try { localStorage.setItem(DEVICE_ID_KEY, id); } catch (e) {}
+        }
+        return id;
+      }
+
+      function ensureState() {
+        if (!appState.settings || typeof appState.settings !== "object") appState.settings = {};
+        if (!Array.isArray(appState.pendingSlips)) appState.pendingSlips = [];
+        if (!appState.verifiedSlips || typeof appState.verifiedSlips !== "object") appState.verifiedSlips = {};
+        if (typeof appState.version !== "number" || !Number.isFinite(appState.version)) {
+          appState.version = Number(appState.lastModified) > 0 ? 1 : 0;
+        }
+        if (!appState.updatedByDevice) appState.updatedByDevice = getDeviceId();
+        if (appState.settings.slipMaxAgeDays === undefined) appState.settings.slipMaxAgeDays = 14;
+        if (appState.settings.strictQrVerify === undefined) appState.settings.strictQrVerify = true;
+      }
+
+      function closeModalR1() {
+        const el = document.getElementById("cf-r1-dialog");
+        if (el) el.classList.remove("open");
+      }
+
+      function openModal(title, bodyHtml, footerHtml) {
+        let backdrop = document.getElementById("cf-r1-dialog");
+        if (!backdrop) {
+          backdrop = document.createElement("div");
+          backdrop.id = "cf-r1-dialog";
+          backdrop.className = "cf-r1-modal-backdrop";
+          backdrop.innerHTML = `<div class="cf-r1-modal-box" id="cf-r1-dialog-box"></div>`;
+          backdrop.addEventListener("click", (e) => {
+            if (e.target === backdrop) closeModalR1();
+          });
+          document.body.appendChild(backdrop);
+        }
+        const box = document.getElementById("cf-r1-dialog-box");
+        box.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+            <h3 style="margin:0; font-size:1.05rem;">${title}</h3>
+            <button type="button" class="btn btn-outline btn-sm" id="cf-r1-dialog-close">✕</button>
+          </div>
+          <div style="font-size:0.88rem; line-height:1.55;">${bodyHtml}</div>
+          <div style="display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; margin-top:16px;">${footerHtml || ""}</div>
+        `;
+        document.getElementById("cf-r1-dialog-close").onclick = closeModalR1;
+        backdrop.classList.add("open");
+        return backdrop;
+      }
+
+      function buildCanonicalSignature(data) {
+        if (!data) return "";
+        return JSON.stringify({
+          ver: Number(data.version || 0),
+          ts: Number(data.lastModified || 0),
+          st: (data.students || []).map(s => `${s.id}:${s.no}:${s.studentCode}:${s.name}:${s.nickname}:${s.role}:${s.customBadge}:${s.email || ""}:${s.note || ""}`).join("|"),
+          pt: (data.parts || []).map(p => `${p.id}:${p.title}:${p.sessions}:${p.amountPerSession}:${p.visible !== false}`).join("|"),
+          pay: Object.entries(data.payments || {}).filter(([, v]) => v).map(([k, v]) => `${k}=${JSON.stringify(v)}`).sort().join(","),
+          vs: Object.keys(data.verifiedSlips || {}).sort().join(","),
+          ps: (data.pendingSlips || []).map(p => `${p.id}:${p.status}:${p.detectedAmount}:${p.adminNote || ""}`).join(","),
+          fire: data.fireStreaks || {},
+          tx: (data.transactions || []).length,
+          txSum: (data.transactions || []).reduce((acc, t) => acc + Number(t.amount || 0), 0),
+          rep: (data.issueReports || []).map(r => `${r.id}:${r.resolved}`).join(","),
+          pn: (data.patchNotes || []).length,
+          poll: data.poll || {},
+          cfg: data.settings || {}
+        });
+      }
+
+      function applyRemoteState(data) {
+        lastKnownServerHash = buildCanonicalSignature(data);
+        appState.version = Number(data.version || appState.version || 0);
+        appState.updatedByDevice = data.updatedByDevice || appState.updatedByDevice;
+        appState.lastModified = Number(data.lastModified || Date.now());
+        if (Array.isArray(data.students) && data.students.length > 0) appState.students = data.students;
+        if (Array.isArray(data.parts) && data.parts.length > 0) appState.parts = data.parts;
+        appState.payments = data.payments || {};
+        appState.verifiedSlips = data.verifiedSlips || {};
+        if (Array.isArray(data.pendingSlips)) appState.pendingSlips = data.pendingSlips;
+        if (data.fireStreaks && typeof data.fireStreaks === "object") appState.fireStreaks = data.fireStreaks;
+        appState.issueReports = data.issueReports || [];
+        appState.auditLogs = data.auditLogs || [];
+        if (data.poll) appState.poll = data.poll;
+        if (Array.isArray(data.transactions)) appState.transactions = data.transactions;
+        if (Array.isArray(data.patchNotes)) appState.patchNotes = data.patchNotes;
+        if (data.settings && typeof data.settings === "object") {
+          appState.settings = { ...appState.settings, ...data.settings };
+        }
+        if (data.adminPass) appState.adminPass = data.adminPass;
+
+        if (typeof sanitizeAppState === "function") sanitizeAppState();
+        try {
+          const serialized = JSON.stringify(appState);
+          sessionStorage.setItem(STORAGE_KEY, serialized);
+          localStorage.setItem(STORAGE_KEY, serialized);
+        } catch (e) {}
+        if (typeof applyAllSettings === "function") applyAllSettings();
+        if (typeof renderAll === "function") renderAll();
+        if (typeof window.updatePendingSlipBadges === "function") window.updatePendingSlipBadges();
+      }
+
+      function showPayloadReportModal(report) {
+        if (!report || (report.omitted.length === 0 && !report.overLimit)) return;
+        const omittedList = report.omitted.map(x => `<li><code>${esc(x)}</code></li>`).join("");
+        const compText = report.compressed.length > 0
+          ? `<p><strong>รายการที่บีบอัดเพื่อลดขนาด:</strong> ${esc(report.compressed.join(", "))}</p>` : "";
+        const logText = report.truncatedLogs > 0
+          ? `<p><strong>บันทึกประวัติ (auditLogs):</strong> ส่งขึ้นเฉพาะ 20 รายการล่าสุด (เว้น ${report.truncatedLogs} รายการเก่า)</p>` : "";
+        const overText = report.overLimit
+          ? `<p style="color:#dc2626;"><strong>คำเตือน:</strong> ข้อมูลรวมยังยาว ${report.charLength.toLocaleString()} ตัวอักษร (เกินเพดาน ${SAFE_CHAR_LIMIT.toLocaleString()}) เซิร์ฟเวอร์ Google Sheets อาจปฏิเสธการบันทึก</p>` : "";
+
+        openModal(
+          "⚠️ แจ้งเตือนขนาดข้อมูลใกล้/เกินเพดาน Google Sheets",
+          `<p>เพื่อป้องกันการบันทึกข้อมูลการเงินล้มเหลว ระบบไม่ได้ลบรูปในเครื่องของคุณทิ้ง แต่จำเป็นต้องเว้นรูป base64 ต่อไปนี้ในการส่งขึ้น Google Sheets รอบนี้:</p>
+           ${omittedList ? `<ul>${omittedList}</ul>` : ""}
+           ${compText}${logText}${overText}
+           <p style="margin-top:8px; color:var(--text-muted);">คำแนะนำ: เปลี่ยนรูปขนาดใหญ่เป็นลิงก์ URL ภายนอกหรือ Google Drive เพื่อลดขนาดข้อมูล</p>`,
+          `<button type="button" class="btn btn-sm" onclick="window.CF_R1.closeModal()">รับทราบ</button>`
+        );
+      }
+
+      function showConflictModal(serverData) {
+        const localVer = Number(appState.version || 0);
+        const remoteVer = Number(serverData.version || 0);
+        const localTime = appState.lastModified ? new Date(appState.lastModified).toLocaleString("th-TH") : "-";
+        const remoteTime = serverData.lastModified ? new Date(Number(serverData.lastModified)).toLocaleString("th-TH") : "-";
+
+        openModal(
+          "⚡ ตรวจพบข้อมูลถูกแก้ไขจากอีกอุปกรณ์พร้อมกัน",
+          `<div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+            <div style="padding:10px; border:1px solid var(--border-color); border-radius:10px;">
+              <strong>เครื่องนี้</strong><br>
+              เวอร์ชัน: v${localVer}<br>
+              แก้ไขล่าสุด: ${esc(localTime)}<br>
+              ช่องชำระเงิน: ${Object.keys(appState.payments || {}).length} รายการ<br>
+              คิวสลิป: ${(appState.pendingSlips || []).length} รายการ
+            </div>
+            <div style="padding:10px; border:1px solid var(--border-color); border-radius:10px;">
+              <strong>เซิร์ฟเวอร์</strong><br>
+              เวอร์ชัน: v${remoteVer}<br>
+              แก้ไขล่าสุด: ${esc(remoteTime)}<br>
+              ช่องชำระเงิน: ${Object.keys(serverData.payments || {}).length} รายการ<br>
+              คิวสลิป: ${(serverData.pendingSlips || []).length} รายการ
+            </div>
+          </div>
+          <p>กรุณาเลือกวิธีจัดการเพื่อป้องกันข้อมูลทับกันโดยไม่ตั้งใจ:</p>`,
+          `<button type="button" class="btn btn-outline btn-sm" id="cf-conflict-pull">ดึงของเซิร์ฟเวอร์</button>
+           <button type="button" class="btn btn-warning btn-sm" id="cf-conflict-merge">รวมรายการอัตโนมัติ</button>
+           <button type="button" class="btn btn-danger btn-sm" id="cf-conflict-force">ใช้ของเครื่องนี้ทับ</button>`
+        );
+
+        document.getElementById("cf-conflict-pull").onclick = () => {
+          applyRemoteState(serverData);
+          closeModalR1();
+          showToast("✅ ดึงข้อมูลล่าสุดจากเซิร์ฟเวอร์เรียบร้อย");
+        };
+        document.getElementById("cf-conflict-merge").onclick = () => {
+          const mergedPay = { ...(serverData.payments || {}) };
+          Object.entries(appState.payments || {}).forEach(([k, v]) => {
+            if (mergedPay[k] === undefined || Number(v) > Number(mergedPay[k])) mergedPay[k] = v;
+          });
+          const psMap = new Map();
+          (serverData.pendingSlips || []).forEach(p => psMap.set(p.id, p));
+          (appState.pendingSlips || []).forEach(p => {
+            const existing = psMap.get(p.id);
+            if (!existing || (p.decidedAt && (!existing.decidedAt || p.decidedAt > existing.decidedAt))) {
+              psMap.set(p.id, p);
+            }
+          });
+          appState.payments = mergedPay;
+          appState.pendingSlips = Array.from(psMap.values()).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+          appState.verifiedSlips = { ...(serverData.verifiedSlips || {}), ...(appState.verifiedSlips || {}) };
+          appState.version = Math.max(localVer, remoteVer) + 1;
+          appState.lastModified = Date.now();
+          appState.updatedByDevice = getDeviceId();
+          closeModalR1();
+          saveData(false);
+          pushToGoogleSheets(0, true, true);
+        };
+        document.getElementById("cf-conflict-force").onclick = () => {
+          appState.version = Math.max(localVer, remoteVer) + 1;
+          appState.lastModified = Date.now();
+          appState.updatedByDevice = getDeviceId();
+          closeModalR1();
+          pushToGoogleSheets(0, true, true);
+        };
+      }
+
+      return {
+        SAFE_CHAR_LIMIT,
+        IMG_SETTING_KEYS,
+        PRESET_SLIP_REASONS,
+        esc,
+        getDeviceId,
+        ensureState,
+        openModal,
+        closeModal: closeModalR1,
+        buildCanonicalSignature,
+        applyRemoteState,
+        showPayloadReportModal,
+        showConflictModal
+      };
+    })();
+
+    async function fitPayloadUnderLimit(payload) {
+      const { SAFE_CHAR_LIMIT, IMG_SETTING_KEYS } = window.CF_R1;
+      const report = { compressed: [], omitted: [], truncatedLogs: 0, overLimit: false, charLength: 0 };
+      if (payload.settings && typeof normalizeImageUrl === "function") {
+        IMG_SETTING_KEYS.forEach(k => {
+          if (payload.settings[k]) payload.settings[k] = normalizeImageUrl(payload.settings[k]);
+        });
+      }
+
+      let jsonStr = JSON.stringify(payload);
+      if (jsonStr.length <= SAFE_CHAR_LIMIT) {
+        report.charLength = jsonStr.length;
+        return { body: jsonStr, report };
+      }
+
+      const tiers = [
+        { dim: 960, q: 0.78 },
+        { dim: 640, q: 0.62 },
+        { dim: 420, q: 0.48 },
+        { dim: 280, q: 0.38 }
+      ];
+      for (const tier of tiers) {
+        if (jsonStr.length <= SAFE_CHAR_LIMIT) break;
+        for (const k of IMG_SETTING_KEYS) {
+          if (payload.settings && payload.settings[k] && payload.settings[k].startsWith("data:")) {
+            const dim = (k === "logoImage" || k === "maintLogoImage") ? Math.min(256, tier.dim) : tier.dim;
+            payload.settings[k] = await recompressDataUrlSync(payload.settings[k], dim, tier.q);
+            if (!report.compressed.includes(`settings.${k}`)) report.compressed.push(`settings.${k}`);
+          }
+        }
+        if (Array.isArray(payload.issueReports)) {
+          for (const r of payload.issueReports) {
+            if (r.image && r.image.startsWith("data:")) {
+              r.image = await recompressDataUrlSync(r.image, Math.min(480, tier.dim), tier.q);
+              if (!report.compressed.includes("issueReports.image")) report.compressed.push("issueReports.image");
+            }
+          }
+        }
+        if (Array.isArray(payload.patchNotes)) {
+          for (const pn of payload.patchNotes) {
+            if (pn.bannerImage && pn.bannerImage.startsWith("data:")) {
+              pn.bannerImage = await recompressDataUrlSync(pn.bannerImage, Math.min(540, tier.dim), tier.q);
+              if (!report.compressed.includes("patchNotes.bannerImage")) report.compressed.push("patchNotes.bannerImage");
+            }
+          }
+        }
+        if (Array.isArray(payload.pendingSlips)) {
+          for (const ps of payload.pendingSlips) {
+            if (ps.thumb && ps.thumb.startsWith("data:")) {
+              ps.thumb = await recompressDataUrlSync(ps.thumb, Math.min(200, tier.dim), 0.45);
+              if (!report.compressed.includes("pendingSlips.thumb")) report.compressed.push("pendingSlips.thumb");
+            }
+          }
+        }
+        jsonStr = JSON.stringify(payload);
+      }
+
+      if (jsonStr.length > SAFE_CHAR_LIMIT && Array.isArray(payload.auditLogs) && payload.auditLogs.length > 20) {
+        report.truncatedLogs = payload.auditLogs.length - 20;
+        payload.auditLogs = payload.auditLogs.slice(0, 20);
+        jsonStr = JSON.stringify(payload);
+      }
+
+      if (jsonStr.length > SAFE_CHAR_LIMIT) {
+        if (Array.isArray(payload.issueReports)) {
+          payload.issueReports.forEach((r, idx) => {
+            if (r.image && r.image.startsWith("data:")) {
+              report.omitted.push(`issueReports[${idx}].image`);
+              r.image = "";
+            }
+          });
+        }
+        jsonStr = JSON.stringify(payload);
+      }
+      if (jsonStr.length > SAFE_CHAR_LIMIT) {
+        for (const k of IMG_SETTING_KEYS) {
+          if (jsonStr.length <= SAFE_CHAR_LIMIT) break;
+          if (payload.settings && payload.settings[k] && payload.settings[k].startsWith("data:")) {
+            report.omitted.push(`settings.${k}`);
+            payload.settings[k] = "";
+            jsonStr = JSON.stringify(payload);
+          }
+        }
+      }
+
+      report.charLength = jsonStr.length;
+      report.overLimit = jsonStr.length > SAFE_CHAR_LIMIT;
+      return { body: jsonStr, report };
     }
+
+    // ตรวจสอบว่าแอดมินกำลังพิมพ์หรือเปิดหน้าต่างแก้ไขอยู่หรือไม่
+    function isUserBusyEditing() {
+      const active = document.activeElement;
+      if (active && ["INPUT", "TEXTAREA", "SELECT"].includes(active.tagName)) {
+        return true;
+      }
+      if (document.querySelector(".modal-backdrop.open")) {
+        return true;
+      }
+      const studioPage = document.getElementById("page-studio");
+      if (isAdmin && studioPage && studioPage.classList.contains("active")) {
+        return true;
+      }
+      return false;
+    }
+
+    async function pushToGoogleSheets(retryCount = 0, notifyOnSuccess = false, forceOverwrite = false) {
+      window.CF_R1.ensureState();
+      const targetUrl = (appState.gasUrl || EMBEDDED_GAS_URL || "").trim();
+      if (!targetUrl) return;
+      isPushing = true;
+      pendingPushAgain = false;
+      setSyncStatus("syncing", "กำลังบันทึกข้อมูล...");
+
+      const expectedVersion = forceOverwrite ? undefined : Number(appState.version || 0);
+      const nextVersion = Number(appState.version || 0) + 1;
+
+      try {
+        const payload = {
+          expectedVersion,
+          version: nextVersion,
+          updatedByDevice: window.CF_R1.getDeviceId(),
+          forceOverwrite: !!forceOverwrite,
+          lastModified: appState.lastModified || Date.now(),
+          students: appState.students,
+          parts: appState.parts,
+          payments: appState.payments,
+          verifiedSlips: appState.verifiedSlips,
+          pendingSlips: appState.pendingSlips || [],
+          fireStreaks: appState.fireStreaks || {},
+          issueReports: appState.issueReports,
+          auditLogs: appState.auditLogs,
+          poll: appState.poll,
+          transactions: appState.transactions,
+          patchNotes: appState.patchNotes,
+          settings: { ...appState.settings },
+          adminPass: appState.adminPass
+        };
+        const { body: safeBody, report } = await fitPayloadUnderLimit(payload);
+        if (report.omitted.length > 0 || report.overLimit) {
+          window.CF_R1.showPayloadReportModal(report);
+        }
+
+        const res = await fetch(targetUrl, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: safeBody
+        });
+        const respText = await res.text();
+        let parsedResp = null;
+        try { parsedResp = JSON.parse(respText); } catch (e) {}
+
+        if (res.status === 409 || (parsedResp && parsedResp.status === "conflict")) {
+          setSyncStatus("error", "พบการแก้ไขชนกัน");
+          if (parsedResp && parsedResp.serverData) {
+            window.CF_R1.showConflictModal(parsedResp.serverData);
+          } else {
+            showToast("⚠️ พบการแก้ไขจากเครื่องอื่น กรุณากดดึงข้อมูลล่าสุดก่อนบันทึกซ้ำ");
+          }
+          return;
+        }
+
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        if (parsedResp && parsedResp.status === "error") {
+          throw new Error(parsedResp.message || "GAS Script Error");
+        }
+        if (!parsedResp && (respText.includes("Exception") || respText.includes("<!DOCTYPE html>"))) {
+          throw new Error("GAS Permission or Script Error");
+        }
+
+        appState.version = (parsedResp && Number(parsedResp.version)) ? Number(parsedResp.version) : nextVersion;
+        appState.updatedByDevice = window.CF_R1.getDeviceId();
+        lastKnownServerHash = window.CF_R1.buildCanonicalSignature(appState);
+
+        setSyncStatus("synced", "ระบบพร้อมใช้งาน");
+        if (notifyOnSuccess) showToast("✅ บันทึกข้อมูลเรียบร้อยแล้ว");
+      } catch (err) {
+        if (retryCount < 2) {
+          setTimeout(() => pushToGoogleSheets(retryCount + 1, notifyOnSuccess, forceOverwrite), 900 * (retryCount + 1));
+          return;
+        }
+        setSyncStatus("error", "ระบบขัดข้อง");
+        showToast("🚨 บันทึกข้อมูลขึ้นเซิร์ฟเวอร์ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง");
+      } finally {
+        setTimeout(() => {
+          isPushing = false;
+          if (pendingPushAgain) {
+            pendingPushAgain = false;
+            pushToGoogleSheets(0, notifyOnSuccess, false);
+          }
+        }, 450);
+      }
+    }
+
+    async function pullFromGoogleSheets(silent = false, isInitialLoad = false) {
+      window.CF_R1.ensureState();
+      const targetUrl = (appState.gasUrl || EMBEDDED_GAS_URL || "").trim();
+      if (!targetUrl || isPushing || isPulling || pendingPushAgain) return;
+      if (!isInitialLoad && isUserBusyEditing()) {
+        if (!silent) showToast("ℹ️ กรุณาบันทึกหรือปิดหน้าต่างที่กำลังกรอกข้อมูลก่อนอัปเดต");
+        return;
+      }
+
+      if (typeof navigator !== "undefined" && navigator.onLine === false) {
+        if (!silent) {
+          setSyncStatus("error", "ไม่มีการเชื่อมต่ออินเทอร์เน็ต");
+          showToast("⚠️ ไม่มีการเชื่อมต่ออินเทอร์เน็ต");
+        }
+        return;
+      }
+
+      isPulling = true;
+      if (!silent) setSyncStatus("syncing", "กำลังตรวจสอบข้อมูลล่าสุด...");
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 16000);
+
+      try {
+        const sep = targetUrl.includes("?") ? "&" : "?";
+        const res = await fetch(`${targetUrl}${sep}t=${Date.now()}`, {
+          redirect: "follow",
+          cache: "no-store",
+          signal: controller.signal
+        });
+        clearTimeout(timeoutId);
+        if (!res.ok) throw new Error("HTTP Error " + res.status);
+        const rawText = await res.text();
+        if (!rawText || rawText.trim().startsWith("<")) {
+          throw new Error("GAS returned HTML instead of JSON");
+        }
+        const data = JSON.parse(rawText);
+        consecutivePullFailures = 0;
+
+        if (data && Array.isArray(data.students) && data.students.length > 0) {
+          const remoteSig = window.CF_R1.buildCanonicalSignature(data);
+          const localSig = window.CF_R1.buildCanonicalSignature(appState);
+
+          if (remoteSig === localSig) {
+            lastKnownServerHash = remoteSig;
+            setSyncStatus("synced", "ระบบพร้อมใช้งาน");
+            if (!silent) showToast("ℹ️ ข้อมูลเป็นเวอร์ชันล่าสุดอยู่แล้ว");
+            return;
+          }
+
+          window.CF_R1.applyRemoteState(data);
+          setSyncStatus("synced", "ระบบพร้อมใช้งาน");
+          if (!silent) showToast("✅ อัปเดตข้อมูลล่าสุดเรียบร้อยแล้ว");
+        } else {
+          setSyncStatus("synced", "ระบบพร้อมใช้งาน");
+        }
+      } catch (err) {
+        clearTimeout(timeoutId);
+        consecutivePullFailures++;
+        if (!silent) {
+          setSyncStatus("error", "ระบบขัดข้อง");
+          playSound("error");
+          showToast("🚨 ไม่สามารถเชื่อมต่อฐานข้อมูลได้ กรุณาลองใหม่อีกครั้ง");
+        }
+      } finally {
+        isPulling = false;
+      }
+    }
+
+    window.forcePullFromServer = function () {
+      lastKnownServerHash = "";
+      return pullFromGoogleSheets(false, true);
+    };
 
     function manualPullSync(silent = false) {
       playSound("click");
@@ -6027,7 +6669,10 @@
         }).join("");
     }
 
+   const savingCellKeys = new Set();
+
     function renderCollectionTable() {
+      const esc = window.CF_R1.esc;
       const part = getCollectionViewPart();
       const count = Number(part.sessions) || 1;
       const showCode = appState.settings.permShowContact !== false || isAdmin;
@@ -6039,20 +6684,20 @@
 
       document.getElementById("part-info-bar").innerHTML = `
         <div>
-          <strong>📌 ${part.title}</strong> ${part.desc ? `— ${part.desc}` : ""}<br>
-          <span style="font-size: 0.8rem;">ยอดเริ่มต้น <strong>${part.amountPerSession} บาท/รอบ</strong> • จำนวน <strong>${count} รอบ</strong> • 🟢 ชำระครบ | 🟡 ชำระบางส่วน | ⬜ ยังไม่ชำระ</span>
+          <strong>📌 ${esc(part.title)}</strong> ${part.desc ? `— ${esc(part.desc)}` : ""}<br>
+          <span style="font-size: 0.8rem;">ยอดเริ่มต้น <strong>${part.amountPerSession} บาท/รอบ</strong> • จำนวน <strong>${count} รอบ</strong> • 🟢 ครบ | 🟡 บางส่วน | ⬜ ยังไม่ชำระ</span>
         </div>
         <div style="font-weight: 700; font-size: 1rem;">ยอดรวมหมวดหมู่นี้: ${partCollected.toLocaleString()} ฿</div>
       `;
 
-      let headHtml = `<th style="width: 55px;">เลขที่</th>${showCode ? `<th style="width: 95px;">รหัส</th>` : ""}<th style="min-width: 165px;">ชื่อ - นามสกุล</th>`;
+      let headHtml = `<th class="cf-col-no">เลขที่</th>${showCode ? `<th class="cf-col-code" style="width: 95px;">รหัส</th>` : ""}<th class="cf-col-name">ชื่อ - นามสกุล</th>`;
       for (let i = 1; i <= count; i++) {
         const dStr = getSessionDate(part, i);
         const req = getSessionRequiredAmount(part, i);
         const shortDate = dStr ? formatThaiDateShort(dStr) : "";
         headHtml += `
           <th style="text-align: center; min-width: 72px;">
-            <div>${getSessionLabel(part, i)}</div>
+            <div>${esc(getSessionLabel(part, i))}</div>
             <div style="font-size: 0.67rem; font-weight: 600; color: var(--primary);">${req}฿ ${shortDate ? `• ${shortDate}` : ""}</div>
           </th>`;
       }
@@ -6069,20 +6714,23 @@
           paidSum += paid;
           partArrearSum += rem;
 
+          const key = `${part.id}_${st.id}_${i}`;
+          const locked = savingCellKeys.has(key);
           const clickAttr = isAdmin ? `onclick="onCollectionCellClick(${part.id}, ${st.id}, ${i})"` : "";
           const roClass = isAdmin ? "" : "readonly";
           let boxClass = "", boxLabel = "—";
-          if (req === 0) { boxClass = "paid"; boxLabel = "ฟรี"; }
+          if (locked) { boxClass = "is-saving"; boxLabel = "⏳"; }
+          else if (req === 0) { boxClass = "paid"; boxLabel = "ฟรี"; }
           else if (paid >= req) { boxClass = "paid"; boxLabel = "✓"; }
           else if (paid > 0) { boxClass = "partial"; boxLabel = `${paid}฿`; }
 
-          cells += `<td style="text-align: center;"><span class="session-box ${boxClass} ${roClass}" ${clickAttr}>${boxLabel}</span></td>`;
+          cells += `<td style="text-align: center;"><span class="session-box ${boxClass} ${roClass}" data-cell-key="${esc(key)}" title="${locked ? "กำลังบันทึกช่องนี้..." : ""}" ${clickAttr}>${boxLabel}</span></td>`;
         }
         return `
           <tr>
-            <td><strong>${st.no}</strong></td>
-            ${showCode ? `<td style="font-size:0.8rem; color:var(--text-muted);">${st.studentCode || "-"}</td>` : ""}
-            <td><strong>${st.name}</strong> ${st.nickname ? `<span style="font-size:0.78rem; color:var(--accent);">(${st.nickname})</span>` : ""}</td>
+            <td class="cf-col-no"><strong>${esc(st.no)}</strong></td>
+            ${showCode ? `<td class="cf-col-code" style="font-size:0.8rem; color:var(--text-muted);">${esc(st.studentCode || "-")}</td>` : ""}
+            <td class="cf-col-name"><strong>${esc(st.name)}</strong> ${st.nickname ? `<span style="font-size:0.78rem; color:var(--accent);">(${esc(st.nickname)})</span>` : ""}</td>
             ${cells}
             <td style="font-weight: 700; color: var(--primary);">${paidSum.toLocaleString()} ฿</td>
             <td style="font-weight: 700; color: ${partArrearSum > 0 ? "#dc2626" : "#16a34a"};">${partArrearSum.toLocaleString()} ฿</td>
@@ -6091,26 +6739,51 @@
       }).join("");
     }
 
+    function lockAndSaveCell(key, fn) {
+      if (savingCellKeys.has(key)) {
+        showToast("⏳ กำลังบันทึกช่องนี้ กรุณารอสักครู่");
+        return;
+      }
+      savingCellKeys.add(key);
+      const el = document.querySelector(`[data-cell-key="${key}"]`);
+      if (el) { el.classList.add("is-saving"); el.textContent = "⏳"; }
+      try {
+        fn();
+        saveData(true);
+      } finally {
+        setTimeout(() => {
+          savingCellKeys.delete(key);
+          renderCollectionTable();
+        }, 450);
+      }
+    }
+
     function onCollectionCellClick(partId, studentId, sessionIdx) {
       if (!isAdmin) return;
+      const esc = window.CF_R1.esc;
+      const key = `${partId}_${studentId}_${sessionIdx}`;
+      if (savingCellKeys.has(key)) {
+        showToast("⏳ กำลังบันทึกช่องนี้ กรุณารอสักครู่");
+        return;
+      }
       const part = appState.parts.find(p => p.id === partId);
       if (!part) return;
       const req = getSessionRequiredAmount(part, sessionIdx);
       const curPaid = getPaymentPaidAmount(part, studentId, sessionIdx);
-      const key = `${partId}_${studentId}_${sessionIdx}`;
       const st = appState.students.find(s => s.id === studentId);
 
       if (collectClickMode === "partial") {
         document.getElementById("partial-pay-key").value = key;
         document.getElementById("partial-pay-required").value = req;
         document.getElementById("partial-pay-amount").value = curPaid > 0 ? curPaid : "";
-        document.getElementById("partial-pay-info").innerHTML = `<strong>${st ? st.name : ""}</strong><br>${part.title} • <strong>${getSessionLabel(part, sessionIdx)}</strong> (ยอดเต็ม ${req} บาท)`;
+        document.getElementById("partial-pay-info").innerHTML = `<strong>${esc(st ? st.name : "")}</strong><br>${esc(part.title)} • <strong>${esc(getSessionLabel(part, sessionIdx))}</strong> (ยอดเต็ม ${req} บาท)`;
         document.getElementById("partial-pay-modal").classList.add("open");
       } else {
-        if (curPaid >= req) delete appState.payments[key];
-        else appState.payments[key] = req;
-        playSound("click");
-        saveData(true);
+        lockAndSaveCell(key, () => {
+          if (curPaid >= req) delete appState.payments[key];
+          else appState.payments[key] = req;
+          playSound("click");
+        });
       }
     }
 
@@ -6124,14 +6797,27 @@
       savePartialPaymentValue(req);
     }
 
-    function savePartialPaymentValue(amount) {
+    async function savePartialPaymentValue(amount) {
       if (!isAdmin) return;
       const key = document.getElementById("partial-pay-key").value;
-      if (amount <= 0) delete appState.payments[key];
-      else appState.payments[key] = amount;
+      const req = Number(document.getElementById("partial-pay-required").value) || 0;
+      const cleanAmt = Math.max(0, Math.round(((Number(amount) || 0) + Number.EPSILON) * 100) / 100);
+
+      if (req > 0 && cleanAmt > req && typeof showGlassConfirm === "function") {
+        const ok = await showGlassConfirm({
+          title: "บันทึกยอดสูงกว่าเกณฑ์รอบ",
+          message: `ยอด ${cleanAmt.toLocaleString()} ฿ เกินยอดเกณฑ์ ${req.toLocaleString()} ฿ ของรอบนี้ ยืนยันบันทึกหรือไม่?`,
+          icon: "⚠️"
+        });
+        if (!ok) return;
+      }
+
       closeModal("partial-pay-modal");
-      playSound("success");
-      saveData(true);
+      lockAndSaveCell(key, () => {
+        if (cleanAmt <= 0) delete appState.payments[key];
+        else appState.payments[key] = cleanAmt;
+        playSound("success");
+      });
     }
 
     async function markEntirePartPaid(markAsPaid) {
@@ -7043,9 +7729,59 @@
     }
 
     // ==================== PART EDITOR ====================
+   let partDraft = { partId: null, labels: {}, dates: {}, customAmounts: {} };
+
+    function getShrinkImpact(part, newCount) {
+      const oldCount = Number(part.sessions) || 1;
+      if (newCount >= oldCount) return { affectedSessions: 0, affectedRecords: 0, affectedKeys: [] };
+      const affectedKeys = [];
+      const sessionSet = new Set();
+      Object.entries(appState.payments || {}).forEach(([k, v]) => {
+        if (!v || Number(v) <= 0) return;
+        const parts = k.split("_");
+        if (parts.length !== 3) return;
+        const [pId, , sIdx] = parts;
+        if (Number(pId) === Number(part.id) && Number(sIdx) > newCount) {
+          affectedKeys.push(k);
+          sessionSet.add(Number(sIdx));
+        }
+      });
+      return { affectedSessions: sessionSet.size, affectedRecords: affectedKeys.length, affectedKeys };
+    }
+
+    function updateShrinkWarningUI(part, newCount) {
+      let warn = document.getElementById("part-shrink-warning");
+      if (!warn) {
+        warn = document.createElement("div");
+        warn.id = "part-shrink-warning";
+        const container = document.getElementById("session-details-container");
+        if (container && container.parentNode) container.parentNode.insertBefore(warn, container);
+      }
+      const impact = getShrinkImpact(part, newCount);
+      if (impact.affectedRecords === 0) {
+        warn.style.display = "none";
+        warn.innerHTML = "";
+        return;
+      }
+      warn.style.display = "block";
+      warn.innerHTML = `
+        <strong>🚨 คำเตือน: พบข้อมูลการชำระจริงในรอบที่กำลังจะถูกตัดออก!</strong><br>
+        มีการชำระอยู่ <strong>${impact.affectedRecords} รายการ</strong> ใน <strong>${impact.affectedSessions} รอบ</strong> (รอบที่ ${newCount + 1}–${part.sessions})<br>
+        <div style="margin-top:6px; display:flex; flex-direction:column; gap:4px;">
+          <label style="cursor:pointer;"><input type="radio" name="cf-shrink-mode" value="hide" checked style="width:auto;"> ซ่อนรอบที่เกินไว้ (เก็บประวัติการชำระเดิมในฐานข้อมูล)</label>
+          <label style="cursor:pointer;"><input type="radio" name="cf-shrink-mode" value="delete" style="width:auto;"> ลบประวัติการชำระในรอบที่เกินถาวร</label>
+        </div>`;
+    }
+
     function openPartEditorModal() {
       if (!isAdmin) return;
       const part = getCollectionViewPart();
+      partDraft = {
+        partId: part.id,
+        labels: { ...(part.labels || {}) },
+        dates: { ...(part.dates || {}) },
+        customAmounts: { ...(part.customAmounts || {}) }
+      };
       document.getElementById("edit-part-title").value = part.title;
       document.getElementById("edit-part-desc").value = part.desc || "";
       document.getElementById("edit-part-amount").value = part.amountPerSession;
@@ -7056,32 +7792,57 @@
     }
 
     function renderSessionDetailsEditor(part = getCollectionViewPart()) {
+      const esc = window.CF_R1.esc;
+      if (partDraft.partId !== part.id) {
+        partDraft = {
+          partId: part.id,
+          labels: { ...(part.labels || {}) },
+          dates: { ...(part.dates || {}) },
+          customAmounts: { ...(part.customAmounts || {}) }
+        };
+      }
+      const container = document.getElementById("session-details-container");
+      container.querySelectorAll(".ses-label-inp").forEach(el => { partDraft.labels[el.dataset.idx] = el.value; });
+      container.querySelectorAll(".ses-date-inp").forEach(el => { partDraft.dates[el.dataset.idx] = el.value; });
+      container.querySelectorAll(".ses-amt-inp").forEach(el => { partDraft.customAmounts[el.dataset.idx] = Number(el.value) || 0; });
+
       const count = Math.min(50, Math.max(1, Number(document.getElementById("edit-part-sessions").value) || 1));
       const defaultAmt = Number(document.getElementById("edit-part-amount").value) || 0;
-      const container = document.getElementById("session-details-container");
-      const draftLabels = {}, draftDates = {}, draftAmts = {};
-      container.querySelectorAll(".ses-label-inp").forEach(el => { draftLabels[el.dataset.idx] = el.value; });
-      container.querySelectorAll(".ses-date-inp").forEach(el => { draftDates[el.dataset.idx] = el.value; });
-      container.querySelectorAll(".ses-amt-inp").forEach(el => { draftAmts[el.dataset.idx] = el.value; });
+
       let html = "";
       for (let i = 1; i <= count; i++) {
-        const lbl = draftLabels[i] !== undefined ? draftLabels[i] : ((part.labels && part.labels[i]) ? part.labels[i] : `รอบที่ ${i}`);
-        const dt = draftDates[i] !== undefined ? draftDates[i] : ((part.dates && part.dates[i]) ? part.dates[i] : "");
-        const amt = draftAmts[i] !== undefined ? draftAmts[i] : ((part.customAmounts && part.customAmounts[i] !== undefined) ? part.customAmounts[i] : defaultAmt);
+        const lbl = partDraft.labels[i] !== undefined ? partDraft.labels[i] : `รอบที่ ${i}`;
+        const dt = partDraft.dates[i] !== undefined ? partDraft.dates[i] : "";
+        const amt = partDraft.customAmounts[i] !== undefined ? partDraft.customAmounts[i] : defaultAmt;
         html += `
           <div class="session-edit-row">
             <span style="font-size:0.78rem; font-weight:700; color:var(--text-muted);">#${i}</span>
-            <input type="text" class="ses-label-inp" data-idx="${i}" value="${lbl}" style="padding:5px 8px; font-size:0.82rem;">
-            <input type="date" class="ses-date-inp" data-idx="${i}" value="${dt}" style="padding:5px 8px; font-size:0.82rem;">
-            <input type="number" class="ses-amt-inp" data-idx="${i}" value="${amt}" min="0" style="padding:5px 8px; font-size:0.82rem;">
+            <input type="text" class="ses-label-inp" data-idx="${i}" value="${esc(lbl)}" style="padding:5px 8px; font-size:0.82rem;">
+            <input type="date" class="ses-date-inp" data-idx="${i}" value="${esc(dt)}" style="padding:5px 8px; font-size:0.82rem;">
+            <input type="number" class="ses-amt-inp" data-idx="${i}" value="${esc(amt)}" min="0" style="padding:5px 8px; font-size:0.82rem;">
           </div>`;
       }
       container.innerHTML = html;
+
+      container.querySelectorAll(".ses-label-inp").forEach(el => {
+        el.addEventListener("input", () => { partDraft.labels[el.dataset.idx] = el.value; });
+      });
+      container.querySelectorAll(".ses-date-inp").forEach(el => {
+        el.addEventListener("input", () => { partDraft.dates[el.dataset.idx] = el.value; });
+      });
+      container.querySelectorAll(".ses-amt-inp").forEach(el => {
+        el.addEventListener("input", () => { partDraft.customAmounts[el.dataset.idx] = Number(el.value) || 0; });
+      });
+
+      updateShrinkWarningUI(part, count);
     }
 
     function updateAllRowAmountsPreview() {
       const newDefault = Number(document.getElementById("edit-part-amount").value) || 0;
-      document.querySelectorAll(".ses-amt-inp").forEach(inp => { inp.value = newDefault; });
+      document.querySelectorAll(".ses-amt-inp").forEach(inp => {
+        inp.value = newDefault;
+        partDraft.customAmounts[inp.dataset.idx] = newDefault;
+      });
     }
 
     function autoFillWeeklyDates() {
@@ -7091,23 +7852,52 @@
       document.querySelectorAll(".ses-date-inp").forEach((inp, idx) => {
         const d = new Date(base);
         d.setDate(base.getDate() + (idx * 7));
-        inp.value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+        const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+        inp.value = iso;
+        partDraft.dates[inp.dataset.idx] = iso;
       });
     }
 
-    function savePartConfig() {
+    async function savePartConfig() {
       if (!isAdmin) return;
       const part = getCollectionViewPart();
+      const newCount = Math.min(50, Math.max(1, Number(document.getElementById("edit-part-sessions").value) || 1));
+
+      document.querySelectorAll(".ses-label-inp").forEach(el => { partDraft.labels[el.dataset.idx] = el.value.trim(); });
+      document.querySelectorAll(".ses-date-inp").forEach(el => { partDraft.dates[el.dataset.idx] = el.value; });
+      document.querySelectorAll(".ses-amt-inp").forEach(el => { partDraft.customAmounts[el.dataset.idx] = Number(el.value) || 0; });
+
+      const impact = getShrinkImpact(part, newCount);
+      if (impact.affectedRecords > 0) {
+        const modeEl = document.querySelector('input[name="cf-shrink-mode"]:checked');
+        const mode = modeEl ? modeEl.value : "hide";
+        if (mode === "delete") {
+          if (typeof showGlassConfirm === "function") {
+            const ok = await showGlassConfirm({
+              title: "ยืนยันลบประวัติการชำระถาวร",
+              message: `จะลบข้อมูลการชำระจริงจำนวน ${impact.affectedRecords} รายการในรอบที่ ${newCount + 1}–${part.sessions} ถาวร ยืนยันหรือไม่?`,
+              icon: "🗑️",
+              danger: true
+            });
+            if (!ok) return;
+          }
+          impact.affectedKeys.forEach(k => { delete appState.payments[k]; });
+          if (typeof addAuditLog === "function") {
+            addAuditLog("PART_SHRINK", `ลบรอบที่เกินและลบประวัติการชำระ ${impact.affectedRecords} รายการใน ${part.title}`);
+          }
+        } else {
+          part.hiddenSessions = Math.max(Number(part.hiddenSessions || 0), Number(part.sessions) || 1);
+        }
+      }
+
       part.title = document.getElementById("edit-part-title").value.trim() || part.title;
       part.desc = document.getElementById("edit-part-desc").value.trim();
       part.amountPerSession = Number(document.getElementById("edit-part-amount").value) || 0;
-      part.sessions = Math.min(50, Math.max(1, Number(document.getElementById("edit-part-sessions").value) || 1));
-
-      const labels = {}, dates = {}, customAmounts = {};
-      document.querySelectorAll(".ses-label-inp").forEach(inp => { labels[inp.dataset.idx] = inp.value.trim(); });
-      document.querySelectorAll(".ses-date-inp").forEach(inp => { if (inp.value) dates[inp.dataset.idx] = inp.value; });
-      document.querySelectorAll(".ses-amt-inp").forEach(inp => { customAmounts[inp.dataset.idx] = Number(inp.value) || 0; });
-      part.labels = labels; part.dates = dates; part.customAmounts = customAmounts;
+      part.sessions = newCount;
+      part.labels = { ...partDraft.labels };
+      part.dates = {};
+      Object.entries(partDraft.dates).forEach(([k, v]) => { if (v) part.dates[k] = v; });
+      part.customAmounts = { ...partDraft.customAmounts };
 
       closeModal("part-modal");
       saveData(true);
@@ -9301,56 +10091,37 @@
         })
       }).catch(() => {});
     }
+  };window.sendSlipToAdminReviewQueue = function (studentId, reason, previewDataUrl = "") {
+    window.CF_R1.ensureState();
+    const st = appState.students.find(x => x.id === Number(studentId));
+    const expectedAmount = Number(document.getElementById("qr-pay-amount")?.value) || 0;
+    const targetKey = document.getElementById("qr-session-select")?.value || "ALL_ARREARS";
+    appState.pendingSlips.unshift({
+      id: "PS-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
+      createdAt: new Date().toISOString(),
+      studentId: Number(studentId),
+      studentName: st ? st.name : "สมาชิก",
+      studentEmail: st ? (st.email || "") : "",
+      targetKey,
+      expectedAmount,
+      detectedAmount: 0,
+      bank: "ไม่ระบุ",
+      qrData: "",
+      reason,
+      thumb: previewDataUrl || "",
+      status: "pending",
+      adminNote: ""
+    });
+    if (appState.pendingSlips.length > 80) appState.pendingSlips = appState.pendingSlips.slice(0, 80);
+    addAuditLog("SLIP_QUEUE", `ส่งสลิปของ ${st ? st.name : "สมาชิก"} เข้าคิวกลาง (${reason})`);
+    saveData(true);
+    if (typeof window.updatePendingSlipBadges === "function") window.updatePendingSlipBadges();
+    if (typeof window.renderPendingSlipsQueue === "function") window.renderPendingSlipsQueue();
   };
 
-  window.approvePendingSlipByAdmin = async function(reviewId) {
-    if (!isAdmin) return;
-    const item = (appState.pendingReviewSlips || []).find(x => x.id === reviewId);
-    if (!item) return;
-    const amtStr = await showGlassPrompt({
-      title: "อนุมัติสลิป & ตัดยอดให้สมาชิก",
-      message: `ระบุจำนวนเงินที่ตรวจสอบผ่านสำหรับ ${item.studentName} (บาท):`,
-      defaultValue: "20",
-      icon: "✅"
-    });
-    const amt = Number(amtStr);
-    if (!amt || amt <= 0) return;
-
-    const noteStr = await showGlassPrompt({
-      title: "ข้อความแจ้งกลับทางอีเมล",
-      message: "ระบุข้อความชี้แจงหรือยืนยันที่จะส่งให้สมาชิกทางอีเมล:",
-      defaultValue: "แอดมินตรวจสอบสลิปเรียบร้อยแล้ว และทำการตัดยอดเงินเข้าระบบให้เรียบร้อยครับ/ค่ะ",
-      icon: "📧"
-    });
-
-    let rem = amt;
-    const arrears = getStudentArrearsList(item.studentId, "all", "due");
-    for (const a of arrears) {
-      if (rem <= 0) break;
-      const pay = Math.min(rem, a.amount);
-      appState.payments[a.key] = a.paid + pay;
-      rem -= pay;
-    }
-    recordPaymentFireEvent(item.studentId, getTodayIso());
-    item.status = "approved";
-    saveData(true);
-    if (window.renderPendingReviewSlips) renderPendingReviewSlips();
-    playSound("success");
-    showToast(`✅ อนุมัติและตัดยอด ${amt} บาท ให้ ${item.studentName} เรียบร้อย`);
-
-    if (item.studentEmail && appState.gasUrl) {
-      fetch(appState.gasUrl, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({
-          action: "sendBatchEmails",
-          recipients: [{
-            email: item.studentEmail,
-            subject: `ผลการตรวจสอบสลิปของ ${item.studentName} (อนุมัติเรียบร้อย)`,
-            body: `สวัสดี ${item.studentName}\n\nยอดเงินที่อนุมัติตัดยอด: ${amt} บาท\nข้อความจากแอดมิน: ${noteStr || "ตรวจสอบเรียบร้อย"}`
-          }]
-        })
-      }).catch(() => {});
+ window.approvePendingSlipByAdmin = function (reviewId) {
+    if (typeof window.approvePendingSlip === "function") {
+      return window.approvePendingSlip(reviewId);
     }
   };
 
@@ -9662,21 +10433,18 @@
       </div>
     `);
 
-    window.renderPendingReviewSlips = function() {
+   window.renderPendingReviewSlips = function () {
       const box = document.getElementById("v130-pending-slips-list");
-      if (!box) return;
-      const list = (appState.pendingReviewSlips || []).filter(x => x.status === "pending");
-      if (list.length === 0) {
-        box.innerHTML = `<div style="padding:18px; text-align:center; color:var(--text-muted);">✅ ไม่มีสลิปค้างตรวจสอบในขณะนี้</div>`;
-        return;
+      if (box) {
+        const list = (appState.pendingSlips || []).filter(x => x.status === "pending" || x.status === "hold");
+        box.innerHTML = list.length === 0
+          ? `<div style="padding:18px; text-align:center; color:var(--text-muted);">✅ ไม่มีสลิปค้างตรวจสอบในขณะนี้</div>`
+          : `<div style="padding:12px; background:#fffbeb; border:1px solid #f59e0b; border-radius:10px; color:#92400e;">
+               พบสลิปรอตรวจสอบรวม <strong>${list.length}</strong> รายการในคิวกลาง<br>
+               <button type="button" class="btn btn-warning btn-sm" style="margin-top:8px;" onclick="const b=document.querySelector('.studio-subbtn[onclick*=pending-slips]'); if(typeof switchStudioTab==='function') switchStudioTab('pending-slips', b);">เปิดคิวสลิปกลางทั้งหมด</button>
+             </div>`;
       }
-      box.innerHTML = list.map(item => `
-        <div style="background:#fef2f2; border:1px solid #fca5a5; border-radius:10px; padding:10px; margin-bottom:8px; color:#0f172a;">
-          <div><strong>${item.studentName}</strong> • <span style="color:#dc2626;">${item.reason}</span></div>
-          <div style="font-size:0.75rem; color:#64748b; margin:3px 0;">เวลาส่ง: ${item.date}</div>
-          <button type="button" class="btn btn-sm" onclick="approvePendingSlipByAdmin(${item.id})">✅ พิจารณาตัดยอด &amp; แจ้งทางอีเมล</button>
-        </div>
-      `).join("");
+      if (typeof window.renderPendingSlipsQueue === "function") window.renderPendingSlipsQueue();
     };
     renderPendingReviewSlips();
   }
@@ -10734,6 +11502,301 @@
       img.src = e.target.result;
     };
     reader.readAsDataURL(file);
+  };let pendingDraftSlip = null;
+
+  function parseThaiSlipDate(text) {
+    if (!text) return null;
+    const months = {
+      "ม.ค.": 0, "ม.ค": 0, "JAN": 0, "ก.พ.": 1, "ก.พ": 1, "FEB": 1,
+      "มี.ค.": 2, "มี.ค": 2, "MAR": 2, "เม.ย.": 3, "เม.ย": 3, "APR": 3,
+      "พ.ค.": 4, "พ.ค": 4, "MAY": 4, "มิ.ย.": 5, "มิ.ย": 5, "JUN": 5,
+      "ก.ค.": 6, "ก.ค": 6, "JUL": 6, "ส.ค.": 7, "ส.ค": 7, "AUG": 7,
+      "ก.ย.": 8, "ก.ย": 8, "SEP": 8, "ต.ค.": 9, "ต.ค": 9, "OCT": 9,
+      "พ.ย.": 10, "พ.ย": 10, "NOV": 10, "ธ.ค.": 11, "ธ.ค": 11, "DEC": 11
+    };
+    const m = String(text).match(/(\d{1,2})\s*(ม\.ค\.?|ก\.พ\.?|มี\.ค\.?|เม\.ย\.?|พ\.ค\.?|มิ\.ย\.?|ก\.ค\.?|ส\.ค\.?|ก\.ย\.?|ต\.ค\.?|พ\.ย\.?|ธ\.ค\.?|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s*(\d{2,4})(?:\s*[-,]?\s*(\d{1,2}):(\d{2}))?/i);
+    if (!m) return null;
+    const day = Number(m[1]);
+    const monKey = m[2].toUpperCase();
+    const month = months[monKey] !== undefined ? months[monKey] : months[m[2]];
+    if (month === undefined) return null;
+    let yr = Number(m[3]);
+    if (yr < 100) yr = yr >= 60 ? 1957 + yr : 2000 + yr;
+    else if (yr > 2400) yr -= 543;
+    const hh = m[4] !== undefined ? Number(m[4]) : 12;
+    const mm = m[5] !== undefined ? Number(m[5]) : 0;
+    const dt = new Date(yr, month, day, hh, mm);
+    return Number.isNaN(dt.getTime()) ? null : dt;
+  }
+
+  function validateReceiverAndDate(qrData, ocrText) {
+    window.CF_R1.ensureState();
+    const s = appState.settings;
+    const issues = [];
+
+    const upperQr = String(qrData || "").toUpperCase();
+    const isThaiBankQr = /^(0041|000201)/.test(upperQr) ||
+      /(A000000677|0040|0140|0060|0020|0250|0300|0110|\b(004|014|006|002|025|030|011)\b)/.test(upperQr);
+    if (!isThaiBankQr) {
+      issues.push("QR Code ในภาพไม่ตรงรูปแบบสลิปธนาคารไทย");
+    }
+
+    const accClean = String(s.qrAccount || "").replace(/[^0-9]/g, "");
+    const last4 = accClean.length >= 4 ? accClean.slice(-4) : "";
+    const nameTokens = String(s.qrName || "")
+      .replace(/นาย|นางสาว|นาง|ด\.ช\.|ด\.ญ\.|เหรัญญิก|บัญชี/g, "")
+      .trim().split(/\s+/).filter(t => t.length >= 2);
+    const combined = `${qrData || ""} ${ocrText || ""}`.replace(/[-\s]/g, "").toLowerCase();
+
+    const accMatched = last4 ? combined.includes(last4) : false;
+    const nameMatched = nameTokens.some(tok => combined.includes(tok.toLowerCase()));
+    const maskedEndings = ((ocrText || "").match(/(?:x|X|\*){2,}[- ]?(?:x|X|\*)?[- ]?(\d{4})/g) || [])
+      .map(x => (x.match(/(\d{4})$/) || [])[1]).filter(Boolean);
+
+    if (s.strictQrVerify) {
+      if (last4 && maskedEndings.length > 0 && !maskedEndings.includes(last4) && !nameMatched) {
+        issues.push(`เลขบัญชีปลายทาง (${maskedEndings.join(", ")}) ไม่ตรงกับบัญชีห้อง (ลงท้าย ${last4})`);
+      } else if (last4 && !accMatched && !nameMatched && (ocrText || "").trim().length > 18) {
+        issues.push(`ไม่พบชื่อหรือเลขบัญชีผู้รับ (${s.qrName || s.qrAccount}) บนสลิป`);
+      }
+    }
+
+    const parsedDate = parseThaiSlipDate(ocrText);
+    const maxAgeDays = Math.max(1, Number(s.slipMaxAgeDays) || 14);
+    if (parsedDate) {
+      const diffMs = Date.now() - parsedDate.getTime();
+      if (diffMs < -10 * 60 * 1000) {
+        issues.push(`วัน–เวลาในสลิป (${parsedDate.toLocaleString("th-TH")}) อยู่ในอนาคต`);
+      } else if (diffMs > maxAgeDays * 86400 * 1000) {
+        issues.push(`สลิปเก่าเกิน ${maxAgeDays} วัน (${parsedDate.toLocaleDateString("th-TH")})`);
+      }
+    }
+
+    return {
+      ok: issues.length === 0,
+      issues,
+      detectedDate: parsedDate ? parsedDate.toISOString() : "",
+      accMatched,
+      nameMatched
+    };
+  }
+
+  function detectNoQrCause(img) {
+    const ratio = img.height / Math.max(1, img.width);
+    if (ratio < 1.15) {
+      return "ภาพอาจถูกตัดขอบ QR Code ด้านล่างออก กรุณาใช้รูปสลิปฉบับเต็มที่บันทึกจากแอปธนาคารโดยตรง";
+    }
+    return "ไม่พบ QR Code (ภาพอาจเบลอ, แสงสะท้อน หรือความละเอียดต่ำ) กรุณาปิดแฟลชและใช้ภาพต้นฉบับจากแอปธนาคาร";
+  }
+
+  window.submitConfirmedSlipToQueue = function () {
+    if (!pendingDraftSlip) return;
+    ensureExtendedState();
+    window.CF_R1.ensureState();
+    const amtInput = document.getElementById("slip-confirm-amount");
+    const userAmount = Math.round(((Number(amtInput ? amtInput.value : 0)) + Number.EPSILON) * 100) / 100;
+    if (!(userAmount > 0)) {
+      showToast("⚠️ กรุณาระบุยอดเงินโอนจริงที่มากกว่า 0 บาท");
+      return;
+    }
+
+    const d = pendingDraftSlip;
+    const extraReasons = [...d.issues];
+    if (d.expectedAmount > 0 && userAmount < d.expectedAmount) {
+      extraReasons.push(`ยอดเงิน (${userAmount} ฿) น้อยกว่ายอดเป้าหมาย (${d.expectedAmount} ฿)`);
+    } else if (d.expectedAmount > 0 && userAmount > d.expectedAmount) {
+      extraReasons.push(`ยอดเงิน (${userAmount} ฿) สูงกว่ายอดเป้าหมาย (${d.expectedAmount} ฿)`);
+    }
+
+    appState.pendingSlips.unshift({
+      id: "PS-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
+      createdAt: new Date().toISOString(),
+      studentId: d.studentId,
+      studentName: d.studentName,
+      studentEmail: d.studentEmail || "",
+      targetKey: d.targetKey,
+      expectedAmount: d.expectedAmount,
+      detectedAmount: userAmount,
+      ocrRawAmount: d.ocrRawAmount || 0,
+      slipDate: d.slipDate || "",
+      bank: d.bank || "PromptPay",
+      qrData: d.qrData || "",
+      reason: extraReasons.length > 0 ? extraReasons.join(" • ") : "ผ่านการตรวจเบื้องต้น (รอแอดมินอนุมัติ)",
+      thumb: d.thumb || "",
+      status: "pending",
+      adminNote: ""
+    });
+    if (appState.pendingSlips.length > 80) appState.pendingSlips = appState.pendingSlips.slice(0, 80);
+
+    addAuditLog("SLIP_QUEUE", `ผู้ใช้ยืนยันส่งสลิปของ ${d.studentName} ยอด ${userAmount} ฿ เข้าคิวตรวจสอบ`);
+    pendingDraftSlip = null;
+    saveData(true);
+    updatePendingSlipBadges();
+    if (typeof window.renderPendingSlipsQueue === "function") window.renderPendingSlipsQueue();
+
+    const statusEl = document.getElementById("slip-verify-status");
+    if (statusEl) {
+      statusEl.innerHTML = `
+        <div class="cf-ocr-confirm-card">
+          <strong style="color:#059669;">✅ ส่งสลิปเข้าคิวตรวจสอบเรียบร้อยแล้ว</strong><br>
+          <span style="font-size:0.82rem;">ยอดที่แจ้ง: <strong>${userAmount.toLocaleString()} ฿</strong> • ระบบจะยังไม่ตัดยอดจนกว่าแอดมินจะกดอนุมัติครับ/ค่ะ</span>
+        </div>`;
+    }
+    if (typeof playSound === "function") playSound("success");
+    showToast("✅ ส่งสลิปเข้าคิวให้แอดมินตรวจสอบแล้ว");
+  };
+
+  window.processSlipFile = function (file) {
+    ensureExtendedState();
+    window.CF_R1.ensureState();
+    const esc = window.CF_R1.esc;
+    const statusEl = document.getElementById("slip-verify-status");
+    const thumbEl = document.getElementById("slip-preview-thumb");
+    const studentId = Number(document.getElementById("qr-student-select")?.value);
+    const selectedTarget = document.getElementById("qr-session-select")?.value || "ALL_ARREARS";
+    const expectedAmount = Number(document.getElementById("qr-pay-amount")?.value) || 0;
+    const student = appState.students.find(s => s.id === studentId);
+    if (!file || !statusEl) return;
+
+    statusEl.innerHTML = `<span style="color:#0284c7;">⏳ กำลังตรวจสอบสลิป (สแกน QR + อ่านยอด OCR + ตรวจบัญชี/เวลา)...</span>`;
+
+    const reader = new FileReader();
+    reader.onload = function (e) {
+      const img = new Image();
+      img.onerror = function () {
+        statusEl.innerHTML = `<div class="cf-ocr-confirm-card" style="border-color:#ef4444;"><strong style="color:#991b1b;">❌ ไม่สามารถอ่านไฟล์รูปภาพนี้ได้ กรุณาเลือกไฟล์ JPG/PNG/WebP ใหม่อีกครั้ง</strong></div>`;
+      };
+      img.onload = async function () {
+        let tw = img.width, th = img.height;
+        if (tw > 320 || th > 320) {
+          if (tw > th) { th = Math.round((th * 320) / tw); tw = 320; }
+          else { tw = Math.round((tw * 320) / th); th = 320; }
+        }
+        const tCanvas = document.createElement("canvas");
+        tCanvas.width = tw; tCanvas.height = th;
+        tCanvas.getContext("2d").drawImage(img, 0, 0, tw, th);
+        const crispThumb = typeof encodeHighQualityImage === "function"
+          ? encodeHighQualityImage(tCanvas, 0.72)
+          : tCanvas.toDataURL("image/jpeg", 0.72);
+        if (thumbEl) {
+          thumbEl.style.display = "block";
+          thumbEl.innerHTML = `<img src="${crispThumb}" style="max-height:145px; border-radius:12px; border:2px solid var(--primary);">`;
+        }
+
+        let qrData = "";
+        try {
+          await loadScriptLazy("https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js");
+          if (typeof jsQR !== "undefined" && typeof scanQrMultiPass === "function") {
+            qrData = scanQrMultiPass(img, jsQR) || "";
+          }
+        } catch (err) {}
+
+        // ชั้นที่ 1: ไม่พบ QR -> แยกคำแนะนำตามลักษณะภาพ
+        if (!qrData || qrData.length < 12) {
+          const causeMsg = detectNoQrCause(img);
+          pendingDraftSlip = {
+            studentId, studentName: student ? student.name : "สมาชิก",
+            studentEmail: student ? student.email : "",
+            targetKey: selectedTarget, expectedAmount, ocrRawAmount: 0,
+            bank: "ไม่ระบุ", qrData: "", slipDate: "", thumb: crispThumb,
+            issues: [causeMsg]
+          };
+          statusEl.innerHTML = `
+            <div class="cf-ocr-confirm-card" style="border-color:#f59e0b;">
+              <strong style="color:#92400e;">⚠️ ${esc(causeMsg)}</strong>
+              <p style="font-size:0.8rem; margin:6px 0;">หากต้องการส่งรูปนี้ให้แอดมินตรวจด้วยตนเอง กรุณาระบุยอดเงินโอนจริง:</p>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <input type="number" id="slip-confirm-amount" step="0.01" min="0" value="${expectedAmount > 0 ? expectedAmount : ""}" placeholder="ยอดเงินจริง (บาท)" style="width:150px;">
+                <button type="button" class="btn btn-warning btn-sm" onclick="submitConfirmedSlipToQueue()">ส่งให้แอดมินตรวจด้วยตนเอง</button>
+              </div>
+            </div>`;
+          if (typeof playSound === "function") playSound("error");
+          return;
+        }
+
+        // ชั้นที่ 2: กันสลิปซ้ำทั้งที่อนุมัติแล้วและที่อยู่ในคิว
+        if (appState.verifiedSlips[qrData]) {
+          const prev = appState.verifiedSlips[qrData];
+          const prevDate = prev.date ? new Date(prev.date).toLocaleString("th-TH") : "-";
+          statusEl.innerHTML = `<div class="cf-ocr-confirm-card" style="border-color:#ef4444;"><strong style="color:#991b1b;">🚫 สลิปนี้ถูกใช้งานแล้ว</strong><br><span style="font-size:0.82rem;">ผู้ชำระ: ${esc(prev.studentName)} • ยอด ${Number(prev.amount || 0).toLocaleString()} ฿ • เมื่อ ${esc(prevDate)}</span></div>`;
+          if (typeof playSound === "function") playSound("error");
+          return;
+        }
+        const dupPending = appState.pendingSlips.find(p => p.qrData && p.qrData === qrData && (p.status === "pending" || p.status === "hold"));
+        if (dupPending) {
+          statusEl.innerHTML = `<div class="cf-ocr-confirm-card" style="border-color:#f59e0b;"><strong style="color:#92400e;">⏳ สลิปนี้กำลังรอแอดมินตรวจสอบอยู่แล้ว</strong><br><span style="font-size:0.82rem;">ส่งเมื่อ ${esc(new Date(dupPending.createdAt).toLocaleString("th-TH"))} (${esc(dupPending.studentName)})</span></div>`;
+          return;
+        }
+
+        // ชั้นที่ 3: OCR อ่านยอดทศนิยมและข้อความ
+        let rawOcrText = "";
+        let ocrAmount = 0;
+        try {
+          await loadScriptLazy("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js");
+          if (typeof Tesseract !== "undefined") {
+            const c = document.createElement("canvas");
+            const ow = Math.min(img.width, 960);
+            const oh = Math.round(img.height * (ow / img.width));
+            c.width = ow; c.height = oh;
+            c.getContext("2d").drawImage(img, 0, 0, ow, oh);
+            const result = await Tesseract.recognize(c, "eng+tha");
+            rawOcrText = (result && result.data && result.data.text) ? result.data.text : "";
+            const numMatches = rawOcrText.match(/\b\d{1,3}(?:,\d{3})*\.\d{2}\b/g) || [];
+            const nums = numMatches.map(s => parseFloat(s.replace(/,/g, ""))).filter(n => !Number.isNaN(n) && n > 0 && n < 100000);
+            if (nums.length > 0) {
+              const exact = nums.find(n => expectedAmount > 0 && Math.abs(n - expectedAmount) < 0.01);
+              ocrAmount = exact !== undefined ? exact : Math.max(...nums);
+            }
+          }
+        } catch (ocrErr) {}
+
+        // ชั้นที่ 4: ตรวจบัญชีผู้รับและวัน–เวลาโอน
+        const bankName = typeof detectThaiBankFromSlip === "function" ? detectThaiBankFromSlip(qrData, rawOcrText) : "PromptPay";
+        const check = validateReceiverAndDate(qrData, rawOcrText);
+
+        // ชั้นที่ 5: แสดงกล่องยืนยัน/แก้ยอดทศนิยมจริงก่อนส่งเข้าคิวแอดมิน (ไม่ตัดยอดเอง)
+        pendingDraftSlip = {
+          studentId, studentName: student ? student.name : "สมาชิก",
+          studentEmail: student ? student.email : "",
+          targetKey: selectedTarget, expectedAmount,
+          ocrRawAmount: ocrAmount, bank: bankName, qrData,
+          slipDate: check.detectedDate, thumb: crispThumb,
+          issues: check.issues
+        };
+
+        const pills = [
+          `<span class="cf-check-pill cf-check-ok">QR ธนาคาร: พบ</span>`,
+          `<span class="cf-check-pill ${check.ok ? "cf-check-ok" : "cf-check-warn"}">${check.ok ? "บัญชี/เวลา: ผ่าน" : "บัญชี/เวลา: ต้องตรวจสอบเพิ่ม"}</span>`,
+          `<span class="cf-check-pill ${ocrAmount > 0 ? "cf-check-ok" : "cf-check-warn"}">${ocrAmount > 0 ? `OCR อ่านได้ ${ocrAmount.toFixed(2)} ฿` : "OCR อ่านยอดไม่ชัด"}</span>`
+        ].join("");
+
+        const issueBox = check.issues.length > 0
+          ? `<div style="background:#fffbeb; color:#92400e; padding:8px 10px; border-radius:8px; margin:8px 0; font-size:0.8rem;">⚠️ ${check.issues.map(esc).join("<br>⚠️ ")}</div>`
+          : "";
+        const overHint = (expectedAmount > 0 && ocrAmount > expectedAmount)
+          ? `<div style="font-size:0.78rem; color:#0284c7; margin-top:4px;">ℹ️ ยอดที่อ่านได้เกินยอดเป้าหมาย ${(ocrAmount - expectedAmount).toFixed(2)} ฿</div>` : "";
+
+        statusEl.innerHTML = `
+          <div class="cf-ocr-confirm-card">
+            <div style="font-weight:800; margin-bottom:6px;">🧾 กรุณาตรวจสอบและยืนยันยอดเงินก่อนส่งเข้าคิวแอดมิน</div>
+            <div style="margin-bottom:6px;">${pills}</div>
+            <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:6px;">
+              ธนาคาร: <strong>${esc(bankName)}</strong>
+              ${check.detectedDate ? ` • วันที่สลิป: <strong>${esc(new Date(check.detectedDate).toLocaleString("th-TH"))}</strong>` : ""}
+            </div>
+            ${issueBox}
+            <label style="font-size:0.82rem; font-weight:700; display:block; margin-top:6px;">ยอดเงินโอนจริง (แก้ได้หาก OCR อ่านคลาดเคลื่อน):</label>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:4px;">
+              <input type="number" id="slip-confirm-amount" step="0.01" min="0" value="${ocrAmount > 0 ? ocrAmount.toFixed(2) : ""}" placeholder="เช่น 20.00" style="width:155px; font-weight:700;">
+              <button type="button" class="btn btn-sm" onclick="submitConfirmedSlipToQueue()">✅ ยืนยันข้อมูลและส่งให้แอดมินอนุมัติ</button>
+            </div>
+            ${overHint}
+          </div>`;
+        if (typeof playSound === "function") playSound(check.ok ? "click" : "error");
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
   };
 
   function settlePaymentForStudent(studentId, selectedTarget, amountToApply) {
@@ -11664,7 +12727,217 @@
     saveData(true);
     renderPendingSlipsQueue();
     showToast("❌ ปฏิเสธสลิปเรียบร้อย (ไม่ได้ตัดยอด)");
+  };let slipQueueFilter = "pending";
+
+  function updatePendingSlipBadges() {
+    window.CF_R1.ensureState();
+    const pendingCount = (appState.pendingSlips || []).filter(p => p.status === "pending" || p.status === "hold").length;
+    const b = document.getElementById("pending-slips-badge");
+    if (b) {
+      b.textContent = pendingCount;
+      b.style.display = pendingCount > 0 ? "inline-block" : "none";
+    }
+  }
+  window.updatePendingSlipBadges = updatePendingSlipBadges;
+
+  window.saveStrictSlipConfig = function () {
+    appState.settings.strictQrVerify = !!document.getElementById("cfg-strict-qr-verify")?.checked;
+    saveData(true);
+    showToast(appState.settings.strictQrVerify ? "🛡️ เปิดตรวจบัญชีปลายทางเข้มงวดแล้ว" : "⚠️ ปิดตรวจบัญชีปลายทางเข้มงวด");
   };
+
+  window.setSlipQueueFilter = function (status) {
+    slipQueueFilter = status;
+    window.renderPendingSlipsQueue();
+  };
+
+  function getTargetRequiredAmount(studentId, targetKey) {
+    if (!targetKey || targetKey === "ALL_ARREARS") {
+      if (typeof getStudentArrearsList === "function") {
+        return getStudentArrearsList(studentId, "all", "due").reduce((s, x) => s + Number(x.amount || 0), 0);
+      }
+      return 0;
+    }
+    const [pIdStr, sIdxStr] = String(targetKey).split("_");
+    const part = appState.parts.find(p => p.id === Number(pIdStr));
+    if (!part) return 0;
+    const req = getSessionRequiredAmount(part, Number(sIdxStr));
+    const paid = getPaymentPaidAmount(part, studentId, Number(sIdxStr));
+    return Math.max(0, req - paid);
+  }
+
+  function applySlipSettlement(studentId, targetKey, amount) {
+    let remMoney = Number(amount) || 0;
+    const summary = [];
+    if (targetKey === "ALL_ARREARS" && typeof getStudentArrearsList === "function") {
+      const list = getStudentArrearsList(studentId, "all", "due");
+      for (const item of list) {
+        if (remMoney <= 0) break;
+        const payNow = Math.min(remMoney, item.amount);
+        appState.payments[item.key] = Number(item.paid || 0) + payNow;
+        remMoney -= payNow;
+        summary.push(`${item.partTitle.split(":")[0]} (${item.label}: +${payNow}฿)`);
+      }
+    } else if (targetKey && targetKey.includes("_")) {
+      const [pIdStr, sIdxStr] = targetKey.split("_");
+      const part = appState.parts.find(p => p.id === Number(pIdStr));
+      const sIdx = Number(sIdxStr);
+      if (part) {
+        const req = getSessionRequiredAmount(part, sIdx);
+        const paid = getPaymentPaidAmount(part, studentId, sIdx);
+        const rem = Math.max(0, req - paid);
+        const payNow = rem > 0 ? Math.min(remMoney, rem) : remMoney;
+        appState.payments[`${part.id}_${studentId}_${sIdx}`] = paid + payNow;
+        remMoney -= payNow;
+        summary.push(`${part.title.split(":")[0]} (${getSessionLabel(part, sIdx)}: +${payNow}฿)`);
+      }
+    }
+    return { summary, excess: Math.max(0, Math.round((remMoney + Number.EPSILON) * 100) / 100) };
+  }
+
+  window.renderPendingSlipsQueue = function () {
+    ensureExtendedState();
+    window.CF_R1.ensureState();
+    const esc = window.CF_R1.esc;
+    const chk = document.getElementById("cfg-strict-qr-verify");
+    if (chk) chk.checked = appState.settings.strictQrVerify !== false;
+
+    const box = document.getElementById("pending-slips-list");
+    if (!box) return;
+
+    const counts = { pending: 0, hold: 0, approved: 0, rejected: 0 };
+    appState.pendingSlips.forEach(p => { if (counts[p.status] !== undefined) counts[p.status]++; });
+
+    const filterBar = `
+      <div class="cf-queue-filters">
+        <button type="button" class="btn btn-sm ${slipQueueFilter === "pending" ? "" : "btn-outline"}" onclick="setSlipQueueFilter('pending')">รอดำเนินการ (${counts.pending})</button>
+        <button type="button" class="btn btn-sm ${slipQueueFilter === "hold" ? "" : "btn-outline"}" onclick="setSlipQueueFilter('hold')">พักรอตรวจ (${counts.hold})</button>
+        <button type="button" class="btn btn-sm ${slipQueueFilter === "approved" ? "" : "btn-outline"}" onclick="setSlipQueueFilter('approved')">อนุมัติแล้ว (${counts.approved})</button>
+        <button type="button" class="btn btn-sm ${slipQueueFilter === "rejected" ? "" : "btn-outline"}" onclick="setSlipQueueFilter('rejected')">ปฏิเสธแล้ว (${counts.rejected})</button>
+      </div>`;
+
+    const items = appState.pendingSlips.filter(p => p.status === slipQueueFilter);
+    if (items.length === 0) {
+      box.innerHTML = filterBar + `<div style="padding:20px; text-align:center; color:var(--text-muted);">ไม่มีรายการในสถานะนี้</div>`;
+      updatePendingSlipBadges();
+      return;
+    }
+
+    const stLabel = { pending: "รอดำเนินการ", hold: "พักรอตรวจ", approved: "อนุมัติแล้ว", rejected: "ปฏิเสธแล้ว" };
+    box.innerHTML = filterBar + items.map(item => `
+      <div class="pending-slip-card">
+        <div>
+          ${item.thumb ? `<img src="${item.thumb}" style="width:100%; border-radius:10px; border:1px solid var(--border-color);">` : `<div style="padding:20px; text-align:center; background:var(--surface-soft); border-radius:10px;">🧾</div>`}
+        </div>
+        <div>
+          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; align-items:center;">
+            <strong>👤 ${esc(item.studentName)}</strong>
+            <span class="cf-queue-status-badge cf-st-${esc(item.status)}">${stLabel[item.status] || esc(item.status)}</span>
+          </div>
+          <div style="font-size:0.75rem; color:var(--text-muted); margin-top:2px;">🕒 ${esc(new Date(item.createdAt).toLocaleString("th-TH"))} • ${esc(item.bank)}</div>
+          <div style="font-size:0.83rem; margin:6px 0; color:#b45309; font-weight:600;">สาเหตุ/ข้อสังเกต: ${esc(item.reason)}</div>
+          ${item.adminNote ? `<div style="font-size:0.8rem; margin-bottom:6px; color:var(--primary);">หมายเหตุแอดมิน: ${esc(item.adminNote)}</div>` : ""}
+          <div style="font-size:0.82rem; margin-bottom:8px;">
+            ยอดเป้าหมาย: <strong>${Number(item.expectedAmount || 0).toLocaleString()} ฿</strong>
+            ${(item.status === "pending" || item.status === "hold")
+              ? ` | ยอดที่จะอนุมัติ: <input type="number" id="ps-amt-${esc(item.id)}" step="0.01" min="0" value="${Number(item.detectedAmount || item.expectedAmount || 0)}" style="width:105px; padding:3px 6px; font-weight:700;"> ฿`
+              : ` | ยอดที่บันทึก: <strong>${Number(item.detectedAmount || 0).toLocaleString()} ฿</strong>`}
+          </div>
+          ${(item.status === "pending" || item.status === "hold") ? `
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm" onclick="approvePendingSlip('${esc(item.id)}')">✅ อนุมัติ &amp; ตัดยอด</button>
+              <button type="button" class="btn btn-warning btn-sm" onclick="openSlipDecisionModal('${esc(item.id)}','hold')">⏸️ พักรอตรวจ</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="openSlipDecisionModal('${esc(item.id)}','rejected')">❌ ปฏิเสธ</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="emailStudentAboutPendingSlip('${esc(item.id)}')">📧 อีเมลแจ้ง</button>
+            </div>` : ""}
+        </div>
+      </div>`).join("");
+    updatePendingSlipBadges();
+  };
+
+  window.approvePendingSlip = async function (id) {
+    window.CF_R1.ensureState();
+    const item = appState.pendingSlips.find(p => p.id === id);
+    if (!item || !isAdmin) return;
+    const amtInput = document.getElementById(`ps-amt-${id}`);
+    const amt = Math.round(((amtInput ? Number(amtInput.value) : Number(item.detectedAmount || item.expectedAmount)) + Number.EPSILON) * 100) / 100;
+    if (!(amt > 0)) { showToast("⚠️ ยอดเงินที่จะอนุมัติต้องมากกว่า 0 บาท"); return; }
+
+    const needed = getTargetRequiredAmount(item.studentId, item.targetKey);
+    if (needed > 0 && amt > needed && typeof showGlassConfirm === "function") {
+      const ok = await showGlassConfirm({
+        title: "ยอดเงินสูงกว่าเกณฑ์ที่ค้าง",
+        message: `ยอดอนุมัติ ${amt.toLocaleString()} ฿ สูงกว่ายอดค้าง ${needed.toLocaleString()} ฿ (ส่วนเกิน ${(amt - needed).toFixed(2)} ฿ ยังไม่ถูกโอนเข้ากระเป๋าเครดิตในรอบที่ 1) ยืนยันดำเนินการต่อหรือไม่?`,
+        icon: "⚠️"
+      });
+      if (!ok) return;
+    }
+
+    const { summary, excess } = applySlipSettlement(item.studentId, item.targetKey, amt);
+    item.detectedAmount = amt;
+    item.status = "approved";
+    item.decidedAt = new Date().toISOString();
+    item.decidedByDevice = window.CF_R1.getDeviceId();
+    if (excess > 0) {
+      item.adminNote = (item.adminNote ? item.adminNote + " | " : "") + `มีส่วนเกิน ${excess.toFixed(2)} ฿ (รอระบบกระเป๋าเครดิตในรอบที่ 2)`;
+    }
+
+    if (item.qrData) {
+      appState.verifiedSlips[item.qrData] = {
+        studentId: item.studentId,
+        studentName: item.studentName,
+        amount: amt,
+        bank: item.bank,
+        settled: summary.join(", ") || "อนุมัติโดยแอดมิน",
+        date: new Date().toISOString()
+      };
+    }
+    recordFireStreakOnPayment(item.studentId);
+    addAuditLog("SLIP_ADMIN", `อนุมัติสลิป ${item.studentName} ยอด ${amt} ฿`);
+    saveData(true);
+    window.renderPendingSlipsQueue();
+    playSound("success");
+    showToast(`✅ อนุมัติและตัดยอดให้ ${item.studentName} เรียบร้อย`);
+  };
+
+  window.openSlipDecisionModal = function (id, newStatus) {
+    const item = appState.pendingSlips.find(p => p.id === id);
+    if (!item || !isAdmin) return;
+    const esc = window.CF_R1.esc;
+    const isHold = newStatus === "hold";
+    const opts = window.CF_R1.PRESET_SLIP_REASONS.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join("");
+    window.CF_R1.openModal(
+      isHold ? "⏸️ พักรอตรวจสอบสลิป" : "❌ ปฏิเสธสลิป",
+      `<p>นักเรียน: <strong>${esc(item.studentName)}</strong> (${Number(item.detectedAmount || 0).toLocaleString()} ฿)</p>
+       <div class="form-group">
+         <label>เลือกเหตุผลมาตรฐาน</label>
+         <select id="cf-slip-reason-preset"><option value="">-- เลือกหรือระบุเองด้านล่าง --</option>${opts}</select>
+       </div>
+       <div class="form-group">
+         <label>ข้อความอธิบายเพิ่มเติม</label>
+         <textarea id="cf-slip-reason-custom" rows="3" placeholder="ระบุรายละเอียดให้สมาชิกทราบ">${esc(item.adminNote || "")}</textarea>
+       </div>`,
+      `<button type="button" class="btn btn-outline btn-sm" onclick="window.CF_R1.closeModal()">ยกเลิก</button>
+       <button type="button" class="btn ${isHold ? "btn-warning" : "btn-danger"} btn-sm" id="cf-slip-decision-save">${isHold ? "บันทึกพักรอตรวจ" : "ยืนยันปฏิเสธสลิป"}</button>`
+    );
+    document.getElementById("cf-slip-decision-save").onclick = () => {
+      const preset = document.getElementById("cf-slip-reason-preset").value;
+      const custom = document.getElementById("cf-slip-reason-custom").value.trim();
+      const note = [preset, custom].filter(Boolean).join(" — ");
+      item.status = newStatus;
+      item.adminNote = note || (isHold ? "รอตรวจสอบเพิ่มเติม" : "ไม่อนุมัติ");
+      item.decidedAt = new Date().toISOString();
+      item.decidedByDevice = window.CF_R1.getDeviceId();
+      addAuditLog("SLIP_ADMIN", `${isHold ? "พักรอตรวจ" : "ปฏิเสธ"}สลิป ${item.studentName}: ${item.adminNote}`);
+      window.CF_R1.closeModal();
+      saveData(true);
+      window.renderPendingSlipsQueue();
+      showToast(isHold ? "⏸️ ย้ายสลิปไปสถานะพักรอตรวจแล้ว" : "❌ ปฏิเสธสลิปเรียบร้อย (ไม่ได้ตัดยอด)");
+    };
+  };
+
+  window.rejectPendingSlip = function (id) { window.openSlipDecisionModal(id, "rejected"); };
+  window.holdPendingSlip = function (id) { window.openSlipDecisionModal(id, "hold"); };
 
   window.emailStudentAboutPendingSlip = function (id) {
     const item = appState.pendingSlips.find(p => p.id === id);
@@ -12829,6 +14102,93 @@
     } finally {
       isPulling = false;
     }
+  };function buildStateSignature(data) {
+    return window.CF_R1.buildCanonicalSignature(data);
+  }
+
+  // 2. เขียนทับฟังก์ชัน pullFromGoogleSheets ให้ซิงค์ครบทุกโมดูลและป้องกันข้อมูลเก่าทับข้อมูลใหม่
+  window.pullFromGoogleSheets = async function (silent = false, isInitialLoad = false) {
+    window.CF_R1.ensureState();
+    const targetUrl = (appState.gasUrl || EMBEDDED_GAS_URL || "").trim();
+    if (!targetUrl || isPushing || isPulling || pendingPushAgain) return;
+
+    if (!isInitialLoad && typeof isUserBusyEditing === "function" && isUserBusyEditing()) {
+      if (!silent) showToast("ℹ️ กรุณาบันทึกหรือปิดหน้าต่างที่กำลังกรอกข้อมูลก่อนอัปเดต");
+      return;
+    }
+
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      setSyncStatus("error", "ออฟไลน์ (ไม่มีอินเทอร์เน็ต)");
+      if (!silent) showToast("⚠️ ไม่มีการเชื่อมต่ออินเทอร์เน็ต");
+      return;
+    }
+
+    isPulling = true;
+    if (!silent) setSyncStatus("syncing", "กำลังตรวจสอบข้อมูลล่าสุด...");
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15000);
+
+    try {
+      const separator = targetUrl.includes("?") ? "&" : "?";
+      const res = await fetch(`${targetUrl}${separator}t=${Date.now()}`, {
+        method: "GET",
+        redirect: "follow",
+        cache: "no-store",
+        signal: controller.signal
+      });
+      clearTimeout(timeoutId);
+
+      if (!res.ok) throw new Error("HTTP Error " + res.status);
+      const rawText = await res.text();
+      if (!rawText || rawText.trim().startsWith("<")) {
+        throw new Error("GAS Permission Error: กรุณาตั้งค่าสิทธิ์ Anyone ใน Google Apps Script");
+      }
+
+      const data = JSON.parse(rawText);
+      consecutivePullFailures = 0;
+
+      if (data && Array.isArray(data.students) && data.students.length > 0) {
+        const remoteTs = Number(data.lastModified || 0);
+        const localTs = Number(appState.lastModified || 0);
+        const remoteSig = buildStateSignature(data);
+        const currentSig = buildStateSignature(appState);
+
+        if (!isInitialLoad && localTs > remoteTs && (localTs - remoteTs) < 15000 && currentSig !== lastKnownServerHash) {
+          setSyncStatus("synced", "ระบบพร้อมใช้งาน");
+          return;
+        }
+
+        if (remoteSig === currentSig) {
+          lastKnownServerHash = remoteSig;
+          setSyncStatus("synced", "ระบบพร้อมใช้งาน");
+          if (!silent) showToast("ℹ️ ข้อมูลเป็นเวอร์ชันล่าสุดอยู่แล้ว");
+          return;
+        }
+
+        window.CF_R1.applyRemoteState(data);
+        setSyncStatus("synced", "ระบบพร้อมใช้งาน");
+        if (!silent) {
+          if (typeof playSound === "function") playSound("success");
+          showToast("✅ อัปเดตข้อมูลล่าสุดเรียบร้อยแล้ว");
+        }
+      } else {
+        setSyncStatus("synced", "ระบบพร้อมใช้งาน");
+      }
+    } catch (err) {
+      clearTimeout(timeoutId);
+      consecutivePullFailures = (typeof consecutivePullFailures === "number" ? consecutivePullFailures : 0) + 1;
+
+      if (isInitialLoad || !silent || consecutivePullFailures >= 2) {
+        setSyncStatus("error", "ซิงค์ข้อมูลไม่สำเร็จ");
+      }
+      if (!silent) {
+        if (typeof playSound === "function") playSound("error");
+        showToast("🚨 เชื่อมต่อฐานข้อมูลกลางไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ตหรือสิทธิ์ Apps Script");
+      }
+    } finally {
+      isPulling = false;
+    }
   };
 
   // 3. ตั้งระบบ Auto-Sync เบื้องหลังทุก 4 วินาที + ซิงค์ทันทีเมื่อสลับกลับมาเปิดหน้าจอ
@@ -12870,5 +14230,7 @@
   }
 })();
 </script>
+<script defer src="./v130-core-sync-security.js?v=1.3.0"></script>
+<script defer src="./v130-features-ui.js?v=1.3.0"></script>
 </body>
 </html>
