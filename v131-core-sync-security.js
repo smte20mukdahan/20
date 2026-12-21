@@ -1,7 +1,7 @@
 /* ==========================================================================
    Class Fund V1.3.1 (Minor Update) — Core Sync, Unified Slip Approval,
    Auto-Receipt, Fixed Email & Template Engine, Wallet & Profile Config
-   (Part 2 of 3) — 100% Non-Destructive to index.html
+   (Part 2 of 3) — 100% Non-Destructive to index.html (Hardened Build)
    ========================================================================== */
 (function () {
   "use strict";
@@ -42,10 +42,38 @@
     window._v131SyncHoldUntil = Math.max(window._v131SyncHoldUntil || 0, Date.now() + ms);
   }
 
+  function safeIsAdmin() {
+    return typeof isAdmin !== "undefined" ? Boolean(isAdmin) : Boolean(window.isAdmin);
+  }
+
+  function safeShowToast(msg) {
+    if (typeof showToast === "function") showToast(msg);
+  }
+
+  function safePlaySound(type) {
+    if (typeof playSound === "function") playSound(type);
+  }
+
+  function safeAddAuditLog(tag, detail) {
+    if (typeof addAuditLog === "function") addAuditLog(tag, detail);
+  }
+
+  function safeSaveData(syncNow = true) {
+    if (typeof saveData === "function") {
+      try { saveData(syncNow); } catch (e) {}
+    }
+  }
+
+  function safeRenderAll() {
+    if (typeof renderAll === "function") {
+      try { renderAll(); } catch (e) {}
+    }
+  }
+
   // ==================== 1. SAFE STATE INITIALIZER ====================
   function ensureV131CoreState() {
-    if (typeof appState === "undefined") return;
-    if (!appState.settings) appState.settings = {};
+    if (typeof appState === "undefined" || !appState) return;
+    if (!appState.settings || typeof appState.settings !== "object") appState.settings = {};
     if (!appState.payments || typeof appState.payments !== "object") appState.payments = {};
     if (!appState.verifiedSlips || typeof appState.verifiedSlips !== "object") appState.verifiedSlips = {};
     if (!Array.isArray(appState.pendingSlips)) appState.pendingSlips = [];
@@ -211,7 +239,7 @@
     const q = getOfflineQueue();
     if (!q.length) return;
     if (navigator.onLine === false) {
-      if (typeof showToast === "function") showToast("⚠️ ยังออฟไลน์อยู่ ไม่สามารถซิงค์คิวได้");
+      safeShowToast("⚠️ ยังออฟไลน์อยู่ ไม่สามารถซิงค์คิวได้");
       return;
     }
     saveOfflineQueue([]);
@@ -219,7 +247,7 @@
   }
 
   function mergeRemoteExtendedFields(data) {
-    if (!data || typeof data !== "object") return;
+    if (!data || typeof data !== "object" || typeof appState === "undefined") return;
     if (data.wallets && typeof data.wallets === "object") appState.wallets = data.wallets;
     if (Array.isArray(data.walletTransfers)) appState.walletTransfers = data.walletTransfers;
     if (Array.isArray(data.receipts)) appState.receipts = data.receipts;
@@ -324,20 +352,21 @@
       appState.version = (parsed && Number(parsed.version)) ? Number(parsed.version) : payload.version;
       appState.lastModified = payload.lastModified;
       try {
+        const storageKey = typeof STORAGE_KEY !== "undefined" ? STORAGE_KEY : "cf_v131_state";
         const ser = JSON.stringify(appState);
-        sessionStorage.setItem(STORAGE_KEY, ser);
-        localStorage.setItem(STORAGE_KEY, ser);
+        sessionStorage.setItem(storageKey, ser);
+        localStorage.setItem(storageKey, ser);
       } catch (e) {}
 
       if (typeof setSyncStatus === "function") setSyncStatus("synced", "ระบบพร้อมใช้งาน");
-      if (notify && typeof showToast === "function") showToast("✅ ซิงค์ข้อมูลขึ้นฐานข้อมูลกลางเรียบร้อยแล้ว");
+      if (notify) safeShowToast("✅ ซิงค์ข้อมูลขึ้นฐานข้อมูลกลางเรียบร้อยแล้ว");
       return { ok: true, response: parsed };
     } catch (err) {
       if (typeof setSyncStatus === "function") setSyncStatus("error", "ซิงค์ไม่สำเร็จ");
       const q = getOfflineQueue();
       q.push({ ts: Date.now(), reason: err.message });
       saveOfflineQueue(q.slice(-10));
-      if (notify && typeof showToast === "function") showToast("⚠️ ซิงค์ไม่สำเร็จ: " + err.message);
+      if (notify) safeShowToast("⚠️ ซิงค์ไม่สำเร็จ: " + err.message);
       return { ok: false, message: err.message };
     }
   }
@@ -360,7 +389,7 @@
       if (!gasUrl) return;
       if (!isInitialLoad && silent && Date.now() < (window._v131SyncHoldUntil || 0)) return;
       if (!isInitialLoad && typeof isUserBusyEditing === "function" && isUserBusyEditing()) {
-        if (!silent && typeof showToast === "function") showToast("ℹ️ กรุณาปิดหน้าต่างแก้ไขก่อนดึงข้อมูลล่าสุด");
+        if (!silent) safeShowToast("ℹ️ กรุณาปิดหน้าต่างแก้ไขก่อนดึงข้อมูลล่าสุด");
         return;
       }
       if (navigator.onLine === false) {
@@ -403,21 +432,22 @@
           if (typeof sanitizeAppState === "function") sanitizeAppState();
           ensureV131CoreState();
           try {
+            const storageKey = typeof STORAGE_KEY !== "undefined" ? STORAGE_KEY : "cf_v131_state";
             const ser = JSON.stringify(appState);
-            sessionStorage.setItem(STORAGE_KEY, ser);
-            localStorage.setItem(STORAGE_KEY, ser);
+            sessionStorage.setItem(storageKey, ser);
+            localStorage.setItem(storageKey, ser);
           } catch (e) {}
 
           if (typeof applyAllSettings === "function") applyAllSettings();
-          if (typeof renderAll === "function") renderAll();
+          safeRenderAll();
           if (window.V131UI && typeof window.V131UI.refreshAll === "function") window.V131UI.refreshAll();
         }
         if (typeof setSyncStatus === "function") setSyncStatus("synced", "ระบบพร้อมใช้งาน");
-        if (!silent && typeof showToast === "function") showToast("✅ อัปเดตข้อมูลล่าสุดจากฐานข้อมูลกลางแล้ว");
+        if (!silent) safeShowToast("✅ อัปเดตข้อมูลล่าสุดจากฐานข้อมูลกลางแล้ว");
       } catch (err) {
         if (!silent) {
           if (typeof setSyncStatus === "function") setSyncStatus("error", "ระบบขัดข้อง");
-          if (typeof showToast === "function") showToast("🚨 ดึงข้อมูลไม่สำเร็จ: " + err.message);
+          safeShowToast("🚨 ดึงข้อมูลไม่สำเร็จ: " + err.message);
         }
       }
     };
@@ -542,11 +572,9 @@
       refCode: record.id.toUpperCase()
     });
 
-    if (typeof addAuditLog === "function") {
-      addAuditLog("WALLET", `${fromSt.name} โอนเครดิต ${amt}฿ ช่วยจ่ายให้ ${toSt.name}`);
-    }
+    safeAddAuditLog("WALLET", `${fromSt.name} โอนเครดิต ${amt}฿ ช่วยจ่ายให้ ${toSt.name}`);
     holdAutoPull(9000);
-    if (typeof saveData === "function") saveData(true);
+    safeSaveData(true);
     return { ok: true, record };
   }
 
@@ -764,21 +792,19 @@
       category: "receipt"
     });
 
-    if (typeof addAuditLog === "function") {
-      addAuditLog("SLIP", `อนุมัติสลิป ${studentName} ${finalAmount}฿ ตัดยอด+ออกใบเสร็จ ${receipt.receiptNo}`);
-    }
+    safeAddAuditLog("SLIP", `อนุมัติสลิป ${studentName} ${finalAmount}฿ ตัดยอด+ออกใบเสร็จ ${receipt.receiptNo}`);
     return receipt;
   }
 
   function decidePendingSlip(slipId, decision, adminNote = "", overrideAmount = null) {
     ensureV131CoreState();
-    if (!isAdmin) {
-      if (typeof showToast === "function") showToast("🔒 เฉพาะผู้ดูแลระบบเท่านั้น");
+    if (!safeIsAdmin()) {
+      safeShowToast("🔒 เฉพาะผู้ดูแลระบบเท่านั้น");
       return null;
     }
     const slip = (appState.pendingSlips || []).find((p) => String(p.id) === String(slipId));
     if (!slip) {
-      if (typeof showToast === "function") showToast("❌ ไม่พบรายการสลิปในคิว");
+      safeShowToast("❌ ไม่พบรายการสลิปในคิว");
       return null;
     }
 
@@ -789,10 +815,8 @@
 
     if (decision === "approved") {
       receipt = applyApprovedSlipToPayments(slip, overrideAmount);
-      if (typeof playSound === "function") playSound("success");
-      if (typeof showToast === "function") {
-        showToast(`✅ อนุมัติสลิป ${slip.studentName} ตัดยอด + ออกใบเสร็จ ${receipt.receiptNo} และซิงค์เรียบร้อย!`);
-      }
+      safePlaySound("success");
+      safeShowToast(`✅ อนุมัติสลิป ${slip.studentName} ตัดยอด + ออกใบเสร็จ ${receipt.receiptNo} และซิงค์เรียบร้อย!`);
     } else if (decision === "rejected") {
       pushInboxMessage({
         toStudentId: slip.studentId,
@@ -802,14 +826,14 @@
         syncedEmail: false,
         category: "alert"
       });
-      if (typeof showToast === "function") showToast(`❌ ปฏิเสธสลิปของ ${slip.studentName} เรียบร้อย`);
+      safeShowToast(`❌ ปฏิเสธสลิปของ ${slip.studentName} เรียบร้อย`);
     } else if (decision === "hold") {
-      if (typeof showToast === "function") showToast(`⏸️ พักการตรวจสอบสลิปของ ${slip.studentName} ไว้ชั่วคราว`);
+      safeShowToast(`⏸️ พักการตรวจสอบสลิปของ ${slip.studentName} ไว้ชั่วคราว`);
     }
 
     holdAutoPull(10000);
-    if (typeof saveData === "function") saveData(false);
-    if (typeof renderAll === "function") renderAll();
+    safeSaveData(false);
+    safeRenderAll();
     if (window.V131UI && typeof window.V131UI.refreshAll === "function") window.V131UI.refreshAll();
     syncFullStateNow(false);
     return receipt;
@@ -817,7 +841,7 @@
 
   function reconcileApprovedSlips() {
     ensureV131CoreState();
-    if (!isAdmin) return { fixedCount: 0 };
+    if (!safeIsAdmin()) return { fixedCount: 0 };
     let fixedCount = 0;
     (appState.pendingSlips || []).forEach((slip) => {
       if (slip.status === "approved") {
@@ -830,13 +854,13 @@
     });
     if (fixedCount > 0) {
       holdAutoPull(10000);
-      if (typeof saveData === "function") saveData(false);
+      safeSaveData(false);
       syncFullStateNow(true);
-      if (typeof renderAll === "function") renderAll();
+      safeRenderAll();
       if (window.V131UI && typeof window.V131UI.refreshAll === "function") window.V131UI.refreshAll();
-      if (typeof showToast === "function") showToast(`🛠️ ซ่อมแซมตัดยอดและออกใบเสร็จย้อนหลังสำเร็จ ${fixedCount} รายการ!`);
+      safeShowToast(`🛠️ ซ่อมแซมตัดยอดและออกใบเสร็จย้อนหลังสำเร็จ ${fixedCount} รายการ!`);
     } else {
-      if (typeof showToast === "function") showToast("✅ สลิปที่อนุมัติทั้งหมดถูกตัดยอดและมีใบเสร็จครบถ้วนแล้ว");
+      safeShowToast("✅ สลิปที่อนุมัติทั้งหมดถูกตัดยอดและมีใบเสร็จครบถ้วนแล้ว");
     }
     return { fixedCount };
   }
@@ -853,9 +877,9 @@
       const rc = applyApprovedSlipToPayments(slip);
       appState.pendingSlips.unshift(slip);
       holdAutoPull(10000);
-      if (typeof saveData === "function") saveData(false);
+      safeSaveData(false);
       syncFullStateNow(false);
-      if (typeof playSound === "function") playSound("success");
+      safePlaySound("success");
       const statusEl = document.getElementById("slip-verify-status");
       if (statusEl) {
         statusEl.innerHTML = `
@@ -870,11 +894,11 @@
     } else {
       slip.status = "pending";
       appState.pendingSlips.unshift(slip);
-      if (typeof addAuditLog === "function") addAuditLog("SLIP", `ส่งสลิปรอตรวจสอบ: ${slip.studentName} (${slip.detectedAmount}฿)`);
+      safeAddAuditLog("SLIP", `ส่งสลิปรอตรวจสอบ: ${slip.studentName} (${slip.detectedAmount}฿)`);
       holdAutoPull(10000);
-      if (typeof saveData === "function") saveData(false);
+      safeSaveData(false);
       syncFullStateNow(false);
-      if (typeof playSound === "function") playSound("success");
+      safePlaySound("success");
       const statusEl = document.getElementById("slip-verify-status");
       if (statusEl) {
         statusEl.innerHTML = `<div class="v130-diag-box v130-diag-ok">📤 <strong>ส่งสลิปเข้าคิวตรวจสอบเรียบร้อยแล้ว!</strong><br>เมื่อแอดมินกดอนุมัติ ระบบจะติ๊กตัดยอดในตาราง ออกใบเสร็จดิจิทัล และซิงค์ทุกเครื่องอัตโนมัติ</div>`;
@@ -896,13 +920,13 @@
       ensureV131CoreState();
       const statusEl = document.getElementById("slip-verify-status");
       const thumbEl = document.getElementById("slip-preview-thumb");
-      const studentId = Number(document.getElementById("qr-student-select").value);
-      const selectedTarget = document.getElementById("qr-session-select").value || "ALL_ARREARS";
-      const expectedAmount = Number(document.getElementById("qr-pay-amount").value) || 0;
+      const studentId = Number(document.getElementById("qr-student-select")?.value || 0);
+      const selectedTarget = document.getElementById("qr-session-select")?.value || "ALL_ARREARS";
+      const expectedAmount = Number(document.getElementById("qr-pay-amount")?.value) || 0;
       const student = (appState.students || []).find((s) => Number(s.id) === studentId);
       const cfg = appState.featureConfig;
 
-      if (!student) return;
+      if (!student || !statusEl) return;
       statusEl.innerHTML = `<span style="color:#0284c7;">⏳ กำลังตรวจสอบสลิป V1.3.1 (QR + OCR + ตรวจความถูกต้องของไฟล์)...</span>`;
 
       const reader = new FileReader();
@@ -927,25 +951,25 @@
             ? await inspectSlipFileMetadataAndQuality(file, img)
             : { level: "low", riskScore: 0, warnings: [] };
 
-          try { await loadScriptLazy("https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"); } catch (err) {}
+          try { if (typeof loadScriptLazy === "function") await loadScriptLazy("https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"); } catch (err) {}
           let qrData = "";
           if (typeof jsQR !== "undefined" && typeof scanQrMultiPass === "function") {
             qrData = scanQrMultiPass(img, jsQR) || "";
           }
           if (!qrData || qrData.length < 12) {
-            if (typeof playSound === "function") playSound("error");
+            safePlaySound("error");
             statusEl.innerHTML = `<div class="v130-diag-box v130-diag-err">❌ <strong>ไม่พบ QR Code บนสลิป</strong><br>กรุณาอัปโหลดรูปสลิปเต็มใบจากแอปธนาคารโดยไม่ครอปส่วน QR Code ออก</div>`;
             return;
           }
           if (appState.verifiedSlips && appState.verifiedSlips[qrData]) {
             const prev = appState.verifiedSlips[qrData];
-            if (typeof playSound === "function") playSound("error");
+            safePlaySound("error");
             statusEl.innerHTML = `<div class="v130-diag-box v130-diag-err">🚫 <strong>สลิปซ้ำ!</strong> สลิปนี้เคยถูกอนุมัติแล้วโดย ${prev.studentName} (${Number(prev.amount || 0).toLocaleString()} ฿)</div>`;
             return;
           }
           const dupPending = (appState.pendingSlips || []).find((p) => p.qrHash === qrData && p.status !== "rejected");
           if (dupPending) {
-            if (typeof playSound === "function") playSound("error");
+            safePlaySound("error");
             statusEl.innerHTML = `<div class="v130-diag-box v130-diag-warn">⏳ สลิปนี้อยู่ในคิวรอตรวจสอบแล้ว (${dupPending.studentName})</div>`;
             return;
           }
@@ -953,7 +977,7 @@
           let detectedAmount = expectedAmount;
           let rawOcrText = "";
           try {
-            await loadScriptLazy("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js");
+            if (typeof loadScriptLazy === "function") await loadScriptLazy("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js");
             if (typeof Tesseract !== "undefined") {
               statusEl.innerHTML = `<span style="color:#0284c7;">🔍 กำลังอ่านชื่อผู้โอน ยอดเงิน และเวลาบนสลิป...</span>`;
               const oc = document.createElement("canvas");
@@ -1033,30 +1057,30 @@
 
   async function deletePendingSlipRecord(slipId) {
     ensureV131CoreState();
-    if (!isAdmin) return;
+    if (!safeIsAdmin()) return;
     const ok = typeof showGlassConfirm === "function"
       ? await showGlassConfirm({ title: "ลบประวัติสลิปนี้", message: "ยืนยันลบรายการนี้ออกจากคิวตรวจสอบสลิป?", icon: "🗑️", danger: true })
       : confirm("ยืนยันลบรายการนี้?");
     if (!ok) return;
     appState.pendingSlips = (appState.pendingSlips || []).filter((p) => String(p.id) !== String(slipId));
     holdAutoPull(8000);
-    if (typeof saveData === "function") saveData(true);
+    safeSaveData(true);
     if (window.V131UI && typeof window.V131UI.refreshAll === "function") window.V131UI.refreshAll();
-    if (typeof showToast === "function") showToast("🗑️ ลบรายการเรียบร้อยแล้ว");
+    safeShowToast("🗑️ ลบรายการเรียบร้อยแล้ว");
   }
 
   async function clearPendingSlipHistory() {
     ensureV131CoreState();
-    if (!isAdmin) return;
+    if (!safeIsAdmin()) return;
     const ok = typeof showGlassConfirm === "function"
       ? await showGlassConfirm({ title: "ล้างประวัติที่ตรวจแล้ว", message: "ต้องการลบประวัติสลิปที่อนุมัติหรือปฏิเสธแล้วทั้งหมดใช่หรือไม่? (ใบเสร็จและยอดที่ตัดแล้วจะยังอยู่ครบ)", icon: "🗑️", danger: true })
       : confirm("ล้างประวัติที่ตรวจแล้วทั้งหมด?");
     if (!ok) return;
     appState.pendingSlips = (appState.pendingSlips || []).filter((p) => p.status === "pending" || p.status === "hold");
     holdAutoPull(8000);
-    if (typeof saveData === "function") saveData(true);
+    safeSaveData(true);
     if (window.V131UI && typeof window.V131UI.refreshAll === "function") window.V131UI.refreshAll();
-    if (typeof showToast === "function") showToast("🗑️ ล้างประวัติคิวที่เสร็จสิ้นแล้วเรียบร้อย");
+    safeShowToast("🗑️ ล้างประวัติคิวที่เสร็จสิ้นแล้วเรียบร้อย");
   }
 
   // ==================== 6. DIGITAL E-RECEIPT GENERATOR ====================
@@ -1092,7 +1116,7 @@
     ensureV131CoreState();
     const rc = (appState.receipts || []).find((r) => r.id === receiptId);
     if (!rc) {
-      if (typeof showToast === "function") showToast("❌ ไม่พบข้อมูลใบเสร็จ");
+      safeShowToast("❌ ไม่พบข้อมูลใบเสร็จ");
       return;
     }
     const c = document.createElement("canvas");
@@ -1192,7 +1216,7 @@
     a.download = `E-Receipt-${rc.receiptNo}-${rc.studentName}.png`;
     a.href = c.toDataURL("image/png");
     a.click();
-    if (typeof showToast === "function") showToast(`🖼️ ดาวน์โหลดใบเสร็จ ${rc.receiptNo} เรียบร้อย!`);
+    safeShowToast(`🖼️ ดาวน์โหลดใบเสร็จ ${rc.receiptNo} เรียบร้อย!`);
   }
 
   // ==================== 7. FIXED EMAIL ENGINE + TEMPLATE MANAGER + INBOX SYNC ====================
@@ -1278,7 +1302,7 @@
     appState.settings.emailTemplates = appState.emailTemplates;
     try { localStorage.setItem(EMAIL_TPL_BACKUP_KEY, JSON.stringify(appState.emailTemplates)); } catch (e) {}
     holdAutoPull(9000);
-    if (typeof saveData === "function") saveData(false);
+    safeSaveData(false);
     syncFullStateNow(false);
     return { ok: true, template: tpl };
   }
@@ -1290,7 +1314,7 @@
     appState.settings.emailTemplates = appState.emailTemplates;
     try { localStorage.setItem(EMAIL_TPL_BACKUP_KEY, JSON.stringify(appState.emailTemplates)); } catch (e) {}
     holdAutoPull(9000);
-    if (typeof saveData === "function") saveData(false);
+    safeSaveData(false);
     syncFullStateNow(false);
     return { ok: true };
   }
@@ -1387,7 +1411,7 @@
       category: "email"
     });
     holdAutoPull(9000);
-    if (typeof saveData === "function") saveData(false);
+    safeSaveData(false);
     syncFullStateNow(false);
     return { ok: true, emailSent, errorMsg };
   }
@@ -1405,14 +1429,14 @@
       const existingId = sel && sel.value && nameInp && !nameInp.value.trim() ? sel.value : "";
       const r = saveEmailTemplate(tplName, subj, body, existingId);
       if (!r.ok) {
-        if (typeof showToast === "function") showToast("⚠️ " + r.message);
+        safeShowToast("⚠️ " + r.message);
         return;
       }
       if (window.V131UI && typeof window.V131UI.renderEmailTemplateBar === "function") {
         window.V131UI.renderEmailTemplateBar(r.template.id);
       }
-      if (typeof playSound === "function") playSound("success");
-      if (typeof showToast === "function") showToast(`💾 บันทึกเทมเพลต "${r.template.name}" เรียบร้อยแล้ว!`);
+      safePlaySound("success");
+      safeShowToast(`💾 บันทึกเทมเพลต "${r.template.name}" เรียบร้อยแล้ว!`);
     };
     window.saveCurrentAsEmailTemplate = window.saveCurrentEmailTemplate;
 
@@ -1420,7 +1444,7 @@
       const sel = document.getElementById("v131-email-tpl-select");
       const tpl = getEmailTemplates().find((t) => t.id === (sel && sel.value));
       if (!tpl) {
-        if (typeof showToast === "function") showToast("⚠️ กรุณาเลือกเทมเพลตก่อน");
+        safeShowToast("⚠️ กรุณาเลือกเทมเพลตก่อน");
         return;
       }
       const subjEl = document.getElementById("email-subject-tpl");
@@ -1430,7 +1454,7 @@
       if (bodyEl) bodyEl.value = tpl.body;
       if (nameEl) nameEl.value = tpl.name;
       if (typeof window.previewPersonalizedEmails === "function") window.previewPersonalizedEmails();
-      if (typeof showToast === "function") showToast(`📂 โหลดเทมเพลต "${tpl.name}" แล้ว`);
+      safeShowToast(`📂 โหลดเทมเพลต "${tpl.name}" แล้ว`);
     };
     window.loadSavedEmailTemplate = window.loadSelectedEmailTemplate;
 
@@ -1438,7 +1462,7 @@
       const sel = document.getElementById("v131-email-tpl-select");
       const id = sel && sel.value;
       if (!id) {
-        if (typeof showToast === "function") showToast("⚠️ กรุณาเลือกเทมเพลตที่ต้องการลบ");
+        safeShowToast("⚠️ กรุณาเลือกเทมเพลตที่ต้องการลบ");
         return;
       }
       const ok = typeof showGlassConfirm === "function"
@@ -1449,33 +1473,33 @@
       if (window.V131UI && typeof window.V131UI.renderEmailTemplateBar === "function") {
         window.V131UI.renderEmailTemplateBar("");
       }
-      if (typeof showToast === "function") showToast("🗑️ ลบเทมเพลตเรียบร้อยแล้ว");
+      safeShowToast("🗑️ ลบเทมเพลตเรียบร้อยแล้ว");
     };
 
     window.sendRealTestEmail = async function () {
       const testTo = document.getElementById("v131-test-email-to")?.value.trim()
         || prompt("กรอกอีเมลปลายทางสำหรับทดสอบส่ง:");
       if (!testTo || !testTo.includes("@")) {
-        if (typeof showToast === "function") showToast("⚠️ กรุณากรอกอีเมลปลายทางให้ถูกต้อง");
+        safeShowToast("⚠️ กรุณากรอกอีเมลปลายทางให้ถูกต้อง");
         return;
       }
       const sampleSt = (appState.students || [])[0] || { id: 1, no: 1, name: "นักเรียนทดสอบ", nickname: "ทดสอบ", studentCode: "671001" };
       const subj = compileTemplateForStudent(document.getElementById("email-subject-tpl")?.value || "ทดสอบระบบส่งอีเมล V1.3.1", sampleSt);
       const body = compileTemplateForStudent(document.getElementById("email-body-tpl")?.value || "ทดสอบการส่งอีเมลจาก Class Fund V1.3.1", sampleSt);
-      if (typeof showToast === "function") showToast("⏳ กำลังส่งอีเมลทดสอบไปยัง " + testTo + "...");
+      safeShowToast("⏳ กำลังส่งอีเมลทดสอบไปยัง " + testTo + "...");
       const res = await dispatchEmailBatchViaGas([{ to: testTo, subject: "[ทดสอบ] " + subj, body, studentId: sampleSt.id, studentName: sampleSt.name }]);
       if (res.ok && res.sentCount > 0) {
-        if (typeof playSound === "function") playSound("success");
-        if (typeof showToast === "function") showToast(`✅ ส่งอีเมลทดสอบสำเร็จ! (โควตาคงเหลือวันนี้: ${res.remainingQuota ?? "-"} ฉบับ)`);
+        safePlaySound("success");
+        safeShowToast(`✅ ส่งอีเมลทดสอบสำเร็จ! (โควตาคงเหลือวันนี้: ${res.remainingQuota ?? "-"} ฉบับ)`);
       } else {
-        if (typeof playSound === "function") playSound("error");
-        if (typeof showToast === "function") showToast("❌ ส่งอีเมลทดสอบไม่สำเร็จ: " + (res.message || (res.errors && res.errors[0]) || "กรุณาอัปเดต Code.gs"));
+        safePlaySound("error");
+        safeShowToast("❌ ส่งอีเมลทดสอบไม่สำเร็จ: " + (res.message || (res.errors && res.errors[0]) || "กรุณาอัปเดต Code.gs"));
       }
     };
 
     window.executePersonalizedEmailBlast = async function () {
       ensureV131CoreState();
-      if (!isAdmin) return;
+      if (!safeIsAdmin()) return;
       const group = document.getElementById("email-target-group")?.value || "arrears_only";
       const subjTpl = document.getElementById("email-subject-tpl")?.value || "";
       const bodyTpl = document.getElementById("email-body-tpl")?.value || "";
@@ -1490,7 +1514,7 @@
       });
 
       if (!recipients.length) {
-        if (typeof showToast === "function") showToast("⚠️ ไม่พบนักเรียนที่มีอีเมลในกลุ่มเป้าหมายนี้ (กรุณาเพิ่มอีเมลในหน้า รายชื่อสมาชิก)");
+        safeShowToast("⚠️ ไม่พบนักเรียนที่มีอีเมลในกลุ่มเป้าหมายนี้ (กรุณาเพิ่มอีเมลในหน้า รายชื่อสมาชิก)");
         return;
       }
 
@@ -1529,17 +1553,15 @@
             category: "email"
           });
         });
-        if (typeof addAuditLog === "function") addAuditLog("EMAIL", `ส่งอีเมลรายบุคคลสำเร็จ ${res.sentCount}/${items.length} ฉบับ`);
+        safeAddAuditLog("EMAIL", `ส่งอีเมลรายบุคคลสำเร็จ ${res.sentCount}/${items.length} ฉบับ`);
         holdAutoPull(9000);
-        if (typeof saveData === "function") saveData(false);
+        safeSaveData(false);
         syncFullStateNow(false);
-        if (typeof playSound === "function") playSound("success");
-        if (typeof showToast === "function") {
-          showToast(`✅ ส่งอีเมลสำเร็จ ${res.sentCount} ฉบับ` + (res.failedCount ? ` (ไม่สำเร็จ ${res.failedCount})` : "") + ` • โควตาคงเหลือ ${res.remainingQuota ?? "-"}`);
-        }
+        safePlaySound("success");
+        safeShowToast(`✅ ส่งอีเมลสำเร็จ ${res.sentCount} ฉบับ` + (res.failedCount ? ` (ไม่สำเร็จ ${res.failedCount})` : "") + ` • โควตาคงเหลือ ${res.remainingQuota ?? "-"}`);
       } else {
-        if (typeof playSound === "function") playSound("error");
-        if (typeof showToast === "function") showToast("❌ ส่งอีเมลไม่สำเร็จ: " + res.message);
+        safePlaySound("error");
+        safeShowToast("❌ ส่งอีเมลไม่สำเร็จ: " + res.message);
       }
     };
   }
@@ -1548,8 +1570,8 @@
   async function exportMultiSheetExcel() {
     ensureV131CoreState();
     try {
-      if (typeof showToast === "function") showToast("⏳ กำลังสร้างไฟล์ Excel (.xlsx) 4 ชีต...");
-      await loadScriptLazy("https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js");
+      safeShowToast("⏳ กำลังสร้างไฟล์ Excel (.xlsx) 4 ชีต...");
+      if (typeof loadScriptLazy === "function") await loadScriptLazy("https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js");
       if (typeof XLSX === "undefined") throw new Error("โหลดไลบรารี XLSX ไม่สำเร็จ");
 
       const wb = XLSX.utils.book_new();
@@ -1614,9 +1636,9 @@
 
       const fname = `ClassFund-V131-${new Date().toISOString().split("T")[0]}.xlsx`;
       XLSX.writeFile(wb, fname);
-      if (typeof showToast === "function") showToast(`📊 ส่งออก ${fname} เรียบร้อย!`);
+      safeShowToast(`📊 ส่งออก ${fname} เรียบร้อย!`);
     } catch (err) {
-      if (typeof showToast === "function") showToast("❌ ส่งออก Excel ไม่สำเร็จ: " + err.message);
+      safeShowToast("❌ ส่งออก Excel ไม่สำเร็จ: " + err.message);
     }
   }
 
@@ -1653,13 +1675,39 @@
   };
   window.V130Core = window.V131Core;
 
+  function guardTailInboxHelpers() {
+    const origPushInbox = window.pushInboxMessage;
+    if (typeof origPushInbox === "function" && !origPushInbox._v131Guarded) {
+      const wrapped = function (msg) {
+        if (typeof ensureReceiptAndTextState === "function") {
+          try { ensureReceiptAndTextState(); } catch (e) {}
+        }
+        const enriched = Object.assign({ createdAtMs: Date.now() }, msg || {});
+        return origPushInbox.call(this, enriched);
+      };
+      wrapped._v131Guarded = true;
+      window.pushInboxMessage = wrapped;
+    }
+
+    if (!window._cfInboxPurgeTimer && typeof purgeExpiredInboxMessages === "function") {
+      window._cfInboxPurgeTimer = setInterval(() => {
+        if (document.hidden) return;
+        try {
+          const removed = purgeExpiredInboxMessages();
+          if (removed > 0) safeSaveData(false);
+        } catch (e) {}
+      }, 60000);
+    }
+  }
+
   function bootCore() {
     ensureV131CoreState();
     hookExtendedSync();
     hookSmartSlipVerification();
     hookEmailAndTemplateGlobals();
+    guardTailInboxHelpers();
     updateOfflineQueueBadge();
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bootCore);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bootCore, { once: true });
   else bootCore();
 })();

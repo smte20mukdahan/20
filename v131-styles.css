@@ -92,21 +92,21 @@ body.theme-dark .v130-diag-err { background: rgba(239, 68, 68, 0.16); color: #fe
   margin-bottom: 18px;
 }
 .v131-cb-card {
-  background: var(--card-bg);
-  border: 1.5px solid var(--border-color);
+  background: var(--card-bg, #ffffff);
+  border: 1.5px solid var(--border-color, #d0d7de);
   border-radius: 16px;
   padding: 14px 16px;
   display: flex;
   flex-direction: column;
   gap: 4px;
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow, 0 4px 14px rgba(15, 23, 42, 0.06));
 }
 .v131-cb-card.is-cash { border-left: 5px solid var(--v131-cash); }
 .v131-cb-card.is-bank { border-left: 5px solid var(--v131-bank); }
 .v131-cb-card.is-wallet { border-left: 5px solid #7c3aed; }
-.v131-cb-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; }
-.v131-cb-val { font-size: 1.35rem; font-weight: 800; color: var(--text-main); }
-.v131-cb-sub { font-size: 0.74rem; color: var(--text-muted); }
+.v131-cb-label { font-size: 0.78rem; color: var(--text-muted, #64748b); font-weight: 600; }
+.v131-cb-val { font-size: 1.35rem; font-weight: 800; color: var(--text-main, #0f172a); }
+.v131-cb-sub { font-size: 0.74rem; color: var(--text-muted, #64748b); }
 
 /* ==================== FORMAL PERSONAL PROFILE UI (V1.3.1) ==================== */
 .v131-smte-portal-btn {
@@ -201,7 +201,7 @@ body.theme-dark .v130-diag-err { background: rgba(239, 68, 68, 0.16); color: #fe
   padding: 18px 22px 22px;
   max-height: 70vh;
   overflow-y: auto;
-  background: var(--surface-elevated);
+  background: var(--surface-elevated, #ffffff);
 }
 
 .v131-profile-kpi-grid {
@@ -211,14 +211,14 @@ body.theme-dark .v130-diag-err { background: rgba(239, 68, 68, 0.16); color: #fe
   margin-bottom: 16px;
 }
 .v131-profile-kpi {
-  background: var(--surface-soft);
-  border: 1px solid var(--border-color);
+  background: var(--surface-soft, #f8fafc);
+  border: 1px solid var(--border-color, #d0d7de);
   border-radius: 14px;
   padding: 12px 14px;
 }
 .v131-profile-kpi-lbl {
   font-size: 0.75rem;
-  color: var(--text-muted);
+  color: var(--text-muted, #64748b);
   font-weight: 600;
 }
 .v131-profile-kpi-num {
@@ -231,14 +231,14 @@ body.theme-dark .v130-diag-err { background: rgba(239, 68, 68, 0.16); color: #fe
   display: flex;
   gap: 6px;
   flex-wrap: wrap;
-  border-bottom: 1.5px solid var(--border-color);
+  border-bottom: 1.5px solid var(--border-color, #d0d7de);
   padding-bottom: 10px;
   margin-bottom: 16px;
 }
 .v131-profile-tab {
-  background: var(--surface-soft);
-  color: var(--text-muted);
-  border: 1px solid var(--border-color);
+  background: var(--surface-soft, #f8fafc);
+  color: var(--text-muted, #64748b);
+  border: 1px solid var(--border-color, #d0d7de);
   padding: 7px 14px;
   border-radius: 10px;
   font-family: inherit;
@@ -260,21 +260,21 @@ body.theme-dark .v130-diag-err { background: rgba(239, 68, 68, 0.16); color: #fe
 .v131-formal-table {
   width: 100%;
   border-collapse: collapse;
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--border-color, #d0d7de);
   border-radius: 12px;
   overflow: hidden;
   font-size: 0.86rem;
 }
 .v131-formal-table tr {
-  border-bottom: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color, #d0d7de);
 }
 .v131-formal-table tr:last-child {
   border-bottom: none;
 }
 .v131-formal-table th {
   width: 34%;
-  background: var(--surface-soft);
-  color: var(--text-muted);
+  background: var(--surface-soft, #f8fafc);
+  color: var(--text-muted, #64748b);
   font-weight: 600;
   padding: 10px 14px;
   text-align: left;
@@ -282,14 +282,14 @@ body.theme-dark .v130-diag-err { background: rgba(239, 68, 68, 0.16); color: #fe
 }
 .v131-formal-table td {
   padding: 10px 14px;
-  color: var(--text-main);
+  color: var(--text-main, #0f172a);
   font-weight: 500;
 }
 
 /* Unified Slip Approval Cards */
 .v131-slip-card {
-  background: var(--surface-elevated);
-  border: 1.5px solid var(--border-color);
+  background: var(--surface-elevated, #ffffff);
+  border: 1.5px solid var(--border-color, #d0d7de);
   border-radius: 16px;
   padding: 14px;
   margin-bottom: 12px;
@@ -306,15 +306,15 @@ body.theme-dark .v130-diag-err { background: rgba(239, 68, 68, 0.16); color: #fe
   height: 148px;
   object-fit: cover;
   border-radius: 10px;
-  border: 1.5px solid var(--border-color);
+  border: 1.5px solid var(--border-color, #d0d7de);
   cursor: zoom-in;
   background: #f1f5f9;
 }
 
 /* Email Template Bar & Diagnostics */
 .v131-email-tpl-bar {
-  background: var(--surface-soft);
-  border: 1.5px solid var(--primary);
+  background: var(--surface-soft, #f8fafc);
+  border: 1.5px solid var(--primary, #0f4c81);
   border-radius: 14px;
   padding: 14px;
   margin-bottom: 14px;
@@ -331,8 +331,8 @@ body.theme-dark .v130-diag-err { background: rgba(239, 68, 68, 0.16); color: #fe
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px;
-  background: var(--surface-elevated);
-  border: 1px solid var(--border-color);
+  background: var(--surface-elevated, #ffffff);
+  border: 1px solid var(--border-color, #d0d7de);
   border-radius: 10px;
   padding: 8px 12px;
   margin-bottom: 12px;
@@ -341,8 +341,8 @@ body.theme-dark .v130-diag-err { background: rgba(239, 68, 68, 0.16); color: #fe
 
 /* Receipt Card & Inbox Item */
 .v131-receipt-card {
-  background: var(--surface-soft);
-  border: 1px solid var(--border-color);
+  background: var(--surface-soft, #f8fafc);
+  border: 1px solid var(--border-color, #d0d7de);
   border-left: 4px solid #059669;
   border-radius: 12px;
   padding: 12px 14px;
@@ -354,8 +354,8 @@ body.theme-dark .v130-diag-err { background: rgba(239, 68, 68, 0.16); color: #fe
   gap: 10px;
 }
 .v131-inbox-item {
-  background: var(--surface-soft);
-  border: 1px solid var(--border-color);
+  background: var(--surface-soft, #f8fafc);
+  border: 1px solid var(--border-color, #d0d7de);
   border-radius: 12px;
   padding: 12px 14px;
   margin-bottom: 10px;
@@ -376,8 +376,8 @@ body.theme-dark .v130-diag-err { background: rgba(239, 68, 68, 0.16); color: #fe
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  background: var(--surface-soft);
-  border: 1px solid var(--border-color);
+  background: var(--surface-soft, #f8fafc);
+  border: 1px solid var(--border-color, #d0d7de);
   border-radius: 12px;
   padding: 10px 12px;
   font-size: 0.83rem;

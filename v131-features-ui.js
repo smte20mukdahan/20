@@ -10,6 +10,18 @@
   let activeProfileTab = "overview";
   let slipQueueFilter = "pending";
 
+  function safeIsAdmin() {
+    return typeof isAdmin !== "undefined" ? Boolean(isAdmin) : Boolean(window.isAdmin);
+  }
+
+  function safeShowToast(msg) {
+    if (typeof showToast === "function") showToast(msg);
+  }
+
+  function safePlaySound(type) {
+    if (typeof playSound === "function") playSound(type);
+  }
+
   function esc(v) {
     return String(v === undefined || v === null ? "" : v)
       .replace(/&/g, "&amp;")
@@ -23,10 +35,9 @@
     return window.V131Core;
   }
 
-  // ==================== 1. GATE SMTE LOGIN & TOP PROFILE BUTTON ====================
   function injectSmteGateButton() {
     const c = core();
-    if (!c) return;
+    if (!c || typeof appState === "undefined" || !appState) return;
     c.ensureState();
     const cfg = appState.featureConfig;
     const stepMain = document.getElementById("entry-step-main");
@@ -53,7 +64,6 @@
     btn.style.display = "flex";
     btn.textContent = cfg.smteBtnLabel || "🎓 เข้าสู่ระบบโปรไฟล์ส่วนตัว (SMTE / สมาชิก)";
 
-    // Inject SMTE Login Step inside entry-gate-card
     if (!document.getElementById("entry-step-smte")) {
       const card = document.getElementById("entry-gate-card");
       if (card) {
@@ -83,7 +93,7 @@
   }
 
   function openSmteLoginStep() {
-    if (typeof playSound === "function") playSound("click");
+    safePlaySound("click");
     const main = document.getElementById("entry-step-main");
     const adm = document.getElementById("entry-step-admin");
     const smte = document.getElementById("entry-step-smte");
@@ -101,6 +111,7 @@
   }
 
   function submitSmteLogin() {
+    if (!core() || typeof appState === "undefined") return;
     core().ensureState();
     const u = (document.getElementById("smte-login-user")?.value || "").trim().toLowerCase();
     const p = (document.getElementById("smte-login-pass")?.value || "").trim();
@@ -108,8 +119,8 @@
       (a) => a.enabled !== false && (String(a.username).toLowerCase() === u || String(a.no) === u) && String(a.password) === p
     );
     if (!acc) {
-      if (typeof playSound === "function") playSound("error");
-      if (typeof showToast === "function") showToast("❌ ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง (ตัวอย่าง: smte01 / SMTE1001)");
+      safePlaySound("error");
+      safeShowToast("❌ ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง (ตัวอย่าง: smte01 / SMTE1001)");
       return;
     }
     acc.lastLoginAt = new Date().toISOString();
@@ -120,12 +131,14 @@
   }
 
   function renderSmtePortalBadge() {
+    if (!core() || typeof appState === "undefined") return;
     core().ensureState();
     const cluster = document.querySelector(".top-status-cluster");
     if (!cluster) return;
+    const adminFlag = safeIsAdmin();
 
     let btn = document.getElementById("v131-top-profile-btn");
-    if (!appState.featureConfig.smteLoginEnabled && !isAdmin) {
+    if (!appState.featureConfig.smteLoginEnabled && !adminFlag) {
       if (btn) btn.remove();
       return;
     }
@@ -142,7 +155,7 @@
       const unread = (appState.smteInbox || []).filter((m) => Number(m.toStudentId) === Number(activeSmteStudentId) && !m.read).length;
       btn.innerHTML = `👤 ${esc(st ? (st.nickname || st.name) : "โปรไฟล์ของฉัน")}${unread ? ` <span class="badge-count">${unread}</span>` : ""}`;
       btn.onclick = () => openPersonalProfileModal(activeSmteStudentId);
-    } else if (isAdmin) {
+    } else if (adminFlag) {
       btn.innerHTML = `🪪 ดู/แก้ไขโปรไฟล์สมาชิก`;
       btn.onclick = () => openPersonalProfileModal((appState.students[0] && appState.students[0].id) || 1);
     } else {
@@ -154,7 +167,6 @@
     }
   }
 
-  // ==================== 2. UPGRADED FORMAL PERSONAL PROFILE MODAL (ADMIN-EDITABLE) ====================
   function ensureProfileModalExists() {
     if (document.getElementById("v131-profile-modal")) return;
     const modal = document.createElement("div");
@@ -168,13 +180,14 @@
   }
 
   function openPersonalProfileModal(studentId, tabName = null) {
+    if (!core() || typeof appState === "undefined") return;
     core().ensureState();
     ensureProfileModalExists();
     if (tabName) activeProfileTab = tabName;
     const sid = Number(studentId || activeSmteStudentId || (appState.students[0] && appState.students[0].id) || 1);
     const st = (appState.students || []).find((s) => Number(s.id) === sid);
     if (!st) {
-      if (typeof showToast === "function") showToast("❌ ไม่พบข้อมูลสมาชิก");
+      safeShowToast("❌ ไม่พบข้อมูลสมาชิก");
       return;
     }
     const acc = (appState.smteAccounts || []).find((a) => Number(a.studentId || a.id) === sid) || {
@@ -182,11 +195,10 @@
     };
     const pCfg = appState.profileConfig;
     const fCfg = appState.featureConfig;
+    const adminFlag = safeIsAdmin();
 
-    // Apply formal accent color
     document.documentElement.style.setProperty("--v131-profile-accent", pCfg.accentColor || "#0f4c81");
 
-    // Compute Financial Summary
     let totalPaid = 0;
     (appState.parts || []).forEach((part) => {
       const cnt = Number(part.sessions) || 1;
@@ -201,11 +213,10 @@
     const myInbox = (appState.smteInbox || []).filter((m) => Number(m.toStudentId) === sid);
     const unreadCount = myInbox.filter((m) => !m.read).length;
 
-    const canEditSelf = isAdmin || (pCfg.allowSelfEditGlobal !== false && acc.allowSelfEdit !== false);
+    const canEditSelf = adminFlag || (pCfg.allowSelfEditGlobal !== false && acc.allowSelfEdit !== false);
     const initials = String(st.no || "#").padStart(2, "0");
 
-    // Admin switcher bar to inspect/edit any student profile directly
-    const adminSwitcher = isAdmin
+    const adminSwitcher = adminFlag
       ? `<div style="background:rgba(255,255,255,0.14); border-radius:10px; padding:6px 10px; margin-top:10px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:0.78rem;">
           <span>👑 มุมมองแอดมิน — เลือกสมาชิก:</span>
           <select style="width:auto; padding:4px 8px; font-size:0.78rem; color:#0f172a;" onchange="window.V131UI.openPersonalProfileModal(Number(this.value))">
@@ -215,18 +226,16 @@
         </div>`
       : "";
 
-    // Tabs Navigation (respecting admin visibility settings)
     const tabs = [
       { id: "overview", label: "📋 ข้อมูลส่วนตัว & สถานะ", show: true },
       { id: "receipts", label: `🧾 ใบเสร็จรับเงิน (${myReceipts.length})`, show: pCfg.showReceiptsTab !== false },
       { id: "wallet", label: `💳 Wallet (${walletBal.toLocaleString()}฿)`, show: pCfg.showWalletTab !== false && fCfg.walletEnabled !== false },
       { id: "inbox", label: `📬 กล่องข้อความ${unreadCount ? ` (${unreadCount})` : ""}`, show: pCfg.showInboxTab !== false },
-      { id: "edit", label: isAdmin ? "✏️ แก้ไขข้อมูล (แอดมิน)" : "⚙️ แก้ไขข้อมูลส่วนตัว", show: canEditSelf }
+      { id: "edit", label: adminFlag ? "✏️ แก้ไขข้อมูล (แอดมิน)" : "⚙️ แก้ไขข้อมูลส่วนตัว", show: canEditSelf }
     ].filter((t) => t.show);
 
     if (!tabs.some((t) => t.id === activeProfileTab)) activeProfileTab = "overview";
 
-    // Tab Body HTML
     let tabBodyHtml = "";
     if (activeProfileTab === "overview") {
       tabBodyHtml = `
@@ -242,7 +251,6 @@
           ${pCfg.showNote !== false && st.note ? `<tr><th>หมายเหตุจากผู้ดูแล</th><td>${esc(st.note)}</td></tr>` : ""}
           <tr><th>ชื่อบัญชีเข้าสู่ระบบ</th><td><code>${esc(acc.username || "-")}</code></td></tr>
         </table>
-
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
           <strong style="font-size:0.9rem;">📌 รายการค้างชำระปัจจุบัน (${arrearsList.length} รายการ)</strong>
           ${pCfg.showQuickQrPay !== false && totalArrears > 0
@@ -314,7 +322,7 @@
     } else if (activeProfileTab === "edit") {
       tabBodyHtml = `
         <div class="grid-2" style="gap:10px;">
-          ${isAdmin ? `
+          ${adminFlag ? `
             <div class="form-group"><label>ชื่อ - นามสกุล (แอดมินแก้ไขได้)</label><input type="text" id="v131-prof-name" value="${esc(st.name)}"></div>
             <div class="form-group"><label>รหัสนักเรียน</label><input type="text" id="v131-prof-code" value="${esc(st.studentCode || "")}"></div>
             <div class="form-group"><label>ตำแหน่งในห้อง</label><input type="text" id="v131-prof-role" value="${esc(st.role || "สมาชิก")}"></div>
@@ -324,7 +332,7 @@
           <div class="form-group"><label>อีเมลรับแจ้งเตือน</label><input type="email" id="v131-prof-email" value="${esc(st.email || "")}" placeholder="student@example.com"></div>
         </div>
         <div class="form-group"><label>คำแนะนำตัว / สังกัด</label><input type="text" id="v131-prof-bio" value="${esc(acc.profileBio || "")}"></div>
-        ${isAdmin ? `
+        ${adminFlag ? `
           <div class="grid-3" style="gap:10px;">
             <div class="form-group"><label>ชื่อผู้ใช้ (SMTE Username)</label><input type="text" id="v131-prof-user" value="${esc(acc.username || "")}"></div>
             <div class="form-group"><label>รหัสผ่านใหม่ (เว้นว่างถ้าไม่เปลี่ยน)</label><input type="text" id="v131-prof-pass" placeholder="ระบุรหัสผ่านใหม่"></div>
@@ -370,7 +378,6 @@
         </div>
         ${adminSwitcher}
       </div>
-
       <div class="v131-profile-body">
         <div class="v131-profile-kpi-grid">
           <div class="v131-profile-kpi">
@@ -386,11 +393,9 @@
             <div class="v131-profile-kpi-num" style="color:#0284c7;">${walletBal.toLocaleString()} ฿ <span style="font-size:0.78rem; color:var(--text-muted);">(${myReceipts.length} ใบ)</span></div>
           </div>
         </div>
-
         <div class="v131-profile-tabs">
           ${tabs.map((t) => `<button type="button" class="v131-profile-tab ${t.id === activeProfileTab ? "active" : ""}" onclick="window.V131UI.openPersonalProfileModal(${sid}, '${t.id}')">${t.label}</button>`).join("")}
         </div>
-
         <div>${tabBodyHtml}</div>
       </div>
     `;
@@ -399,13 +404,14 @@
   }
 
   function savePersonalProfile(studentId) {
+    if (!core() || typeof appState === "undefined") return;
     core().ensureState();
     const sid = Number(studentId);
     const st = (appState.students || []).find((s) => Number(s.id) === sid);
     const acc = (appState.smteAccounts || []).find((a) => Number(a.studentId || a.id) === sid);
     if (!st || !acc) return;
 
-    if (isAdmin) {
+    if (safeIsAdmin()) {
       const nameVal = document.getElementById("v131-prof-name")?.value.trim();
       if (nameVal) st.name = nameVal;
       st.studentCode = document.getElementById("v131-prof-code")?.value.trim() || "";
@@ -430,8 +436,8 @@
     if (typeof saveData === "function") saveData(false);
     core().syncFullStateNow(false);
     if (typeof renderAll === "function") renderAll();
-    if (typeof playSound === "function") playSound("success");
-    if (typeof showToast === "function") showToast("✅ บันทึกข้อมูลโปรไฟล์เรียบร้อยแล้ว");
+    safePlaySound("success");
+    safeShowToast("✅ บันทึกข้อมูลโปรไฟล์เรียบร้อยแล้ว");
     openPersonalProfileModal(sid, "overview");
   }
 
@@ -441,11 +447,11 @@
     const note = document.getElementById("v131-p2p-note")?.value.trim() || "";
     const res = core().transferWalletToFriend(fromId, toId, amt, true, note);
     if (!res.ok) {
-      if (typeof showToast === "function") showToast("⚠️ " + res.message);
+      safeShowToast("⚠️ " + res.message);
       return;
     }
-    if (typeof playSound === "function") playSound("success");
-    if (typeof showToast === "function") showToast("✅ โอนเครดิตและออกใบเสร็จให้เพื่อนเรียบร้อยแล้ว!");
+    safePlaySound("success");
+    safeShowToast("✅ โอนเครดิตและออกใบเสร็จให้เพื่อนเรียบร้อยแล้ว!");
     openPersonalProfileModal(fromId, "wallet");
   }
 
@@ -458,8 +464,8 @@
     if (tabBtn && typeof switchStudioTab === "function") switchStudioTab("v131-master", tabBtn);
   }
 
-  // ==================== 3. UNIFIED ADMIN SLIP APPROVAL QUEUE ====================
   function renderAdminSlipQueueCard() {
+    if (!core() || typeof appState === "undefined") return;
     core().ensureState();
     const panel = document.getElementById("studio-panel-slip-history");
     if (!panel) return;
@@ -496,14 +502,12 @@
           <button type="button" class="btn btn-danger btn-sm" onclick="window.V131Core.clearPendingSlipHistory()">🗑️ ล้างประวัติที่ตรวจแล้ว</button>
         </div>
       </div>
-
       <div class="cf-queue-filters">
         <button type="button" class="filter-pill ${slipQueueFilter === "pending" ? "active" : ""}" onclick="window.V131UI.setSlipFilter('pending')">⏳ รอตรวจ (${pendingCnt})</button>
         <button type="button" class="filter-pill ${slipQueueFilter === "approved" ? "active" : ""}" onclick="window.V131UI.setSlipFilter('approved')">🟢 อนุมัติแล้ว (${approvedCnt})</button>
         <button type="button" class="filter-pill ${slipQueueFilter === "rejected" ? "active" : ""}" onclick="window.V131UI.setSlipFilter('rejected')">🔴 ปฏิเสธ (${rejectedCnt})</button>
         <button type="button" class="filter-pill ${slipQueueFilter === "all" ? "active" : ""}" onclick="window.V131UI.setSlipFilter('all')">ทั้งหมด (${list.length})</button>
       </div>
-
       ${filtered.length === 0
         ? `<div class="v130-diag-box v130-diag-ok">ไม่มีรายการสลิปในหมวดนี้</div>`
         : filtered.map((ps) => {
@@ -562,8 +566,8 @@
     core().decidePendingSlip(slipId, "rejected", reason || "สลิปไม่ผ่านการตรวจสอบ");
   }
 
-  // ==================== 4. FIXED EMAIL TEMPLATE BAR & GAS QUOTA PANEL ====================
   function renderEmailTemplateBar(selectedId = "") {
+    if (!core() || typeof appState === "undefined") return;
     core().ensureState();
     const panel = document.getElementById("studio-panel-email-blast");
     if (!panel) return;
@@ -591,7 +595,6 @@
           <button type="button" class="btn btn-outline btn-sm" onclick="window.V131UI.checkEmailQuotaNow()">🔍 เช็กโควตา GAS</button>
         </div>
       </div>
-
       <div class="v131-email-tpl-bar">
         <div style="font-weight:700; font-size:0.88rem; margin-bottom:8px; color:var(--primary-dark);">
           📑 จัดการเทมเพลตอีเมล (บันทึก โหลด ลบ และซิงค์ขึ้นฐานข้อมูลกลางอัตโนมัติ)
@@ -629,8 +632,8 @@
     }
   }
 
-  // ==================== 5. ESSENTIAL ADMIN MASTER CONTROL & PROFILE CUSTOMIZER TAB ====================
   function ensureAdminMasterStudioTab() {
+    if (!core() || typeof appState === "undefined") return;
     core().ensureState();
     const subtabs = document.querySelector("#page-studio .studio-subtabs");
     const studioSec = document.getElementById("page-studio");
@@ -658,6 +661,7 @@
   }
 
   function renderAdminMasterPanel() {
+    if (!core() || typeof appState === "undefined") return;
     core().ensureState();
     const panel = document.getElementById("studio-panel-v131-master");
     if (!panel) return;
@@ -686,7 +690,6 @@
           </div>
         </div>
       </div>
-
       <div class="grid-2">
         <div class="card" style="border:2px solid #0f4c81;">
           <h3 style="color:#0f4c81; margin-bottom:10px;">🪪 ปรับแต่งหน้าโปรไฟล์ส่วนตัว (แอดมินกำหนดได้ทั้งหมด)</h3>
@@ -696,7 +699,6 @@
             <div class="form-group"><label>ข้อความปุ่มเข้าสู่โปรไฟล์ (หน้าแรก)</label><input type="text" id="v131-fcfg-smte-lbl" value="${esc(fCfg.smteBtnLabel || "")}"></div>
           </div>
           <div class="form-group"><label>ประกาศพิเศษแสดงในหน้าโปรไฟล์ทุกคน (เว้นว่างถ้าไม่แสดง)</label><input type="text" id="v131-pcfg-notice" value="${esc(pCfg.customNotice || "")}" placeholder="เช่น กรุณาตรวจสอบอีเมลของตนเองให้ถูกต้อง"></div>
-
           <div class="v131-admin-toggle-grid" style="margin-bottom:12px;">
             <div class="v131-toggle-item"><span>🆔 แสดงรหัสนักเรียน</span>${toggleSelect("v131-pcfg-code", pCfg.showStudentCode)}</div>
             <div class="v131-toggle-item"><span>🏷️ แสดงชื่อเล่น</span>${toggleSelect("v131-pcfg-nick", pCfg.showNickname)}</div>
@@ -711,7 +713,6 @@
           </div>
           <button type="button" class="btn" onclick="window.V131UI.saveAdminMasterConfig()">💾 บันทึกการตั้งค่าโปรไฟล์และฟีเจอร์</button>
         </div>
-
         <div class="card" style="border:2px solid var(--accent);">
           <h3 style="color:var(--accent); margin-bottom:10px;">🎛️ เปิด-ปิดฟีเจอร์ระบบ V1.3.1 & ตั้งค่าใบเสร็จ</h3>
           <div class="v131-admin-toggle-grid" style="margin-bottom:12px;">
@@ -724,7 +725,7 @@
           </div>
           <div class="grid-2" style="gap:8px;">
             <div class="form-group"><label>ชื่อผู้ลงนามบนใบเสร็จรับเงิน</label><input type="text" id="v131-fcfg-signer" value="${esc(fCfg.receiptSignerName || "")}"></div>
-            <div class="form-group"><label>ข้อความตราประทับใบเสร็จ</label><input type="text" id="v131-fcfg-stamp" value="${esc(String(fCfg.receiptStampText || "").replace(/\n/g, " | "))}" placeholder="ชำระเงินแล้ว | กองทุนห้องเรียน"></div>
+            <div class="form-group"><label>ข้อความตราประทับใบเสร็จ</label><input type="text" id="v131-fcfg-stamp" value="${esc(String(fCfg.receiptStampText || "").replace(/\\n/g, " | "))}" placeholder="ชำระเงินแล้ว | กองทุนห้องเรียน"></div>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button type="button" class="btn" onclick="window.V131UI.saveAdminMasterConfig()">💾 บันทึกทั้งหมด & ซิงค์</button>
@@ -736,6 +737,7 @@
   }
 
   function saveAdminMasterConfig() {
+    if (!core() || typeof appState === "undefined") return;
     core().ensureState();
     const gBool = (id, def = true) => {
       const el = document.getElementById(id);
@@ -767,18 +769,18 @@
     fCfg.excelExportEnabled = gBool("v131-fcfg-xlsx", true);
     fCfg.receiptSignerName = document.getElementById("v131-fcfg-signer")?.value.trim() || "เหรัญญิกประจำห้อง";
     const rawStamp = document.getElementById("v131-fcfg-stamp")?.value.trim() || "ชำระเงินแล้ว | กองทุนห้องเรียน";
-    fCfg.receiptStampText = rawStamp.replace(/\s*\|\s*/g, "\n");
+    fCfg.receiptStampText = rawStamp.replace(/\\s*\\|\\s*/g, "\\n");
 
     core().holdAutoPull(9000);
     if (typeof saveData === "function") saveData(false);
     core().syncFullStateNow(true);
     refreshAll();
-    if (typeof playSound === "function") playSound("success");
-    if (typeof showToast === "function") showToast("✅ บันทึกการตั้งค่าแอดมิน & หน้าโปรไฟล์เรียบร้อยแล้ว!");
+    safePlaySound("success");
+    safeShowToast("✅ บันทึกการตั้งค่าแอดมิน & หน้าโปรไฟล์เรียบร้อยแล้ว!");
   }
 
-  // ==================== 6. CASH VS BANK STRIP & RECEIPTS TAB ====================
   function renderCashBankStrip() {
+    if (!core() || typeof appState === "undefined") return;
     core().ensureState();
     const statsBlock = document.getElementById("block-stats");
     if (!statsBlock) return;
@@ -814,13 +816,15 @@
   }
 
   function ensureReceiptsNavAndPage() {
+    if (!core() || typeof appState === "undefined") return;
     core().ensureState();
     const navTabs = document.querySelector(".nav-tabs");
     const mainEl = document.querySelector("main.container");
     if (!navTabs || !mainEl) return;
+    const adminFlag = safeIsAdmin();
 
     let navBtn = document.getElementById("nav-tab-v131-receipts");
-    if (!appState.featureConfig.receiptTabEnabled && !isAdmin) {
+    if (!appState.featureConfig.receiptTabEnabled && !adminFlag) {
       if (navBtn) navBtn.style.display = "none";
       return;
     }
@@ -850,6 +854,7 @@
   }
 
   function renderReceiptsPage() {
+    if (!core() || typeof appState === "undefined") return;
     core().ensureState();
     const sec = document.getElementById("page-v131-receipts");
     if (!sec) return;
@@ -866,7 +871,7 @@
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <input type="text" id="v131-rc-search" value="${esc(filterVal)}" placeholder="🔍 ค้นหาชื่อหรือเลขใบเสร็จ..." style="width:220px;" oninput="window.V131UI.renderReceiptsPage()">
-            ${isAdmin && appState.featureConfig.excelExportEnabled ? `<button type="button" class="btn btn-outline btn-sm" onclick="window.V131Core.exportMultiSheetExcel()">📊 ส่งออก Excel 4 ชีต</button>` : ""}
+            ${safeIsAdmin() && appState.featureConfig.excelExportEnabled ? `<button type="button" class="btn btn-outline btn-sm" onclick="window.V131Core.exportMultiSheetExcel()">📊 ส่งออก Excel 4 ชีต</button>` : ""}
           </div>
         </div>
         ${list.length === 0
@@ -889,9 +894,8 @@
     `;
   }
 
-  // ==================== 7. MASTER REFRESH & BOOT ====================
   function refreshAll() {
-    if (!core()) return;
+    if (!core() || typeof appState === "undefined") return;
     core().ensureState();
     injectSmteGateButton();
     renderSmtePortalBadge();
@@ -930,7 +934,6 @@
 
   function bootUI() {
     refreshAll();
-    // Keep V1.3.1 UI synced whenever host renderAll runs
     if (typeof window.renderAll === "function" && !window._v131RenderHooked) {
       window._v131RenderHooked = true;
       const origRenderAll = window.renderAll;
@@ -941,6 +944,9 @@
     }
   }
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(bootUI, 120));
-  else setTimeout(bootUI, 120);
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => setTimeout(bootUI, 120), { once: true });
+  } else {
+    setTimeout(bootUI, 120);
+  }
 })();
