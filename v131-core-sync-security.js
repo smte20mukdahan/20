@@ -1663,4 +1663,3 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bootCore);
   else bootCore();
 })();
-```[cite: 9]
