@@ -472,10 +472,19 @@
       const cfg = (appState.textOverrides && appState.textOverrides[item.id]) || {};
       const el = document.getElementById(item.id);
       const curText = cfg.text !== undefined ? cfg.text : (el ? el.textContent.trim() : "");
-      return `<div style="display:grid; grid-template-columns:1.4fr 54px 66px; gap:6px; align-items:center; margin-bottom:6px;">
-        <input id="tov-txt-${item.id}" placeholder="${item.label}" value="${String(curText).replace(/"/g, "&quot;")}" style="font-size:0.8rem;">
-        <input type="color" id="tov-col-${item.id}" value="${cfg.color || "#0f172a"}" style="padding:2px; height:34px;">
-        <label style="font-size:0.74rem;"><input type="checkbox" id="tov-hid-${item.id}" ${cfg.hidden ? "checked" : ""} style="width:auto;"> ซ่อน</label>
+      const hasColor = Boolean(cfg.useColor && cfg.color);
+      return `<div style="display:grid; grid-template-columns:1.3fr auto 46px 58px; gap:6px; align-items:center; margin-bottom:8px; padding-bottom:6px; border-bottom:1px dashed var(--border-color);">
+        <div>
+          <div style="font-size:0.72rem; color:var(--text-muted); margin-bottom:2px;">${item.label}</div>
+          <input id="tov-txt-${item.id}" placeholder="${item.label}" value="${String(curText).replace(/"/g, "&quot;")}" style="font-size:0.8rem; width:100%;">
+        </div>
+        <label style="font-size:0.72rem; white-space:nowrap;" title="ติ๊กเพื่อบังคับใช้สีที่เลือก">
+          <input type="checkbox" id="tov-usecol-${item.id}" ${hasColor ? "checked" : ""} style="width:auto;"> สี
+        </label>
+        <input type="color" id="tov-col-${item.id}" value="${cfg.color || "#0f172a"}" style="padding:2px; height:32px; width:44px;" oninput="const cb=document.getElementById('tov-usecol-${item.id}'); if(cb) cb.checked=true;">
+        <label style="font-size:0.72rem; white-space:nowrap;">
+          <input type="checkbox" id="tov-hid-${item.id}" ${cfg.hidden ? "checked" : ""} style="width:auto;"> ซ่อน
+        </label>
       </div>`;
     }).join("");
   }
@@ -566,6 +575,9 @@
       appState.featureConfig.receiptSignerName = next.treasurerName;
       appState.featureConfig.receiptStampText = next.stampText;
     }
+    if (window.V131Core && typeof window.V131Core.holdAutoPull === "function") {
+      window.V131Core.holdAutoPull(9000);
+    }
     if (typeof saveData === "function") saveData(true);
     updateReceiptLivePreview();
     if (document.getElementById("page-my-receipts")?.classList.contains("active")) {
@@ -594,6 +606,9 @@
     appState.settings.slipAdminNote = document.getElementById("v131-slip-admin-note").value;
     P().applyFxConfig();
     updateAdminSlipNoteDisplay();
+    if (window.V131Core && typeof window.V131Core.holdAutoPull === "function") {
+      window.V131Core.holdAutoPull(9000);
+    }
     if (typeof saveData === "function") saveData(true);
     if (typeof showToast === "function") showToast("✅ บันทึกเอฟเฟกต์และกฎสแกนสลิปเรียบร้อย");
   }
@@ -612,15 +627,20 @@
     appState.textOverrides = appState.textOverrides || {};
     P().EDITABLE_SELECTORS.forEach((item) => {
       const txt = document.getElementById("tov-txt-" + item.id);
+      const useCol = document.getElementById("tov-usecol-" + item.id);
       const col = document.getElementById("tov-col-" + item.id);
       const hid = document.getElementById("tov-hid-" + item.id);
       appState.textOverrides[item.id] = {
         text: txt ? txt.value : "",
+        useColor: useCol ? useCol.checked : false,
         color: col ? col.value : "",
         hidden: hid ? hid.checked : false
       };
     });
     P().applyTextOverrides();
+    if (window.V131Core && typeof window.V131Core.holdAutoPull === "function") {
+      window.V131Core.holdAutoPull(9000);
+    }
     if (typeof saveData === "function") saveData(true);
     if (typeof showToast === "function") showToast("✅ บันทึกการปรับแต่งข้อความและสีแล้ว");
   }
