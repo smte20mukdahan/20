@@ -1928,6 +1928,7 @@
   }
 </style> 
 <link rel="stylesheet" href="./v131-styles.css?v=1.3.1">
+<link rel="stylesheet" href="./v131-patch-styles.css?v=1.3.1">
 </head>
 <body class="anim-card-hover">
   <div id="bg-tint-overlay"></div>
@@ -5099,7 +5100,7 @@
     }
 
     async function fitPayloadUnderLimit(payload) {
-      const SAFE_CHAR_LIMIT = 48500;
+      const SAFE_CHAR_LIMIT = 500000;
       const imgKeys = ["bgImage", "heroBgImage", "gateBgImage", "qrImage", "logoImage", "maintLogoImage", "maintBgImage"];
       if (payload.settings) {
         imgKeys.forEach(k => {
@@ -5340,7 +5341,7 @@
       }
     }window.CF_R1 = (function () {
       const DEVICE_ID_KEY = "class_fund_v130_device_id";
-      const SAFE_CHAR_LIMIT = 48500;
+      const SAFE_CHAR_LIMIT = 500000;
       const IMG_SETTING_KEYS = [
         "bgImage", "heroBgImage", "gateBgImage", "qrImage",
         "logoImage", "maintLogoImage", "maintBgImage"
@@ -13206,7 +13207,7 @@
 
   window.runSystemHealthDiagnostics = function () {
     const payloadSize = JSON.stringify(appState).length;
-    const pct = Math.round((payloadSize / 48500) * 100);
+    const pct = Math.round((payloadSize /500000) * 100);
     const pending = (appState.pendingSlips || []).filter(p => p.status === "pending").length;
     const out = document.getElementById("admin-diagnostics-output");
     if (out) {
@@ -14230,7 +14231,9 @@
   }
 })();
 </script>
-<script defer src="./v131-core-sync-security.js?v=1.3.1"></script>
-<script defer src="./v131-features-ui.js?v=1.3.1"></script>
+<script defer src="./v131-core-sync-security.js?v=1.3.2"></script>
+<script defer src="./v131-features-ui.js?v=1.3.2"></script>
+<script defer src="./v131-patch-core.js?v=1.3.2"></script>
+<script defer src="./v131-patch-ui.js?v=1.3.2"></script>
 </body>
 </html>
