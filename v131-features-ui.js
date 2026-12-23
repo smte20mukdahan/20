@@ -828,8 +828,11 @@
     if (!navTabs || !mainEl) return;
     const adminFlag = safeIsAdmin();
 
+    // ซ่อน/ไม่สร้างปุ่มใบเสร็จซ้ำหากมีปุ่ม nav-tab-my-receipts จาก patch-ui อยู่แล้ว และซ่อนสำหรับนักเรียนทั่วไปที่ไม่ได้ล็อกอิน SMTE
     let navBtn = document.getElementById("nav-tab-v131-receipts");
-    if (!appState.featureConfig.receiptTabEnabled && !adminFlag) {
+    const hasMyReceiptsBtn = !!document.getElementById("nav-tab-my-receipts");
+    const isSmteLoggedIn = document.body.classList.contains("cf-smte-logged-in") || !!activeSmteStudentId;
+    if (hasMyReceiptsBtn || (!adminFlag && !isSmteLoggedIn) || (!appState.featureConfig.receiptTabEnabled && !adminFlag)) {
       if (navBtn) navBtn.style.display = "none";
       return;
     }
@@ -892,6 +895,7 @@
                 <div style="display:flex; gap:6px; flex-wrap:wrap;">
                   <button type="button" class="btn btn-sm" onclick="window.V131Core.downloadEReceiptPng('${esc(rc.id)}')">🖼️ โหลด PNG</button>
                   <button type="button" class="btn btn-outline btn-sm" onclick="window.V131UI.openPersonalProfileModal(${Number(rc.studentId)}, 'overview')">🪪 โปรไฟล์</button>
+                  ${safeIsAdmin() ? `<button type="button" class="btn btn-danger btn-sm" onclick="window.CF_V131_UI.deleteReceipt('${esc(rc.id)}')">🗑️ ลบใบเสร็จ</button>` : ""}
                 </div>
               </div>
             `).join("")}

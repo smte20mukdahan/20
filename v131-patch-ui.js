@@ -489,15 +489,49 @@
     }).join("");
   }
 
+  async function deleteReceipt(receiptId) {
+    const isAdm = (typeof isAdmin !== "undefined" && isAdmin) || Boolean(window.isAdmin);
+    if (!isAdm) {
+      if (typeof showToast === "function") showToast("🔒 เฉพาะผู้ดูแลระบบเท่านั้นที่ลบใบเสร็จได้");
+      return;
+    }
+    const ok = typeof showGlassConfirm === "function"
+      ? await showGlassConfirm({ title: "ลบใบเสร็จรับเงิน", message: "ต้องการลบใบเสร็จนี้ใช่หรือไม่?", icon: "🗑️", danger: true })
+      : confirm("ต้องการลบใบเสร็จนี้ใช่หรือไม่?");
+    if (!ok) return;
+    if (Array.isArray(appState.receipts)) {
+      appState.receipts = appState.receipts.filter((r) => String(r.id) !== String(receiptId));
+    }
+    if (window.V131Core && typeof window.V131Core.holdAutoPull === "function") {
+      window.V131Core.holdAutoPull(9000);
+    }
+    if (typeof saveData === "function") saveData(true);
+    if (typeof showToast === "function") showToast("🗑️ ลบใบเสร็จเรียบร้อยแล้ว");
+    renderMyReceiptsPage();
+    if (window.V131UI && typeof window.V131UI.renderReceiptsPage === "function") {
+      window.V131UI.renderReceiptsPage();
+    }
+  }
+
   function renderMyReceiptsPage() {
     const box = document.getElementById("cf-my-receipts-list");
     if (!box) return;
+    if (P() && typeof P().syncReceiptAccessClass === "function") P().syncReceiptAccessClass();
     const list = P().getAccessibleReceipts();
     if (!list.length) {
       box.innerHTML = `<div style="text-align:center; padding:26px; color:var(--text-muted);">ยังไม่มีใบเสร็จรับเงินดิจิทัลสำหรับบัญชีนี้</div>`;
       return;
     }
-    box.innerHTML = list.map((r) => P().renderDigitalReceiptHtml(r)).join("<hr style='margin:20px 0; border:none; border-top:1px dashed var(--border-color);'>");
+    const isAdm = (typeof isAdmin !== "undefined" && isAdmin) || Boolean(window.isAdmin);
+    box.innerHTML = list.map((r) => {
+      const delBar = isAdm
+        ? `<div style="max-width:680px; margin:8px auto 0; display:flex; justify-content:flex-end; gap:8px;">
+             <button type="button" class="btn btn-outline btn-sm" onclick="window.V131Core && window.V131Core.downloadEReceiptPng('${String(r.id || "").replace(/'/g, "\'")}')">🖼️ บันทึก PNG</button>
+             <button type="button" class="btn btn-danger btn-sm" onclick="window.CF_V131_UI.deleteReceipt('${String(r.id || "").replace(/'/g, "\'")}')">🗑️ ลบใบเสร็จนี้</button>
+           </div>`
+        : "";
+      return P().renderDigitalReceiptHtml(r) + delBar;
+    }).join("<hr style='margin:20px 0; border:none; border-top:1px dashed var(--border-color);'>");
   }
 
   function renderCalendarPage() {
@@ -652,6 +686,8 @@
     P().applyFxConfig();
     P().applyTextOverrides();
     injectNavButtonsAndPages();
+    const dupBtn = document.getElementById("nav-tab-v131-receipts");
+    if (dupBtn) dupBtn.style.display = "none";
     injectSlipModalExtras();
     injectAdminStudioPanels();
     maybeShowUrgentPopup();
@@ -662,6 +698,7 @@
 
   window.CF_V131_UI = {
     boot,
+    deleteReceipt,
     renderMyReceiptsPage,
     renderCalendarPage,
     changeMonth,

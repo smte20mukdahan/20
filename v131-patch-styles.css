@@ -97,8 +97,8 @@ body.cf-fx-neon-hd .stat-card .value {
 
 /* ---------- 1. Receipt Visibility Gate ---------- */
 .cf-receipt-private-only { display: none !important; }
-body.is-admin .cf-receipt-private-only,
-body.cf-smte-logged-in .cf-receipt-private-only {
+body.is-admin #nav-tab-my-receipts.cf-receipt-private-only,
+body.cf-smte-logged-in #nav-tab-my-receipts.cf-receipt-private-only {
   display: inline-flex !important;
 }
 body.is-admin section.cf-receipt-private-only.active,
