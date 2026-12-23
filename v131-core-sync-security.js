@@ -267,6 +267,18 @@
     if (data.profileConfig && typeof data.profileConfig === "object") {
       appState.profileConfig = { ...appState.profileConfig, ...data.profileConfig };
     }
+    if (data.receiptTemplate && typeof data.receiptTemplate === "object") {
+      appState.receiptTemplate = { ...appState.receiptTemplate, ...data.receiptTemplate };
+    }
+    if (data.fxConfig && typeof data.fxConfig === "object") {
+      appState.fxConfig = { ...appState.fxConfig, ...data.fxConfig };
+    }
+    if (data.textOverrides && typeof data.textOverrides === "object") {
+      appState.textOverrides = { ...appState.textOverrides, ...data.textOverrides };
+    }
+    if (data.urgentPopup && typeof data.urgentPopup === "object") {
+      appState.urgentPopup = { ...appState.urgentPopup, ...data.urgentPopup };
+    }
     if (data.voucherCounters && typeof data.voucherCounters === "object") {
       appState.voucherCounters = data.voucherCounters;
     }
@@ -318,7 +330,11 @@
       featureConfig: appState.featureConfig || {},
       profileConfig: appState.profileConfig || {},
       voucherCounters: appState.voucherCounters || {},
-      emailTemplates: appState.emailTemplates || []
+      emailTemplates: appState.emailTemplates || [],
+      receiptTemplate: appState.receiptTemplate || {},
+      fxConfig: appState.fxConfig || {},
+      textOverrides: appState.textOverrides || {},
+      urgentPopup: appState.urgentPopup || {}
     };
   }
 
@@ -1008,6 +1024,7 @@
           const targetSel = document.getElementById("qr-session-select");
           const targetLabel = targetSel && targetSel.selectedOptions[0] ? targetSel.selectedOptions[0].textContent : selectedTarget;
 
+          const userNote = (document.getElementById("cf-slip-user-note")?.value || "").trim();
           window._v131SlipDraft = {
             id: "ps_" + Date.now(),
             createdAt: new Date().toISOString(),
@@ -1025,6 +1042,7 @@
             fraudReport,
             status: "pending",
             channel: "bank",
+            userNote,
             paymentsApplied: false
           };
 
@@ -1689,12 +1707,14 @@
       window.pushInboxMessage = wrapped;
     }
 
-    if (!window._cfInboxPurgeTimer && typeof purgeExpiredInboxMessages === "function") {
+    if (!window._cfInboxPurgeTimer) {
       window._cfInboxPurgeTimer = setInterval(() => {
         if (document.hidden) return;
         try {
-          const removed = purgeExpiredInboxMessages();
-          if (removed > 0) safeSaveData(false);
+          if (window.CF_V131_PATCH && typeof window.CF_V131_PATCH.purgeExpiredInboxMessages === "function") {
+            const removed = window.CF_V131_PATCH.purgeExpiredInboxMessages(false);
+            if (removed > 0) safeSaveData(false);
+          }
         } catch (e) {}
       }, 60000);
     }

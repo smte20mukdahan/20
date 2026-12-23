@@ -1,0 +1,334 @@
+/* ==========================================================================
+   Class Fund V1.3.1 (Minor Update Patch) — Part 1 of 3: Styles & Visual FX
+   100% Non-Destructive: Add <link rel="stylesheet" href="./v131-patch-styles.css?v=1.3.1">
+   before </head> in index.html
+   ========================================================================== */
+
+:root {
+  --cf-fx-intensity: 1;
+  --cf-receipt-accent: #0f4c81;
+  --cf-receipt-stamp-color: #dc2626;
+  --cf-calendar-today: #059669;
+  --cf-popup-urgent-bg: linear-gradient(135deg, #dc2626, #991b1b);
+}
+
+/* ---------- 4. Sharp & Premium Admin Visual FX ---------- */
+body.cf-fx-crystal-glow .card {
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.55) inset,
+    0 14px 38px -10px rgba(5, 150, 105, 0.25),
+    0 0 24px -6px rgba(6, 182, 212, 0.2);
+}
+
+body.cf-fx-floating-cards .card,
+body.cf-fx-floating-cards .stat-card {
+  animation: cfFloatSubtle 6s ease-in-out infinite;
+  will-change: transform;
+}
+body.cf-fx-floating-cards .stat-card:nth-child(2) { animation-delay: 0.8s; }
+body.cf-fx-floating-cards .stat-card:nth-child(3) { animation-delay: 1.6s; }
+body.cf-fx-floating-cards .stat-card:nth-child(4) { animation-delay: 2.4s; }
+
+@keyframes cfFloatSubtle {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+
+body.cf-fx-shimmer-border .card {
+  position: relative;
+  overflow: hidden;
+}
+body.cf-fx-shimmer-border .card::before {
+  content: "";
+  position: absolute;
+  top: -120%;
+  left: -60%;
+  width: 45%;
+  height: 340%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.22), transparent);
+  transform: rotate(22deg);
+  pointer-events: none;
+  animation: cfCardShine 7.5s ease-in-out infinite;
+}
+@keyframes cfCardShine {
+  0%, 60% { left: -60%; opacity: 0; }
+  75% { opacity: 1; }
+  100% { left: 150%; opacity: 0; }
+}
+
+body.cf-fx-laser-edge .navbar {
+  border-bottom: 2px solid transparent;
+  background-image: linear-gradient(var(--nav-bg), var(--nav-bg)),
+    linear-gradient(90deg, #10b981, #06b6d4, #8b5cf6, #ec4899, #10b981);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  background-size: 100% 100%, 300% 100%;
+  animation: cfLaserBorder 6s linear infinite;
+}
+@keyframes cfLaserBorder {
+  0% { background-position: 0 0, 0% 0; }
+  100% { background-position: 0 0, 300% 0; }
+}
+
+body.cf-fx-neon-hd .stat-card .value {
+  text-shadow: 0 0 18px rgba(16, 185, 129, 0.35);
+}
+
+#cf-sparkle-trail-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 99995;
+  overflow: hidden;
+}
+.cf-sparkle-dot {
+  position: fixed;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  animation: cfSparkleFade 0.65s ease-out forwards;
+}
+@keyframes cfSparkleFade {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+  100% { opacity: 0; transform: translate(-50%, -90%) scale(0.1); }
+}
+
+/* ---------- 1. Receipt Visibility Gate ---------- */
+.cf-receipt-private-only { display: none !important; }
+body.is-admin .cf-receipt-private-only,
+body.cf-smte-logged-in .cf-receipt-private-only {
+  display: inline-flex !important;
+}
+body.is-admin section.cf-receipt-private-only.active,
+body.cf-smte-logged-in section.cf-receipt-private-only.active {
+  display: block !important;
+}
+
+/* ---------- 2. Digital Receipt Template & Official Stamp ---------- */
+.cf-digital-receipt-paper {
+  background: #ffffff;
+  color: #0f172a;
+  border: 2px solid var(--cf-receipt-accent);
+  border-radius: 16px;
+  padding: 24px 26px;
+  max-width: 680px;
+  margin: 0 auto;
+  position: relative;
+  box-shadow: 0 16px 40px -12px rgba(15, 23, 42, 0.16);
+  font-family: 'Sarabun', 'Prompt', sans-serif;
+  overflow: hidden;
+}
+.cf-receipt-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  border-bottom: 2px solid var(--cf-receipt-accent);
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+  gap: 12px;
+}
+.cf-receipt-title {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--cf-receipt-accent);
+  margin: 0;
+}
+.cf-receipt-meta-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 14px;
+  font-size: 0.92rem;
+}
+.cf-receipt-box {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.cf-receipt-detail-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 14px 0;
+  font-size: 0.9rem;
+}
+.cf-receipt-detail-table th {
+  background: var(--cf-receipt-accent);
+  color: #ffffff;
+  padding: 8px 10px;
+  text-align: left;
+}
+.cf-receipt-detail-table td {
+  border: 1px solid #cbd5e1;
+  padding: 9px 10px;
+}
+.cf-receipt-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-top: 22px;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.cf-receipt-sign-block {
+  text-align: center;
+  min-width: 210px;
+}
+.cf-receipt-sign-line {
+  border-bottom: 1.5px dashed #334155;
+  height: 36px;
+  margin-bottom: 6px;
+}
+.cf-official-stamp {
+  width: 118px;
+  height: 118px;
+  border: 3.5px double var(--cf-receipt-stamp-color);
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--cf-receipt-stamp-color);
+  transform: rotate(-12deg);
+  text-align: center;
+  padding: 6px;
+  background: rgba(254, 242, 242, 0.55);
+  box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.14) inset;
+  flex-shrink: 0;
+}
+.cf-official-stamp img {
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 50%;
+  opacity: 0.88;
+  margin-bottom: 3px;
+}
+.cf-official-stamp-text {
+  font-size: 0.68rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.3px;
+}
+
+/* ---------- 3. Categorized Admin Studio ---------- */
+.cf-studio-cat-group {
+  margin-bottom: 10px;
+}
+.cf-studio-cat-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  margin: 0 0 5px 6px;
+}
+
+/* ---------- 9. Classroom Calendar Grid ---------- */
+.cf-cal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.cf-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+.cf-cal-day-head {
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.8rem;
+  padding: 6px;
+  background: var(--surface-soft);
+  border-radius: 8px;
+  color: var(--text-muted);
+}
+.cf-cal-cell {
+  min-height: 82px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 6px;
+  font-size: 0.78rem;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, transform 0.15s ease;
+}
+.cf-cal-cell:hover {
+  border-color: var(--primary);
+  transform: translateY(-1px);
+}
+.cf-cal-cell.is-today {
+  border: 2px solid var(--cf-calendar-today);
+  background: rgba(16, 185, 129, 0.08);
+}
+.cf-cal-cell.is-other-month {
+  opacity: 0.4;
+}
+.cf-cal-ev-pill {
+  font-size: 0.69rem;
+  padding: 2px 5px;
+  border-radius: 6px;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+}
+
+/* ---------- 12. Forced Urgent Acknowledgement Pop-up ---------- */
+#cf-urgent-ack-modal {
+  z-index: 10300;
+}
+.cf-urgent-banner {
+  background: var(--cf-popup-urgent-bg);
+  color: #ffffff;
+  padding: 14px 18px;
+  border-radius: 14px 14px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cf-ack-member-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 6px;
+  max-height: 220px;
+  overflow-y: auto;
+  margin-top: 8px;
+}
+.cf-ack-chip {
+  padding: 5px 8px;
+  border-radius: 8px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  border: 1px solid var(--border-color);
+}
+.cf-ack-chip.read { background: #dcfce7; color: #166534; border-color: #86efac; }
+.cf-ack-chip.unread { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+
+/* ---------- 14. Admin Note in Slip Scan ---------- */
+.cf-admin-slip-note-box {
+  background: #fffbeb;
+  border: 1.5px solid #f59e0b;
+  color: #92400e;
+  border-radius: 12px;
+  padding: 10px 12px;
+  text-align: left;
+  font-size: 0.82rem;
+  margin-bottom: 10px;
+}
+
+@media (max-width: 768px) {
+  .cf-receipt-meta-grid { grid-template-columns: 1fr; }
+  .cf-cal-cell { min-height: 62px; padding: 4px; }
+  .cf-official-stamp { width: 96px; height: 96px; }
+}

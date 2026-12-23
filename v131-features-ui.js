@@ -725,7 +725,7 @@
           </div>
           <div class="grid-2" style="gap:8px;">
             <div class="form-group"><label>ชื่อผู้ลงนามบนใบเสร็จรับเงิน</label><input type="text" id="v131-fcfg-signer" value="${esc(fCfg.receiptSignerName || "")}"></div>
-            <div class="form-group"><label>ข้อความตราประทับใบเสร็จ</label><input type="text" id="v131-fcfg-stamp" value="${esc(String(fCfg.receiptStampText || "").replace(/\\n/g, " | "))}" placeholder="ชำระเงินแล้ว | กองทุนห้องเรียน"></div>
+            <div class="form-group"><label>ข้อความตราประทับใบเสร็จ</label><input type="text" id="v131-fcfg-stamp" value="${esc(String(fCfg.receiptStampText || "").replace(/\n/g, " | "))}" placeholder="ชำระเงินแล้ว | กองทุนห้องเรียน"></div>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button type="button" class="btn" onclick="window.V131UI.saveAdminMasterConfig()">💾 บันทึกทั้งหมด & ซิงค์</button>
@@ -769,7 +769,12 @@
     fCfg.excelExportEnabled = gBool("v131-fcfg-xlsx", true);
     fCfg.receiptSignerName = document.getElementById("v131-fcfg-signer")?.value.trim() || "เหรัญญิกประจำห้อง";
     const rawStamp = document.getElementById("v131-fcfg-stamp")?.value.trim() || "ชำระเงินแล้ว | กองทุนห้องเรียน";
-    fCfg.receiptStampText = rawStamp.replace(/\\s*\\|\\s*/g, "\\n");
+    fCfg.receiptStampText = rawStamp.replace(/\s*\|\s*/g, "\n");
+
+    // ซิงค์ค่าไปที่ receiptTemplate ด้วย เพื่อให้หน้าใบเสร็จดิจิทัลเปลี่ยนตามทันที
+    if (!appState.receiptTemplate) appState.receiptTemplate = {};
+    appState.receiptTemplate.treasurerName = fCfg.receiptSignerName;
+    appState.receiptTemplate.stampText = fCfg.receiptStampText;
 
     core().holdAutoPull(9000);
     if (typeof saveData === "function") saveData(false);
