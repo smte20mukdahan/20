@@ -909,6 +909,17 @@
     ensureAdminMasterStudioTab();
     renderAdminSlipQueueCard();
     renderEmailTemplateBar();
+
+    // บังคับใช้ค่าการปรับแต่งข้อความ/สี/เอฟเฟกต์ทุกครั้งที่รีเฟรชหน้า
+    if (window.CF_V131_PATCH) {
+      if (typeof window.CF_V131_PATCH.applyFxConfig === "function") {
+        window.CF_V131_PATCH.applyFxConfig();
+      }
+      if (typeof window.CF_V131_PATCH.applyTextOverrides === "function") {
+        window.CF_V131_PATCH.applyTextOverrides();
+      }
+    }
+
     if (document.getElementById("studio-panel-v131-master")?.classList.contains("active")) {
       renderAdminMasterPanel();
     }

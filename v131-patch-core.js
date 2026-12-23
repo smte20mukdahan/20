@@ -331,10 +331,27 @@
     Object.entries(map).forEach(([elId, cfg]) => {
       const el = document.getElementById(elId);
       if (!el || !cfg) return;
-      if (cfg.text !== undefined && cfg.text !== "") el.textContent = cfg.text;
-      if (cfg.color) el.style.color = cfg.color;
-      if (cfg.hidden === true) el.style.display = "none";
-      else if (cfg.hidden === false) el.style.display = "";
+
+      // เก็บข้อความเดิมไว้ใช้ตอนรีเซ็ต
+      if (el.dataset.cfOrigText === undefined) {
+        el.dataset.cfOrigText = el.textContent;
+      }
+
+      if (cfg.text !== undefined && cfg.text.trim() !== "") {
+        el.textContent = cfg.text;
+      } else if (cfg.text === "" && el.dataset.cfOrigText !== undefined) {
+        el.textContent = el.dataset.cfOrigText;
+      }
+
+      // ใช้สีเฉพาะเมื่อผู้ใช้ติ๊กเปลี่ยนสี (useColor === true และมีค่า color)
+      if (cfg.useColor && cfg.color) {
+        el.style.setProperty("color", cfg.color, "important");
+      } else {
+        el.style.removeProperty("color");
+      }
+
+      if (cfg.hidden === true) el.style.setProperty("display", "none", "important");
+      else if (cfg.hidden === false) el.style.removeProperty("display");
     });
   }
 
